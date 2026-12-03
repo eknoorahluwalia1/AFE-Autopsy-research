@@ -20,7 +20,7 @@ def expand(cfg: dict) -> list[dict]:
     points = []
     for combo in itertools.product(*(sweep[k] for k in keys)):
         point = dict(cfg.get("afe", {}))
-        for k, v in zip(keys, combo):
+        for k, v in zip(keys, combo, strict=True):
             point[k.split(".", 1)[1]] = v
         points.append(point)
     return points or [dict(cfg.get("afe", {}))]

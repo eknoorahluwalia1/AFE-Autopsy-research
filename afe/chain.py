@@ -12,12 +12,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
+from scipy import signal
 
 from .adc import quantize
 from .amp import instrumentation_amp
 from .electrode import inject_mains, mains_to_differential
-from scipy import signal
-
 from .filters import apply_sos, design_butter_sos, resample
 
 

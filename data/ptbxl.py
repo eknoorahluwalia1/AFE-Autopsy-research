@@ -129,7 +129,9 @@ def load_ptbxl(
             )
         names = list(fields["sig_name"])
         if lead not in names:
-            raise ValueError(f"Lead {lead!r} is missing from {record_path}; available leads: {names}")
+            raise ValueError(
+                f"Lead {lead!r} is missing from {record_path}; available leads: {names}"
+            )
         lead_index = names.index(lead)
         units = list(fields["units"])
         if len(units) != len(names):
