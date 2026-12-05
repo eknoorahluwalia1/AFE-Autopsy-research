@@ -10,18 +10,35 @@ import numpy as np
 from scipy import signal
 
 
+def design_butter_sos(order: int, cutoff_hz: float, fs: float, btype: str) -> np.ndarray:
+    """Butterworth design in second-order sections, shape ``(n_sections, 6)``.
+
+    ``scipy.signal.butter(..., output="sos")`` goes through ``iirfilter``:
+    analog prototype ``buttap(N)`` (poles on the unit circle, no zeros),
+    pre-warp ``2*fs*tan(pi*Wn/fs)`` so the -3 dB point lands exactly on
+    ``cutoff_hz`` after the bilinear map, ``lp2lp_zpk``/``lp2hp_zpk``,
+    ``bilinear_zpk``, then ``zpk2sos`` to pair poles/zeros into biquads.
+    SOS avoids the coefficient blow-up of ``ba`` form for very low cutoffs
+    (0.05 Hz high-pass on a 1 kHz grid), which is why the chain uses it.
+    """
+    if not 0 < cutoff_hz < fs / 2:
+        raise ValueError(f"cutoff must be in (0, fs/2={fs / 2}), got {cutoff_hz}")
+    return signal.butter(order, cutoff_hz, btype=btype, fs=fs, output="sos")
+
+
+def apply_sos(sos: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """Causal filtering from rest (zero initial state), as in hardware at power-on."""
+    return signal.sosfilt(sos, x)
+
+
 def highpass(x: np.ndarray, fs: float, cutoff_hz: float, order: int = 1) -> np.ndarray:
     """High-pass filter (0.05 to 1 Hz in the sweep). Causal, as in hardware."""
-    sos = signal.butter(order, cutoff_hz, btype="highpass", fs=fs, output="sos")
-    return signal.sosfilt(sos, x)
+    return apply_sos(design_butter_sos(order, cutoff_hz, fs, "highpass"), x)
 
 
 def lowpass(x: np.ndarray, fs: float, cutoff_hz: float, order: int = 2) -> np.ndarray:
     """Anti-alias low-pass (40 to 150 Hz, order 1 to 4)."""
-    if cutoff_hz >= fs / 2:
-        raise ValueError("cutoff must be below Nyquist")
-    sos = signal.butter(order, cutoff_hz, btype="lowpass", fs=fs, output="sos")
-    return signal.sosfilt(sos, x)
+    return apply_sos(design_butter_sos(order, cutoff_hz, fs, "lowpass"), x)
 
 
 def resample(x: np.ndarray, fs_in: float, fs_out: float) -> np.ndarray:

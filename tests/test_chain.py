@@ -41,3 +41,22 @@ def test_low_cmrr_with_mismatch_hurts_more_than_high_cmrr():
         o = run_chain(ecg, AFEConfig(cmrr_db=db, **kw))
         return np.sqrt(np.mean((o - ref[: len(o)]) ** 2))
     assert err(60.0) > err(120.0)
+
+
+def test_filter_design_hits_minus_3db_at_cutoff():
+    from afe.chain import frequency_response
+
+    cfg = AFEConfig(lp_cutoff_hz=100.0, lp_order=4)
+    h = frequency_response(cfg, np.array([100.0]))
+    assert abs(20 * np.log10(abs(h[0])) + 3.01) < 0.05
+
+
+def test_stage_taps_and_cascade():
+    from afe.chain import design_filters, run_chain_stages
+
+    ecg = _toy_ecg()
+    cfg = AFEConfig(hp_cutoff_hz=0.5, lp_cutoff_hz=150.0, lp_order=4)
+    res = run_chain_stages(ecg, cfg, keep=("amp", "lowpass", "adc"))
+    assert set(res.stages) == {"amp", "lowpass", "adc"}
+    assert np.array_equal(res.stages["adc"], res.output)
+    assert design_filters(cfg).cascade().shape == (1 + 2, 6)

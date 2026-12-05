@@ -25,7 +25,8 @@ except ImportError as exc:
         "build that matches your hardware."
     ) from exc
 
-from data.ptbxl import CLASSES as PTBXL_CLASSES, PTBXLData, load_ptbxl
+from data.ptbxl import CLASSES as PTBXL_CLASSES
+from data.ptbxl import PTBXLData, load_ptbxl
 from models.resnet1d import build_resnet1d
 
 
@@ -140,7 +141,9 @@ def _train_seed(
     train_labels = data.labels[train_indices]
     positive = train_labels.sum(axis=0)
     negative = len(train_labels) - positive
-    pos_weight = torch.as_tensor(negative / np.maximum(positive, 1), dtype=torch.float32, device=device)
+    pos_weight = torch.as_tensor(
+        negative / np.maximum(positive, 1), dtype=torch.float32, device=device
+    )
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     optimizer = torch.optim.AdamW(
         model.parameters(),
@@ -196,7 +199,9 @@ def _train_seed(
         if score > best_score:
             best_score = score
             best_epoch = epoch
-            best_state = {key: value.detach().cpu().clone() for key, value in model.state_dict().items()}
+            best_state = {
+                key: value.detach().cpu().clone() for key, value in model.state_dict().items()
+            }
             epochs_without_improvement = 0
         else:
             epochs_without_improvement += 1
