@@ -2,7 +2,7 @@
 
 ## Status
 
-Preparation is complete. No experiment Job has been submitted yet.
+A CPU-only PTB-XL download stage is in place. No experiment Job has been submitted yet. The repo extraction is present on the PVC; a large `kubectl cp` dataset transfer was interrupted, so the incomplete transfer is not being used. The dataset stage pulls the public AWS mirror and checks file SHA-256 values before training starts.
 
 ## Experiment
 
@@ -23,9 +23,10 @@ Train the clean PTB-XL baseline for seeds 0, 1, and 2. Then compare the fixed cl
 
 ## Stages
 
-1. `afe-baseline` runs the clean baseline on one A10.
-2. `afe-recovery-precompute` creates the four corruption caches on a CPU node without requesting a GPU.
-3. `afe-recovery` compares the fixed and retrained models on one A10.
+1. `afe-dataset-download` downloads PTB-XL 1.0.3 from the public AWS mirror on a CPU node using the pinned `physionet` downloader, which checks the published SHA-256 values.
+2. `afe-baseline` runs the clean baseline on one A10.
+3. `afe-recovery-precompute` creates the four corruption caches on a CPU node without requesting a GPU.
+4. `afe-recovery` compares the fixed and retrained models on one A10.
 
 Each stage uses `restartPolicy: Never`, `backoffLimit: 0`, and `activeDeadlineSeconds: 86400`. Checkpoints and corruption caches live on the PVC, so a retry resumes completed seeds and epochs. The runner writes its PID, log, and environment record under `results/<phase>_logs/`.
 

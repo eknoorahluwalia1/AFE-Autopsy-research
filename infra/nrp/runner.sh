@@ -14,6 +14,11 @@ git config --global --add safe.directory "$repo_dir"
 cd "$repo_dir"
 
 case "$phase" in
+  dataset-download)
+    log_dir=results/dataset_download_logs
+    command=(python -m physionet download ptb-xl --version 1.0.3 \
+      --output data/raw/ptbxl --source aws --jobs 4)
+    ;;
   baseline)
     log_dir=results/baseline_logs
     command=(python train_baseline.py baseline_clean.yaml \
