@@ -22,7 +22,8 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
 
 ## Experiments
 1. 1D ResNet on clean data (baseline)
-2. Same model on corrupted data (robustness)
+2. Same clean-trained model on corrupted data (robustness; report the drop from clean
+   performance on official test fold 10)
 3. Model retrained per AFE config (training recovery)
 4. DSP-only Pan-Tompkins baseline (is deep learning needed?)
 5. Digital denoiser (H4, analog vs digital)
