@@ -73,6 +73,9 @@ def load_ptbxl(
     statements = pd.read_csv(statements_file)
     if "scp_code" in statements.columns:
         statements = statements.set_index("scp_code")
+    elif statements.columns[0].startswith("Unnamed:"):
+        # PTB-XL 1.0.3 stores SCP codes in the CSV index without a column name.
+        statements = statements.set_index(statements.columns[0])
     for required in ("diagnostic", "diagnostic_class"):
         if required not in statements.columns:
             raise ValueError(f"{statements_file} is missing the {required!r} column")
