@@ -24,7 +24,9 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
 1. 1D ResNet on clean data (baseline)
 2. Same clean-trained model on corrupted data (robustness; report the drop from clean
    performance on official test fold 10)
-3. Model retrained per AFE config (training recovery)
+3. Model retrained per AFE config (training recovery; runner: `train_recovery.py`;
+   results pending data runs; train on corrupted folds 1-8, select on corrupted fold
+   9, and compare with the fixed clean model on the same corrupted fold-10 records)
 4. DSP-only Pan-Tompkins baseline (is deep learning needed?)
 5. Digital denoiser (H4, analog vs digital)
 

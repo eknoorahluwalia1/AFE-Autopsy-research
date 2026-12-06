@@ -66,6 +66,27 @@ The sweep must keep analog_fs and fs_out at the clean model's sampling rate
 matching baseline. Use --baseline-dir, --data-dir, or --output-dir to override
 the default paths.
 
+## Train on corrupted signals and measure recovery
+
+The next experiment trains a fresh model for each AFE condition. For each condition,
+it applies a deterministic corruption to folds 1-8, 9, and 10, trains on folds 1-8,
+selects the checkpoint using validation macro AUROC on fold 9, and evaluates on fold
+10. The clean-trained model and the retrained model see the exact same corrupted
+fold-10 signals, so the comparison shows how much training on that AFE condition
+recovers.
+
+```powershell
+python train_recovery.py sweep_highpass.yaml
+```
+
+Any existing sweep config can be used. The runner needs the clean-baseline
+checkpoints for the configured seeds and uses the same lead, sample rate, model,
+training settings, and official folds as the clean baseline. AFE output is referred
+to the input signal scale, matching the fixed-model evaluation. Results, per-seed
+checkpoints and histories go under `outputs/<sweep>_retrained/`; use --baseline-dir,
+--data-dir, --output-dir, or --device to override defaults. This is a separate
+training workload for every sweep condition and can take much longer than `run.py`.
+
 ## Project plan
 
 See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, and
