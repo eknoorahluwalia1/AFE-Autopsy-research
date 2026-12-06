@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: afe-autopsy-transfer
+  namespace: cms-ml
+  labels:
+    app: afe-autopsy-transfer
+spec:
+  restartPolicy: Never
+  containers:
+    - name: helper
+      image: busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+      imagePullPolicy: IfNotPresent
+      command: ["sh", "-c", "sleep 2700"]
+      resources:
+        requests:
+          cpu: "1"
+          memory: 512Mi
+          ephemeral-storage: 1Gi
+        limits:
+          cpu: "1"
+          memory: 512Mi
+          ephemeral-storage: 1Gi
+      volumeMounts:
+        - name: project-data
+          mountPath: /data
+  volumes:
+    - name: project-data
+      persistentVolumeClaim:
+        claimName: afe-autopsy-data
