@@ -382,7 +382,9 @@ def run(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("config", type=Path, help="Experiment YAML, for example sweep_highpass.yaml")
+    parser.add_argument(
+        "config", type=Path, help="Experiment YAML, for example sweep_highpass.yaml"
+    )
     parser.add_argument("--baseline-dir", type=Path, help="Clean-baseline checkpoint directory")
     parser.add_argument("--data-dir", type=Path, help="Override the PTB-XL data directory")
     parser.add_argument("--output-dir", type=Path, help="Override the result directory")
