@@ -67,7 +67,7 @@ case "$phase" in
     ;;
   digital-denoiser)
     log_dir=results/digital_denoiser_logs
-    command=(python train_denoiser.py digital_denoiser.yaml \
+    command=(python -u train_denoiser.py digital_denoiser.yaml \
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
       --data-cache outputs/ptbxl_cache \
       --baseline-dir outputs/baseline_clean \

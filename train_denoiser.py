@@ -332,7 +332,8 @@ def _classifier_probabilities(
     batch_size: int,
     device: torch.device,
 ) -> np.ndarray:
-    dataset = TensorDataset(torch.from_numpy(np.asarray(signals_mv, dtype=np.float32)))
+    classifier_inputs = np.asarray(signals_mv, dtype=np.float32)[:, None, :]
+    dataset = TensorDataset(torch.from_numpy(classifier_inputs))
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     probabilities: list[np.ndarray] = []
     model.eval()
