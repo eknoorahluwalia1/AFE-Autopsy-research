@@ -1,0 +1,10 @@
+numpy==1.26.4
+scipy==1.14.1
+PyYAML==6.0.2
+wfdb==4.2.0
+pandas==2.2.3
+matplotlib==3.9.4
+scikit-learn==1.5.2
+torch==2.6.0
+physionet==0.11.0
+requests==2.34.2

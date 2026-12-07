@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
+import os
 import random
 from pathlib import Path
 from statistics import mean, pstdev
@@ -104,6 +106,27 @@ def _write_history(path: Path, history: list[dict[str, float]]) -> None:
         writer.writerows(history)
 
 
+def _dataset_signature(data: PTBXLData) -> str:
+    digest = hashlib.sha256()
+    for array in (data.record_ids, data.folds, data.labels):
+        digest.update(memoryview(np.ascontiguousarray(array)).cast("B"))
+    return digest.hexdigest()
+
+
+def _atomic_torch_save(value: Any, path: Path) -> None:
+    temporary_path = path.with_name(path.name + ".tmp")
+    torch.save(value, temporary_path)
+    os.replace(temporary_path, path)
+
+
+def _atomic_json_write(value: Any, path: Path) -> None:
+    temporary_path = path.with_name(path.name + ".tmp")
+    temporary_path.write_text(
+        json.dumps(value, indent=2, allow_nan=False), encoding="utf-8"
+    )
+    os.replace(temporary_path, path)
+
+
 def _train_seed(
     data: PTBXLData,
     seed: int,
@@ -112,6 +135,7 @@ def _train_seed(
     device: torch.device,
     lead: str,
     sampling_rate: int,
+    data_signature: str | None = None,
 ) -> dict[str, Any]:
     _seed_everything(seed)
     train_indices = np.flatnonzero(np.isin(data.folds, np.arange(1, 9)))
@@ -119,6 +143,27 @@ def _train_seed(
     test_indices = np.flatnonzero(data.folds == 10)
     if min(len(train_indices), len(validation_indices), len(test_indices)) == 0:
         raise ValueError("PTB-XL folds 1-8, 9, and 10 must all contain labeled records")
+
+    seed_dir = output_dir / f"seed_{seed}"
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    metrics_path = seed_dir / "metrics.json"
+    best_path = seed_dir / "best.pt"
+    latest_path = seed_dir / "latest.pt"
+    resume_metadata = {
+        "seed": int(seed),
+        "lead": lead,
+        "sampling_rate": int(sampling_rate),
+        "training": dict(training),
+        "data_signature": data_signature or _dataset_signature(data),
+        "data_shape": list(data.signals_v.shape),
+    }
+    if metrics_path.is_file() and best_path.is_file():
+        completed = torch.load(best_path, map_location="cpu", weights_only=False)
+        if completed.get("resume_metadata") != resume_metadata:
+            raise ValueError(
+                f"Completed checkpoint {best_path} was made with different data or settings"
+            )
+        return json.loads(metrics_path.read_text(encoding="utf-8"))
 
     batch_size = int(training.get("batch_size", 32))
     generator = torch.Generator().manual_seed(seed)
@@ -158,7 +203,32 @@ def _train_seed(
     best_epoch = 0
     epochs_without_improvement = 0
     history: list[dict[str, float]] = []
-    for epoch in range(1, epochs + 1):
+    start_epoch = 1
+    stop_early = False
+    if latest_path.is_file():
+        checkpoint = torch.load(latest_path, map_location="cpu", weights_only=False)
+        if checkpoint.get("resume_metadata") != resume_metadata:
+            raise ValueError(
+                f"Progress checkpoint {latest_path} was made with different data or settings"
+            )
+        model.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        generator.set_state(checkpoint["loader_generator_state"])
+        history = checkpoint["history"]
+        best_score = checkpoint["best_score"]
+        best_state = checkpoint["best_state_dict"]
+        best_epoch = checkpoint["best_epoch"]
+        epochs_without_improvement = checkpoint["epochs_without_improvement"]
+        start_epoch = checkpoint["epoch"] + 1
+        stop_early = checkpoint["stop_early"]
+        random.setstate(checkpoint["python_rng_state"])
+        np.random.set_state(checkpoint["numpy_rng_state"])
+        torch.set_rng_state(checkpoint["torch_rng_state"])
+        if torch.cuda.is_available() and checkpoint["cuda_rng_state_all"] is not None:
+            torch.cuda.set_rng_state_all(checkpoint["cuda_rng_state_all"])
+        print(f"Resuming seed={seed} at epoch {start_epoch}")
+
+    for epoch in range(start_epoch, epochs + 1):
         model.train()
         total_loss = 0.0
         example_count = 0
@@ -205,8 +275,32 @@ def _train_seed(
             epochs_without_improvement = 0
         else:
             epochs_without_improvement += 1
-            if epochs_without_improvement >= patience:
-                break
+            stop_early = epochs_without_improvement >= patience
+
+        _atomic_torch_save(
+            {
+                "resume_metadata": resume_metadata,
+                "epoch": epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "best_state_dict": best_state,
+                "best_score": best_score,
+                "best_epoch": best_epoch,
+                "epochs_without_improvement": epochs_without_improvement,
+                "history": history,
+                "stop_early": stop_early,
+                "loader_generator_state": generator.get_state(),
+                "python_rng_state": random.getstate(),
+                "numpy_rng_state": np.random.get_state(),
+                "torch_rng_state": torch.get_rng_state(),
+                "cuda_rng_state_all": (
+                    torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+                ),
+            },
+            latest_path,
+        )
+        if stop_early:
+            break
 
     if best_state is None:
         raise RuntimeError("Training did not produce a checkpoint")
@@ -214,10 +308,8 @@ def _train_seed(
     test_targets, test_probabilities = _predict(model, test_loader, device)
     test_metrics = _metrics(test_targets, test_probabilities)
 
-    seed_dir = output_dir / f"seed_{seed}"
-    seed_dir.mkdir(parents=True, exist_ok=True)
     _write_history(seed_dir / "history.csv", history)
-    torch.save(
+    _atomic_torch_save(
         {
             "model_state_dict": best_state,
             "classes": PTBXL_CLASSES,
@@ -225,8 +317,9 @@ def _train_seed(
             "sampling_rate": sampling_rate,
             "seed": seed,
             "best_epoch": best_epoch,
+            "resume_metadata": resume_metadata,
         },
-        seed_dir / "best.pt",
+        best_path,
     )
     result = {
         "seed": seed,
@@ -236,9 +329,7 @@ def _train_seed(
         ),
         "test": test_metrics,
     }
-    (seed_dir / "metrics.json").write_text(
-        json.dumps(result, indent=2, allow_nan=False), encoding="utf-8"
-    )
+    _atomic_json_write(result, metrics_path)
     return result
 
 
@@ -253,7 +344,12 @@ def _summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
     return summary
 
 
-def run(config_path: Path, data_dir_override: Path | None, output_override: Path | None) -> None:
+def run(
+    config_path: Path,
+    data_dir_override: Path | None,
+    output_override: Path | None,
+    data_cache_override: Path | None = None,
+) -> None:
     config_path = config_path.expanduser().resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     data_config = config.get("data", {})
@@ -263,12 +359,23 @@ def run(config_path: Path, data_dir_override: Path | None, output_override: Path
     output_dir = output_override or Path(config.get("output_dir", "outputs/baseline_clean"))
     if not output_dir.is_absolute():
         output_dir = Path.cwd() / output_dir
+    data_cache = data_cache_override
+    if data_cache is not None and not data_cache.is_absolute():
+        data_cache = Path.cwd() / data_cache
 
     sampling_rate = int(data_config.get("sampling_rate", 500))
     lead = str(data_config.get("lead", "II"))
     duration = float(data_config.get("duration_seconds", 10))
     print(f"Loading PTB-XL: {data_dir} ({sampling_rate} Hz, lead {lead})")
-    data = load_ptbxl(data_dir, lead, sampling_rate, duration)
+    data = load_ptbxl(
+        data_dir,
+        lead,
+        sampling_rate,
+        duration,
+        cache_dir=data_cache,
+        cache_mode="read" if data_cache is not None else None,
+    )
+    data_signature = _dataset_signature(data)
     print(
         f"Loaded {len(data.signals_v)} labeled records; skipped "
         f"{data.skipped_unlabeled} without a target superclass."
@@ -291,13 +398,12 @@ def run(config_path: Path, data_dir_override: Path | None, output_override: Path
             device,
             lead,
             sampling_rate,
+            data_signature,
         )
         for seed in config.get("seeds", [0])
     ]
     summary = _summarize(results)
-    (output_dir / "summary.json").write_text(
-        json.dumps(summary, indent=2, allow_nan=False), encoding="utf-8"
-    )
+    _atomic_json_write(summary, output_dir / "summary.json")
     for metric, values in summary["test_summary"].items():
         print(f"test {metric}: mean={values['mean']} std={values['std']}")
     print(f"Saved baseline artifacts under {output_dir}")
@@ -312,9 +418,12 @@ def main() -> None:
         default=Path(__file__).resolve().with_name("baseline_clean.yaml"),
     )
     parser.add_argument("--data-dir", type=Path, help="Override the PTB-XL dataset directory")
+    parser.add_argument(
+        "--data-cache", type=Path, help="Read cached PTB-XL signals prepared on a CPU job"
+    )
     parser.add_argument("--output-dir", type=Path, help="Override the artifact directory")
     args = parser.parse_args()
-    run(args.config, args.data_dir, args.output_dir)
+    run(args.config, args.data_dir, args.output_dir, args.data_cache)
 
 
 if __name__ == "__main__":

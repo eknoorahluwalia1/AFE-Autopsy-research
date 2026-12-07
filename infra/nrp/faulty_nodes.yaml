@@ -1,0 +1,2 @@
+# Add a node here only after recording a CUDA or GPU failure in the run notes.
+FAULTY_NODES: []

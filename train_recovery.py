@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
 from statistics import mean, pstdev
@@ -68,6 +70,78 @@ def _corrupt_data(
         folds=data.folds,
         record_ids=data.record_ids,
         skipped_unlabeled=data.skipped_unlabeled,
+    )
+
+
+def _load_or_create_corrupted_data(
+    data: PTBXLData,
+    afe_cfg: AFEConfig,
+    seed_offsets: np.ndarray,
+    sampling_rate: int,
+    condition_dir: Path,
+) -> tuple[PTBXLData, str]:
+    cache_path = condition_dir / "corrupted_signals.npy"
+    metadata_path = condition_dir / "corrupted_data.json"
+    identity = hashlib.sha256()
+    for array in (data.record_ids, data.folds, data.labels, seed_offsets):
+        identity.update(memoryview(np.ascontiguousarray(array)).cast("B"))
+    metadata = {
+        "format_version": 1,
+        "afe_config": afe_cfg.to_dict(),
+        "sampling_rate": int(sampling_rate),
+        "data_shape": list(data.signals_v.shape),
+        "input_identity": identity.hexdigest(),
+        "normalization": "divide AFE output by configured gain to match clean input scale",
+    }
+    cache_signature = hashlib.sha256(
+        json.dumps(metadata, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+    if metadata_path.is_file():
+        cached_metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        if cached_metadata != metadata:
+            raise ValueError(
+                f"Corruption cache {cache_path} was made with different inputs or settings"
+            )
+        if not cache_path.is_file():
+            raise FileNotFoundError(f"Corruption metadata exists without {cache_path}")
+        signals_v = np.load(cache_path, mmap_mode="c")
+        if list(signals_v.shape) != metadata["data_shape"] or signals_v.dtype != np.float32:
+            raise ValueError(f"Corruption cache {cache_path} has the wrong shape or dtype")
+        print(f"Loading cached AFE signals: {cache_path}")
+        return (
+            PTBXLData(
+                signals_v=signals_v,
+                labels=data.labels,
+                folds=data.folds,
+                record_ids=data.record_ids,
+                skipped_unlabeled=data.skipped_unlabeled,
+            ),
+            cache_signature,
+        )
+
+    condition_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Generating AFE signals: {cache_path}")
+    corrupted = _corrupt_data(data, afe_cfg, seed_offsets, sampling_rate)
+    temporary_cache_path = cache_path.with_name(cache_path.name + ".tmp")
+    with temporary_cache_path.open("wb") as stream:
+        np.save(stream, corrupted.signals_v)
+    os.replace(temporary_cache_path, cache_path)
+    temporary_metadata_path = metadata_path.with_name(metadata_path.name + ".tmp")
+    temporary_metadata_path.write_text(
+        json.dumps(metadata, indent=2, allow_nan=False), encoding="utf-8"
+    )
+    os.replace(temporary_metadata_path, metadata_path)
+    signals_v = np.load(cache_path, mmap_mode="c")
+    return (
+        PTBXLData(
+            signals_v=signals_v,
+            labels=data.labels,
+            folds=data.folds,
+            record_ids=data.record_ids,
+            skipped_unlabeled=data.skipped_unlabeled,
+        ),
+        cache_signature,
     )
 
 
@@ -211,6 +285,8 @@ def run(
     data_dir_override: Path | None = None,
     output_dir_override: Path | None = None,
     device_override: str | None = None,
+    prepare_data_only: bool = False,
+    data_cache_override: Path | None = None,
 ) -> Path:
     config, base_path = load_config(config_path)
     data_cfg = config.get("data", {})
@@ -224,6 +300,9 @@ def run(
     data_dir = data_dir_override or Path(data_cfg.get("root", "data/raw/ptbxl"))
     if not data_dir.is_absolute():
         data_dir = ROOT / data_dir
+    data_cache = data_cache_override
+    if data_cache is not None and not data_cache.is_absolute():
+        data_cache = ROOT / data_cache
     output_dir = output_dir_override or ROOT / "outputs" / str(
         f"{config.get('name', 'experiment')}_retrained"
     )
@@ -236,9 +315,27 @@ def run(
         raise ValueError("seeds must contain at least one unique model seed")
 
     print(f"Loading PTB-XL: {data_dir}")
-    data = load_ptbxl(data_dir, lead, sampling_rate, duration)
+    data = load_ptbxl(
+        data_dir,
+        lead,
+        sampling_rate,
+        duration,
+        cache_dir=data_cache,
+        cache_mode="read" if data_cache is not None else None,
+    )
     _, _, test_indices, seed_offsets = _fold_indices(data)
     print(f"Loaded {len(data.signals_v)} labeled records; device={device}")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if prepare_data_only:
+        for condition_index, point in enumerate(expand(config), start=1):
+            afe_cfg = AFEConfig(**point)
+            condition_dir = output_dir / f"condition_{condition_index:03d}"
+            _load_or_create_corrupted_data(
+                data, afe_cfg, seed_offsets, sampling_rate, condition_dir
+            )
+        print(f"Prepared resumable AFE data under {output_dir}")
+        return output_dir
 
     baseline_models = _load_models(seeds, baseline_dir, device, lead, sampling_rate)
     batch_size = int(config.get("training", {}).get("batch_size", 32))
@@ -249,7 +346,6 @@ def run(
         for seed, model in baseline_models.items()
     }
 
-    output_dir.mkdir(parents=True, exist_ok=True)
     run_config = {
         **config,
         "output_dir": str(output_dir),
@@ -269,9 +365,11 @@ def run(
     for condition_index, point in enumerate(expand(config), start=1):
         afe_cfg = AFEConfig(**point)
         print(f"Preparing condition {condition_index}: {afe_cfg.to_dict()}")
-        corrupted_data = _corrupt_data(data, afe_cfg, seed_offsets, sampling_rate)
-        corrupted_test_mv = corrupted_data.signals_v[test_indices] * 1_000.0
         condition_dir = output_dir / f"condition_{condition_index:03d}"
+        corrupted_data, data_signature = _load_or_create_corrupted_data(
+            data, afe_cfg, seed_offsets, sampling_rate, condition_dir
+        )
+        corrupted_test_mv = corrupted_data.signals_v[test_indices] * 1_000.0
         condition_dir.mkdir(parents=True, exist_ok=True)
         (condition_dir / "afe_config.yaml").write_text(
             yaml.safe_dump(afe_cfg.to_dict(), sort_keys=False), encoding="utf-8"
@@ -290,6 +388,7 @@ def run(
                 device,
                 lead,
                 sampling_rate,
+                data_signature,
             )
             fixed_comparison = {
                 "test": fixed_metrics,
@@ -365,10 +464,26 @@ def main() -> None:
     parser.add_argument("config", type=Path, help="Experiment YAML, such as sweep_highpass.yaml")
     parser.add_argument("--baseline-dir", type=Path, help="Clean-baseline checkpoint directory")
     parser.add_argument("--data-dir", type=Path, help="Override the PTB-XL data directory")
+    parser.add_argument(
+        "--data-cache", type=Path, help="Read cached PTB-XL signals prepared on a CPU job"
+    )
     parser.add_argument("--output-dir", type=Path, help="Override the result directory")
     parser.add_argument("--device", help="Torch device such as cpu, cuda, or auto")
+    parser.add_argument(
+        "--prepare-data-only",
+        action="store_true",
+        help="Generate resumable AFE-corrupted signal caches without training models",
+    )
     args = parser.parse_args()
-    run(args.config, args.baseline_dir, args.data_dir, args.output_dir, args.device)
+    run(
+        args.config,
+        args.baseline_dir,
+        args.data_dir,
+        args.output_dir,
+        args.device,
+        args.prepare_data_only,
+        args.data_cache,
+    )
 
 
 if __name__ == "__main__":
