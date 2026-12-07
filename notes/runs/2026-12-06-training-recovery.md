@@ -44,7 +44,25 @@ Each stage uses `restartPolicy: Never`, `backoffLimit: 0`, and `activeDeadlineSe
 - Baseline retry: Job submitted at 2026-12-07T04:04:05Z; pod `afe-baseline-c8hrq` ran from 04:15:26Z to 04:30:24Z on `hcc-nrp-shor-c5913.unl.edu`, NVIDIA A10, exit 0. Job completed at 04:30:30Z. It used commit `8e34ca9c242838b19ec522f19ca5864379944cd7` and the pinned image above. The exact command was `python train_baseline.py baseline_clean.yaml --data-dir data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache --output-dir outputs/baseline_clean`. GPU samples during training ranged from 44% to 75%; lower snapshots occurred during checkpoint writes. All three seeds have `metrics.json`, `history.csv`, and checkpoints.
 - Baseline test results on fold 10: macro AUROC was 0.852598, 0.852886, and 0.854294 for seeds 0, 1, and 2. Mean 0.853260, population SD 0.000741. Macro F1 at the fixed 0.5 threshold was 0.625694, 0.628995, and 0.637866. Mean 0.630852, SD 0.005139. Validation-best epochs were 16, 14, and 20. NORM AUROC was highest across the classes (about 0.899 mean); HYP was lowest (about 0.803 mean). These seed runs share the same official fold-10 test set, so the small SD measures seed variation, not variation across test splits.
 - Recovery attempt 1: Job `afe-recovery` / pod `afe-recovery-jcs45` was submitted at 2026-12-07T04:37:59Z. At 04:55:04Z the pod was still Pending with no node and no container status, so the runner had not started. Scheduler events reported insufficient A10 GPUs plus CPU and memory pressure. The Job and pod were deleted before any runner artifacts existed. The retry manifest keeps the A10 pin but requests/limits 4 CPUs and 16 GiB, and sets the BLAS/OpenMP thread counts to 4.
-- Recovery training retry: not started yet. It depends on the baseline checkpoints; record the pod, node, GPU use, finish time, and condition metrics after it completes.
+- Recovery retry: Job `afe-recovery` completed 1/1 at 2026-12-07T06:14:38Z. Its runner started at 05:01:28Z and exited 0 at 06:14:32Z on pod `afe-recovery-8crxf`, node `gpu-06.nrp.mghpcc.org`, with an NVIDIA A10 and no restarts. It used commit `77fec9f9a19a1bd7066a3f1dd64c96a60147565e` and the pinned image above. The earlier pending attempt was deleted before its runner started; the retry used the committed 4 CPU / 16 GiB request. There were no live Job edits and no resume was needed.
+- Exact recovery command: `python train_recovery.py sweep_highpass.yaml --data-dir data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache --baseline-dir outputs/baseline_clean --output-dir outputs/sweep_highpass_retrained`.
+- A10 utilization snapshots varied from 0% during some intervals to 72%; epoch checkpoints advanced throughout and no pod restart occurred. This was bursty utilization, not a continuous average.
+- The completed outputs include all four condition summaries, 12 per-seed metric files and histories, `summary.json`, and `results.csv` with 12 rows. The transfer archive excluded `.pt` checkpoints and `.npy` signal caches. Its local SHA-256 (`6e740b608e75dc1b5a15f1c8c73b74cbe14485fa5aa45e2628d980f3f4952c76`) matched the archive on the PVC. The transfer helper and finished Job were deleted after verification.
+
+## Recovery metrics
+
+The clean baseline mean across seeds was macro AUROC `0.853260` (SD `0.000741`) and macro F1 `0.630852` (SD `0.005139`). Each sweep condition compares the fixed clean model and the retrained model on the same 2,158 records in official fold 10. F1 uses the fixed 0.5 threshold. Values below are mean ± population SD across the three model seeds; this SD does not measure test-split variation. A positive drop means the fixed model scored lower than the clean reference. A positive recovery means retraining scored higher than the fixed clean model.
+
+| High-pass cutoff | Fixed macro AUROC | Retrained macro AUROC | Fixed-model AUROC drop (pp) | AUROC recovery (pp) | Macro-F1 recovery (pp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.05 Hz | 0.853748 ± 0.000916 | 0.852890 ± 0.000946 | -0.049 ± 0.023 | -0.086 ± 0.077 | -0.301 ± 0.471 |
+| 0.50 Hz | 0.849186 ± 0.002060 | 0.854919 ± 0.000906 | 0.407 ± 0.140 | 0.573 ± 0.257 | 0.660 ± 0.159 |
+| 0.67 Hz | 0.845688 ± 0.002651 | 0.856640 ± 0.001260 | 0.757 ± 0.209 | 1.095 ± 0.335 | 0.771 ± 0.359 |
+| 1.00 Hz | 0.837312 ± 0.004002 | 0.855969 ± 0.001528 | 1.595 ± 0.368 | 1.866 ± 0.485 | 1.975 ± 1.166 |
+
+At 1.00 Hz, the fixed model's mean per-class AUROC drop was 2.498 pp for NORM, 0.286 pp for MI, 1.847 pp for STTC, -0.042 pp for CD, and 3.385 pp for HYP. Retraining recovered 2.698 pp for NORM, 0.625 pp for MI, 2.273 pp for STTC, 0.325 pp for CD, and 3.407 pp for HYP. The cutoff sweep shows a larger average effect at higher cutoffs, but the expected MI/STTC-specific pattern was mixed: STTC declined, while MI changed only a little; HYP and NORM had larger drops in this run.
+
+These results are an initial three-seed result on one official test fold, one lead, and simulated AFE filtering. The seed SD is not a confidence interval over patients or test splits, so this supports a follow-up experiment rather than a broad clinical or hardware claim.
 - Live Job edits: none.
 - Failed-run recovery: save the PVC log, PID, and partial artifacts; confirm the old pod and runner are gone; then delete the failed Job and apply its manifest again.
 
