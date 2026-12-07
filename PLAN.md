@@ -36,9 +36,11 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
 4. DSP-only Pan-Tompkins-style baseline (runner: `train_dsp_baseline.py`; extract
    beat-level features on CPU, select logistic-regression regularization on fold 9,
    and report fold-10 metrics; run results pending)
-5. Digital denoiser (H4, analog vs digital; runner: `train_denoiser.py`;
+5. Digital denoiser (H4 pilot completed; runner: `train_denoiser.py`;
    initial condition: 1 Hz high-pass; compare clean, corrupted, and denoised signals
-   through the same clean-trained classifier on official fold 10)
+   through the same clean-trained classifier on official fold 10; results in
+   [the run note](notes/runs/2026-12-07-digital-denoiser.md)). The macro-AUROC
+   pilot criterion passed, while macro F1 decreased vs the corrupted signal.
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). Cost: bits x sample rate power proxy plus a simple energy model with written assumptions. Final figure: accuracy vs hardware cost heatmap and Pareto frontier.
