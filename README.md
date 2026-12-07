@@ -6,11 +6,13 @@ analog front end (AFE), then compare classifier performance against a clean-sign
 baseline. The main goal is to find which hardware limitations matter most and how
 little hardware is needed to stay close to clean-signal performance.
 
-The first implementation milestones are a reproducible clean-data baseline and a
-runner for testing that fixed model on AFE-corrupted signals. Both use lead II, the
-500 Hz PTB-XL records, and PTB-XL's official patient-level folds. The target is
-multi-label classification into the five diagnostic superclasses NORM, MI, STTC, CD,
-and HYP. These are diagnostic categories, not an arrhythmia-only label set.
+The project has a reproducible clean-data baseline, fixed-model AFE sweeps, and a
+training-recovery runner. They use lead II, the 500 Hz PTB-XL records, and PTB-XL's
+official patient-level folds. The target is multi-label classification into the five
+diagnostic superclasses NORM, MI, STTC, CD, and HYP. These are diagnostic categories,
+not an arrhythmia-only label set. The fold assignments are from the
+[PTB-XL dataset paper](https://doi.org/10.1038/s41597-020-0495-6) and keep a patient's
+records together across splits.
 
 ## Get the data
 
@@ -38,8 +40,9 @@ selected checkpoint on fold 10. It reports macro AUROC, macro F1, and per-class
 AUROC. Checkpoints, per-seed histories, and a seed summary go under
 `outputs/baseline_clean/` and are not committed.
 
-The defaults are a starting point for the first baseline, not reported results.
-No model results are included in the repository.
+The defaults are a starting point for the first baseline. The initial clean baseline
+and high-pass recovery results are recorded in
+[`notes/runs/2026-12-06-training-recovery.md`](notes/runs/2026-12-06-training-recovery.md).
 
 ## Evaluate the fixed model on corrupted signals
 
@@ -68,7 +71,7 @@ the default paths.
 
 ## Train on corrupted signals and measure recovery
 
-The next experiment trains a fresh model for each AFE condition. For each condition,
+This experiment trains a fresh model for each AFE condition. For each condition,
 it applies a deterministic corruption to folds 1-8, 9, and 10, trains on folds 1-8,
 selects the checkpoint using validation macro AUROC on fold 9, and evaluates on fold
 10. The clean-trained model and the retrained model see the exact same corrupted
@@ -86,6 +89,29 @@ to the input signal scale, matching the fixed-model evaluation. Results, per-see
 checkpoints and histories go under `outputs/<sweep>_retrained/`; use --baseline-dir,
 --data-dir, --output-dir, or --device to override defaults. This is a separate
 training workload for every sweep condition and can take much longer than `run.py`.
+
+## Train the DSP-only baseline
+
+The Pan-Tompkins-style baseline uses QRS detections to build beat-aligned morphology,
+RR-interval, approximate QRS-width, and ST/T amplitude features. A one-vs-rest logistic classifier
+is selected by validation-fold macro AUROC. Feature extraction and model fitting use
+only folds 1-8 for training, fold 9 for model selection, and fold 10 for the final
+metrics. The detector is an offline research implementation, not a clinical device.
+
+```powershell
+python train_dsp_baseline.py dsp_baseline.yaml
+```
+
+The feature cache is checkpointed every 128 records so an interrupted CPU run can
+resume. The output directory contains the selected model, fold-10 metrics, and
+record-level probabilities. For NRP, `infra/nrp/dsp-baseline-job.yaml` runs the same
+command on CPU and reads the existing PTB-XL signal cache; it does not request a GPU.
+
+The detector follows the band-pass, derivative, squaring, and moving-window
+integration stages in Pan and Tompkins' original QRS algorithm, with an offline
+zero-phase filter and adaptive thresholds. Thresholding and peak localization are
+simplified for this offline baseline, so this is not a full real-time implementation.
+See the [original paper](https://doi.org/10.1109/TBME.1985.325532).
 
 ## Project plan
 

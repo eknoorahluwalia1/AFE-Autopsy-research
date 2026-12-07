@@ -1,0 +1,22 @@
+# Experiment 4: Pan-Tompkins-style DSP features with a linear classifier.
+name: dsp_baseline
+data:
+  root: data/raw/ptbxl
+  sampling_rate: 500
+  lead: II
+  duration_seconds: 10
+detector:
+  low_hz: 5.0
+  high_hz: 18.0
+  integration_window_ms: 150
+  refractory_period_ms: 200
+features:
+  pre_seconds: 0.2
+  post_seconds: 0.4
+  morphology_points: 61
+classifier:
+  c_values: [0.1, 1.0, 10.0]
+  class_weight: balanced
+  max_iter: 2000
+  threshold: 0.5
+output_dir: outputs/dsp_baseline

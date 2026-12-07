@@ -25,9 +25,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
 2. Same clean-trained model on corrupted data (robustness; report the drop from clean
    performance on official test fold 10)
 3. Model retrained per AFE config (training recovery; runner: `train_recovery.py`;
-   results pending data runs; train on corrupted folds 1-8, select on corrupted fold
-   9, and compare with the fixed clean model on the same corrupted fold-10 records)
-4. DSP-only Pan-Tompkins baseline (is deep learning needed?)
+   high-pass recovery results recorded in
+   `notes/runs/2026-12-06-training-recovery.md`; train on corrupted folds 1-8, select
+   on corrupted fold 9, and compare with the fixed clean model on the same corrupted
+   fold-10 records)
+4. DSP-only Pan-Tompkins-style baseline (runner: `train_dsp_baseline.py`; extract
+   beat-level features on CPU, select logistic-regression regularization on fold 9,
+   and report fold-10 metrics; run results pending)
 5. Digital denoiser (H4, analog vs digital)
 
 ## Metrics
