@@ -2,7 +2,7 @@
 
 ## Status
 
-A CPU-only PTB-XL download stage is in place. No experiment Job has been submitted yet. The repo extraction is present on the PVC; a large `kubectl cp` dataset transfer was interrupted, so the incomplete transfer is not being used. The dataset stage pulls the public AWS mirror and checks file SHA-256 values before training starts.
+A CPU-only PTB-XL download stage is in place. No training Job has been submitted yet. The repo extraction is present on the PVC; a large `kubectl cp` dataset transfer was interrupted, so the incomplete transfer is not being used. The first AWS download attempt used the PhysioNet CLI, which reported `Unable to locate credentials` for the public mirror and wrote no dataset files. Attempt 001's environment, PID, and log are preserved under `results/dataset_download_logs/attempt-001/`. The retry uses the CLI `auto` source, which uses HTTPS against the S3 mirror when available, verifies each file against PhysioNet SHA-256 checksums, and then runs `physionet verify` over the saved directory.
 
 ## Experiment
 

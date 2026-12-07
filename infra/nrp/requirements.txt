@@ -7,3 +7,4 @@ matplotlib==3.9.4
 scikit-learn==1.5.2
 torch==2.6.0
 physionet==0.11.0
+requests==2.34.2

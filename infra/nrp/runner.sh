@@ -29,8 +29,7 @@ fi
 case "$phase" in
   dataset-download)
     log_dir=results/dataset_download_logs
-    command=(python -m physionet download ptb-xl --version 1.0.3 \
-      --output data/raw/ptbxl --source aws --jobs 4)
+    command=(/bin/bash -lc 'python -m physionet download ptb-xl --version 1.0.3 --output data/raw/ptbxl --source auto --jobs 4 && python -m physionet verify data/raw/ptbxl/ptb-xl-1.0.3')
     ;;
   baseline)
     log_dir=results/baseline_logs
