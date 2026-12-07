@@ -15,7 +15,7 @@ cd "$repo_dir"
 
 sync_commit=${SYNC_COMMIT:-}
 if [[ -n "${SYNC_COMMIT_FILE:-}" ]]; then
-  sync_commit=$(<"$SYNC_COMMIT_FILE")
+  sync_commit=$(tr -d '\r\n' < "$SYNC_COMMIT_FILE")
 fi
 if [[ -n "$sync_commit" || -n "${SYNC_BUNDLE:-}" ]]; then
   : "${sync_commit:?SYNC_COMMIT or SYNC_COMMIT_FILE must be set when syncing a bundle}"
