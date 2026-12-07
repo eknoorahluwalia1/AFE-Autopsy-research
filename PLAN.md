@@ -30,8 +30,9 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    on corrupted fold 9, and compare with the fixed clean model on the same corrupted
    fold-10 records)
 4. DSP-only Pan-Tompkins-style baseline (runner: `train_dsp_baseline.py`; extract
-   beat-level features on CPU, select logistic-regression regularization on fold 9,
-   and report fold-10 metrics; run results pending)
+   beat-level features on CPU and select logistic-regression regularization on fold
+   9; completed on 2026-12-07. Fold-10 metrics and comparison with the clean model
+   are in `notes/runs/2026-12-07-dsp-baseline.md`.)
 5. Digital denoiser (H4, analog vs digital)
 
 ## Metrics
