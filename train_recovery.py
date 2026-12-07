@@ -286,6 +286,7 @@ def run(
     output_dir_override: Path | None = None,
     device_override: str | None = None,
     prepare_data_only: bool = False,
+    data_cache_override: Path | None = None,
 ) -> Path:
     config, base_path = load_config(config_path)
     data_cfg = config.get("data", {})
@@ -299,6 +300,9 @@ def run(
     data_dir = data_dir_override or Path(data_cfg.get("root", "data/raw/ptbxl"))
     if not data_dir.is_absolute():
         data_dir = ROOT / data_dir
+    data_cache = data_cache_override
+    if data_cache is not None and not data_cache.is_absolute():
+        data_cache = ROOT / data_cache
     output_dir = output_dir_override or ROOT / "outputs" / str(
         f"{config.get('name', 'experiment')}_retrained"
     )
@@ -311,7 +315,14 @@ def run(
         raise ValueError("seeds must contain at least one unique model seed")
 
     print(f"Loading PTB-XL: {data_dir}")
-    data = load_ptbxl(data_dir, lead, sampling_rate, duration)
+    data = load_ptbxl(
+        data_dir,
+        lead,
+        sampling_rate,
+        duration,
+        cache_dir=data_cache,
+        cache_mode="read" if data_cache is not None else None,
+    )
     _, _, test_indices, seed_offsets = _fold_indices(data)
     print(f"Loaded {len(data.signals_v)} labeled records; device={device}")
 
@@ -453,6 +464,9 @@ def main() -> None:
     parser.add_argument("config", type=Path, help="Experiment YAML, such as sweep_highpass.yaml")
     parser.add_argument("--baseline-dir", type=Path, help="Clean-baseline checkpoint directory")
     parser.add_argument("--data-dir", type=Path, help="Override the PTB-XL data directory")
+    parser.add_argument(
+        "--data-cache", type=Path, help="Read cached PTB-XL signals prepared on a CPU job"
+    )
     parser.add_argument("--output-dir", type=Path, help="Override the result directory")
     parser.add_argument("--device", help="Torch device such as cpu, cuda, or auto")
     parser.add_argument(
@@ -468,6 +482,7 @@ def main() -> None:
         args.output_dir,
         args.device,
         args.prepare_data_only,
+        args.data_cache,
     )
 
 

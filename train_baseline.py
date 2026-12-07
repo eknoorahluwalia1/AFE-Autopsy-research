@@ -344,7 +344,12 @@ def _summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
     return summary
 
 
-def run(config_path: Path, data_dir_override: Path | None, output_override: Path | None) -> None:
+def run(
+    config_path: Path,
+    data_dir_override: Path | None,
+    output_override: Path | None,
+    data_cache_override: Path | None = None,
+) -> None:
     config_path = config_path.expanduser().resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     data_config = config.get("data", {})
@@ -354,12 +359,22 @@ def run(config_path: Path, data_dir_override: Path | None, output_override: Path
     output_dir = output_override or Path(config.get("output_dir", "outputs/baseline_clean"))
     if not output_dir.is_absolute():
         output_dir = Path.cwd() / output_dir
+    data_cache = data_cache_override
+    if data_cache is not None and not data_cache.is_absolute():
+        data_cache = Path.cwd() / data_cache
 
     sampling_rate = int(data_config.get("sampling_rate", 500))
     lead = str(data_config.get("lead", "II"))
     duration = float(data_config.get("duration_seconds", 10))
     print(f"Loading PTB-XL: {data_dir} ({sampling_rate} Hz, lead {lead})")
-    data = load_ptbxl(data_dir, lead, sampling_rate, duration)
+    data = load_ptbxl(
+        data_dir,
+        lead,
+        sampling_rate,
+        duration,
+        cache_dir=data_cache,
+        cache_mode="read" if data_cache is not None else None,
+    )
     data_signature = _dataset_signature(data)
     print(
         f"Loaded {len(data.signals_v)} labeled records; skipped "
@@ -403,9 +418,12 @@ def main() -> None:
         default=Path(__file__).resolve().with_name("baseline_clean.yaml"),
     )
     parser.add_argument("--data-dir", type=Path, help="Override the PTB-XL dataset directory")
+    parser.add_argument(
+        "--data-cache", type=Path, help="Read cached PTB-XL signals prepared on a CPU job"
+    )
     parser.add_argument("--output-dir", type=Path, help="Override the artifact directory")
     args = parser.parse_args()
-    run(args.config, args.data_dir, args.output_dir)
+    run(args.config, args.data_dir, args.output_dir, args.data_cache)
 
 
 if __name__ == "__main__":

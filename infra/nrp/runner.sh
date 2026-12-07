@@ -31,10 +31,16 @@ case "$phase" in
     log_dir=results/dataset_download_logs
     command=(/bin/bash -lc 'python -m physionet download ptb-xl --version 1.0.3 --output data/raw/ptbxl --source auto --jobs 4 && python -m physionet verify data/raw/ptbxl/ptb-xl-1.0.3')
     ;;
+  ptbxl-cache)
+    log_dir=results/ptbxl_cache_logs
+    command=(python -m data.cache_ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+      --cache-dir outputs/ptbxl_cache --lead II --sampling-rate 500 --duration-seconds 10)
+    ;;
   baseline)
     log_dir=results/baseline_logs
     command=(python train_baseline.py baseline_clean.yaml \
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
       --output-dir outputs/baseline_clean)
     ;;
   recovery-precompute)
@@ -48,6 +54,7 @@ case "$phase" in
     log_dir=results/recovery_logs
     command=(python train_recovery.py sweep_highpass.yaml \
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
       --baseline-dir outputs/baseline_clean \
       --output-dir outputs/sweep_highpass_retrained)
     ;;
