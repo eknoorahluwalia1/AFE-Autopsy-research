@@ -65,6 +65,16 @@ case "$phase" in
       --data-cache outputs/ptbxl_cache \
       --output-dir outputs/dsp_baseline)
     ;;
+  digital-denoiser)
+    log_dir=results/digital_denoiser_logs
+    command=(python train_denoiser.py digital_denoiser.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --corrupted-cache-dir outputs/sweep_highpass_retrained/condition_004 \
+      --output-dir outputs/digital_denoiser_hp1 \
+      --require-corrupted-cache)
+    ;;
   *)
     echo "Unknown PHASE: $phase" >&2
     exit 2

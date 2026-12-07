@@ -1,0 +1,17 @@
+# H4 pilot: restore signals from the strongest tested high-pass condition.
+name: digital_denoiser_hp1
+base: baseline_clean.yaml
+seeds: [0, 1, 2]
+afe:
+  hp_cutoff_hz: 1.0
+denoiser:
+  channels: 16
+  blocks: 5
+training:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 5
+corrupted_cache_dir: outputs/sweep_highpass_retrained/condition_004
+output_dir: outputs/digital_denoiser_hp1
