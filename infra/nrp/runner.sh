@@ -58,6 +58,13 @@ case "$phase" in
       --baseline-dir outputs/baseline_clean \
       --output-dir outputs/sweep_highpass_retrained)
     ;;
+  dsp-baseline)
+    log_dir=results/dsp_baseline_logs
+    command=(python train_dsp_baseline.py dsp_baseline.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --output-dir outputs/dsp_baseline)
+    ;;
   *)
     echo "Unknown PHASE: $phase" >&2
     exit 2
