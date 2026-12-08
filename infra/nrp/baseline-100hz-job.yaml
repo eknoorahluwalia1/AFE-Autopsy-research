@@ -38,13 +38,13 @@ spec:
             - name: IMAGE_REF
               value: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
             - name: OMP_NUM_THREADS
-              value: "8"
+              value: "4"
             - name: MKL_NUM_THREADS
-              value: "8"
+              value: "4"
             - name: OPENBLAS_NUM_THREADS
-              value: "8"
+              value: "4"
             - name: NUMEXPR_NUM_THREADS
-              value: "8"
+              value: "4"
             - name: NODE_NAME
               valueFrom:
                 fieldRef:
@@ -59,13 +59,13 @@ spec:
                   fieldPath: metadata.namespace
           resources:
             requests:
-              cpu: "8"
-              memory: 32Gi
+              cpu: "4"
+              memory: 16Gi
               ephemeral-storage: 20Gi
               nvidia.com/gpu: "1"
             limits:
-              cpu: "8"
-              memory: 32Gi
+              cpu: "4"
+              memory: 16Gi
               ephemeral-storage: 20Gi
               nvidia.com/gpu: "1"
           volumeMounts:
