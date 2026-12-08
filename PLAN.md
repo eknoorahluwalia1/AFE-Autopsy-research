@@ -50,7 +50,9 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    AUROC, while 6 bits fell below the gate. The energy curve remains a proxy, not
    measured power. See the [run note](notes/runs/2026-12-08-adc-bit-depth-cost-analysis.md)
    and [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   cost step is to add matched clean baselines and ADC sweeps at other sample rates.
+   cost step is a matched 100 Hz baseline and ADC sweep using the same three model
+   seeds and official fold-10 record IDs, then combine it with the completed 500 Hz
+   sweep for a cross-rate frontier.
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The

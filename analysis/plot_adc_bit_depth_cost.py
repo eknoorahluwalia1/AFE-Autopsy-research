@@ -78,6 +78,8 @@ def load_and_validate_summaries(paths: list[Path]) -> tuple[list[dict], dict]:
     seen_conditions = set()
     class_order = None
     sample_rate_references = {}
+    reference_record_ids = None
+    reference_seeds = None
 
     for path in paths:
         summary = json.loads(path.read_text(encoding="utf-8"))
@@ -91,6 +93,15 @@ def load_and_validate_summaries(paths: list[Path]) -> tuple[list[dict], dict]:
         seeds = [int(seed) for seed in summary["model_seeds"]]
         if not seeds or set(summary["clean_reference"]) != {str(seed) for seed in seeds}:
             raise ValueError(f"{path} has incomplete clean-reference results")
+        if reference_record_ids is None:
+            reference_record_ids = record_ids
+            reference_seeds = seeds
+        elif record_ids != reference_record_ids:
+            raise ValueError("sample-rate summaries must use the same fold-10 record IDs")
+        elif seeds != reference_seeds:
+            raise ValueError(
+                "sample-rate summaries must use the same model seeds in the same order"
+            )
         sample_rate = int(data["sampling_rate"])
         clean = {
             metric: _clean_metric_reference(summary, metric)

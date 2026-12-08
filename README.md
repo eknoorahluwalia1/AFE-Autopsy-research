@@ -64,10 +64,12 @@ means the corrupted signal scored worse. The runner uses a repeatable, different
 noise seed for each record, then evaluates the same corrupted records for every model
 seed. It also refers the ADC output back to the ECG input scale used during training.
 
-The sweep must keep analog_fs and fs_out at the clean model's sampling rate
-(500 Hz with the current baseline). Sample-rate sweeps need a separately trained
-matching baseline. Use --baseline-dir, --data-dir, or --output-dir to override
-the default paths. `run.py` can read the prepared signal cache with `--data-cache`.
+The sweep must keep analog_fs and fs_out at the clean model's sampling rate.
+PTB-XL provides matched 100 Hz and 500 Hz records, so each rate needs its own
+clean-trained baseline. The loader selects `filename_lr` for 100 Hz and
+`filename_hr` for 500 Hz. Use `--baseline-dir`, `--data-dir`, or `--output-dir`
+to override the default paths. `run.py` can read the prepared signal cache with
+`--data-cache`.
 It writes completed conditions to `progress.json`, so rerunning the same command
 with the same output directory resumes between conditions.
 
@@ -204,6 +206,34 @@ prices. The plot marks a relative 1% AUROC margin as 99% of the matching clean
 baseline. This 500 Hz sweep is one part of the cost analysis; it cannot establish the
 cheapest design across sample rates or real hardware.
 
+The matched 100 Hz sweep uses a separately trained three-seed baseline and the
+same ADC bit depths:
+
+```powershell
+python train_baseline.py baseline_clean_100hz.yaml `
+  --data-dir data/raw/ptbxl/ptb-xl-1.0.3 `
+  --data-cache outputs/ptbxl_cache_100hz `
+  --output-dir outputs/baseline_clean_100hz
+
+python run.py sweep_adc_bits_100hz.yaml `
+  --data-dir data/raw/ptbxl/ptb-xl-1.0.3 `
+  --data-cache outputs/ptbxl_cache_100hz `
+  --baseline-dir outputs/baseline_clean_100hz `
+  --output-dir outputs/sweep_adc_bits_100hz `
+  --device cuda
+```
+
+Once both summaries are present, combine them for the cross-rate cost frontier:
+
+```powershell
+python analysis/plot_adc_bit_depth_cost.py `
+  --summary results/adc_bit_depth_sweep/summary.json `
+  --summary results/adc_bit_depth_sweep_100hz/summary.json
+```
+
+The analysis checks that both rates use the same fold-10 record IDs and model
+seeds before combining them.
+
 On official PTB-XL fold 10 (2,158 records; three model seeds), 8 bits was the lowest
 setting that stayed within 1% of the clean model's mean macro AUROC. The 6-bit run
 fell below that gate, while the 10-, 12-, and 16-bit runs had similar scores:
@@ -219,8 +249,8 @@ fell below that gate, while the 10-, 12-, and 16-bit runs had similar scores:
 ![ADC bit-depth performance and relative cost](figures/ptbxl_adc_bit_depth_cost_frontier.png)
 
 The error bars show variation across model seeds on the same fold, not patient- or
-split-level confidence intervals. A matched sweep at other sample rates is still
-needed before comparing full operating points.
+split-level confidence intervals. The 100 Hz results are pending; the 500 Hz results
+alone do not compare matched operating points across sample rates.
 
 ## Project plan
 

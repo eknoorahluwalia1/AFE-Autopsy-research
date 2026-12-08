@@ -36,12 +36,24 @@ case "$phase" in
     command=(python -m data.cache_ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
       --cache-dir outputs/ptbxl_cache --lead II --sampling-rate 500 --duration-seconds 10)
     ;;
+  ptbxl-cache-100hz)
+    log_dir=results/ptbxl_100hz_cache_logs
+    command=(python -m data.cache_ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+      --cache-dir outputs/ptbxl_cache_100hz --lead II --sampling-rate 100 --duration-seconds 10)
+    ;;
   baseline)
     log_dir=results/baseline_logs
     command=(python train_baseline.py baseline_clean.yaml \
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
       --data-cache outputs/ptbxl_cache \
       --output-dir outputs/baseline_clean)
+    ;;
+  baseline-100hz)
+    log_dir=results/baseline_100hz_logs
+    command=(python train_baseline.py baseline_clean_100hz.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache_100hz \
+      --output-dir outputs/baseline_clean_100hz)
     ;;
   recovery-precompute)
     log_dir=results/recovery_precompute_logs
@@ -72,6 +84,15 @@ case "$phase" in
       --data-cache outputs/ptbxl_cache \
       --baseline-dir outputs/baseline_clean \
       --output-dir outputs/sweep_adc_bits \
+      --device cuda)
+    ;;
+  adc-bit-sweep-100hz)
+    log_dir=results/adc_bit_sweep_100hz_logs
+    command=(python -u run.py sweep_adc_bits_100hz.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache_100hz \
+      --baseline-dir outputs/baseline_clean_100hz \
+      --output-dir outputs/sweep_adc_bits_100hz \
       --device cuda)
     ;;
   digital-denoiser)

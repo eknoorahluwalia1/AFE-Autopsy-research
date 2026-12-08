@@ -1,0 +1,5 @@
+# Same ADC-resolution sweep as the 500 Hz experiment, matched to a 100 Hz baseline.
+name: sweep_adc_bits_100hz
+base: baseline_clean_100hz
+sweep:
+  afe.adc_bits: [6, 8, 10, 12, 16]

@@ -283,7 +283,15 @@ def load_ptbxl(
     for required in ("diagnostic", "diagnostic_class"):
         if required not in statements.columns:
             raise ValueError(f"{statements_file} is missing the {required!r} column")
-    for required in ("ecg_id", "strat_fold", "scp_codes", "filename_hr"):
+    filename_columns = {100: "filename_lr", 500: "filename_hr"}
+    try:
+        filename_column = filename_columns[sampling_rate]
+    except KeyError as exc:
+        raise ValueError(
+            f"PTB-XL provides configured 100 Hz and 500 Hz records, not {sampling_rate} Hz"
+        ) from exc
+
+    for required in ("ecg_id", "strat_fold", "scp_codes", filename_column):
         if required not in metadata.columns:
             raise ValueError(f"{database_file} is missing the {required!r} column")
 
@@ -315,7 +323,7 @@ def load_ptbxl(
         if not labels.any():
             skipped_unlabeled += 1
             continue
-        records.append((str(row.filename_hr), fold, str(row.ecg_id), labels))
+        records.append((str(getattr(row, filename_column)), fold, str(row.ecg_id), labels))
 
     if not records:
         raise ValueError("No labeled PTB-XL records were found")
