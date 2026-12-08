@@ -24,7 +24,7 @@ from adc_cost_model import (
 from matplotlib.colors import Normalize
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SUMMARY = ROOT / "outputs" / "sweep_adc_bits" / "summary.json"
+DEFAULT_SUMMARY = ROOT / "results" / "adc_bit_depth_sweep" / "summary.json"
 DEFAULT_METRICS = Path(__file__).with_name("adc_bit_depth_cost_metrics.json")
 DEFAULT_FIGURES = ROOT / "figures"
 CLASS_ORDER = ("NORM", "MI", "STTC", "CD", "HYP")
@@ -45,14 +45,20 @@ def _check_summary_aggregates(condition: dict[str, Any], seeds: list[int]) -> No
     for metric in ("macro_auroc", "macro_f1"):
         recomputed = _mean_sd([run["test"][metric] for run in runs])
         stored = condition["summary_across_model_seeds"][metric]
-        for key in ("mean", "std"):
-            if recomputed[key] is None or stored[key] is None:
-                raise ValueError(f"{metric} {key} is missing from the per-seed summary")
+        for recomputed_key, stored_key in (("mean", "mean"), ("sd", "std")):
+            if recomputed[recomputed_key] is None or stored[stored_key] is None:
+                raise ValueError(
+                    f"{metric} {stored_key} is missing from the per-seed summary"
+                )
             if not math.isclose(
-                recomputed[key], stored[key], rel_tol=0.0, abs_tol=1e-12
+                recomputed[recomputed_key],
+                stored[stored_key],
+                rel_tol=0.0,
+                abs_tol=1e-12,
             ):
                 raise ValueError(
-                    f"{metric} {key} does not match the per-seed values in summary.json"
+                    f"{metric} {stored_key} does not match "
+                    "the per-seed values in summary.json"
                 )
     for run in runs:
         for metric in ("macro_auroc", "macro_f1"):

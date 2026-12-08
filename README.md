@@ -186,13 +186,14 @@ python run.py sweep_adc_bits.yaml `
   --device cuda
 ```
 
-After copying the run's `summary.json` into `outputs/sweep_adc_bits/`, generate the
-cost and performance figure with:
+The completed 500 Hz run is archived in `results/adc_bit_depth_sweep/`. Generate
+its metrics and figure from a clean checkout with:
 
 ```powershell
 python analysis/plot_adc_bit_depth_cost.py
 ```
 
+For a new run, pass its summary path with `--summary outputs/sweep_adc_bits/summary.json`.
 The analysis checks that the per-seed metrics reproduce the saved summary and that
 all settings use the same fold-10 record IDs. It reports two single-channel cost
 proxies: exact ADC bit rate (`bits × sample rate`) and a relative conversion-energy
@@ -202,6 +203,24 @@ power and excludes the analog front end, digital processing, area, and component
 prices. The plot marks a relative 1% AUROC margin as 99% of the matching clean
 baseline. This 500 Hz sweep is one part of the cost analysis; it cannot establish the
 cheapest design across sample rates or real hardware.
+
+On official PTB-XL fold 10 (2,158 records; three model seeds), 8 bits was the lowest
+setting that stayed within 1% of the clean model's mean macro AUROC. The 6-bit run
+fell below that gate, while the 10-, 12-, and 16-bit runs had similar scores:
+
+| ADC bits | Macro AUROC (mean ± SD) | Macro F1 (mean ± SD) | Relative bit rate | Relative energy proxy | 99% AUROC gate |
+|---:|---:|---:|---:|---:|:---:|
+| 6 | 0.805719 ± 0.004625 | 0.417916 ± 0.013748 | 0.375 | 0.00097656 | No |
+| 8 | 0.852245 ± 0.000128 | 0.627614 ± 0.006546 | 0.500 | 0.00390625 | Yes |
+| 10 | 0.853031 ± 0.000599 | 0.630439 ± 0.004327 | 0.625 | 0.01562500 | Yes |
+| 12 | 0.853260 ± 0.000766 | 0.630352 ± 0.004826 | 0.750 | 0.06250000 | Yes |
+| 16 | 0.853257 ± 0.000739 | 0.630759 ± 0.005156 | 1.000 | 1.00000000 | Yes |
+
+![ADC bit-depth performance and relative cost](figures/ptbxl_adc_bit_depth_cost_frontier.png)
+
+The error bars show variation across model seeds on the same fold, not patient- or
+split-level confidence intervals. A matched sweep at other sample rates is still
+needed before comparing full operating points.
 
 ## Project plan
 
