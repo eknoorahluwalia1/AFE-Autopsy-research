@@ -45,7 +45,9 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
 6. ADC resolution and cost sensitivity (H3): evaluate the fixed clean-trained
    classifier at 6, 8, 10, 12, and 16 bits on fold 10. Use the documented bit-rate
    and relative conversion-energy proxies; keep claims limited to the tested sample
-   rate until matched baselines are available at other rates.
+   rate until matched baselines are available at other rates. The resumable runner,
+   cost analysis, and NRP job are ready, but the run is waiting on cluster
+   scheduling; see [the run note](notes/runs/2026-12-07-adc-bit-depth-cost-analysis.md).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
