@@ -14,7 +14,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Normalize
 
-
 ROOT = Path(__file__).resolve().parents[1]
 METRICS_PATH = Path(__file__).with_name("baseline_comparison_metrics.json")
 DEFAULT_OUTPUT_DIR = ROOT / "figures"
@@ -72,7 +71,7 @@ def plot_comparison(data: dict, output_dir: Path) -> tuple[Path, Path]:
     )
 
     def draw_metric(axis: plt.Axes, metric: str, title: str, x_limits: tuple[float, float]) -> None:
-        for y, method in zip(y_positions, methods):
+        for y, method in zip(y_positions, methods, strict=True):
             value = method[metric]
             spread = value["sd"]
             axis.errorbar(
