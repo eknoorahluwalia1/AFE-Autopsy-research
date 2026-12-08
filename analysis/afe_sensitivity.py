@@ -4,21 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from afe.chain import AFEConfig, run_chain_stages
 
 
-def adc_range_summary(signals_v: np.ndarray, bits: int, full_scale_v: float, gain: float) -> dict[str, float]:
+def adc_range_summary(
+    signals_v: np.ndarray, bits: int, full_scale_v: float, gain: float
+) -> dict[str, float]:
     adc_full_scale = full_scale_v * gain
     lsb_adc_v = 2 * adc_full_scale / (2**bits)
     lsb_input_v = lsb_adc_v / gain
@@ -101,7 +98,9 @@ def cmrr_mismatch_sweep(
             }
         )
     return {
-        "scope": "Signal-level simulator check only; no classifier predictions or recorded ECG noise.",
+        "scope": (
+            "Signal-level simulator check only; no classifier predictions or recorded ECG noise."
+        ),
         "sampling_rate_hz": sampling_rate,
         "adc_bits": adc_bits,
         "input_full_scale_v": full_scale_v,

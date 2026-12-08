@@ -13,6 +13,7 @@ from statistics import mean, pstdev
 from typing import Any
 
 import numpy as np
+import torch
 import yaml
 
 from afe.chain import AFEConfig, run_chain

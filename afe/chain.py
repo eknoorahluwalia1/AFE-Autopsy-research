@@ -130,8 +130,9 @@ def run_chain_stages(
 
     x = tap("sampled", resample(x, cfg.analog_fs, cfg.fs_out))
     adc_full_scale = cfg.full_scale_v * cfg.gain
+    upper_limit = adc_full_scale - 2 * adc_full_scale / (2**cfg.adc_bits)
     clipped_fraction = float(
-        np.mean((x < -adc_full_scale) | (x >= adc_full_scale - 2 * adc_full_scale / (2**cfg.adc_bits)))
+        np.mean((x < -adc_full_scale) | (x >= upper_limit))
     )
     out = tap("adc", quantize(x, cfg.adc_bits, adc_full_scale))
     return ChainResult(out, cfg.fs_out, taps, clipped_fraction)

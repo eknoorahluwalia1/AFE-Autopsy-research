@@ -40,7 +40,9 @@ def _load(path: Path) -> dict[str, np.ndarray]:
     if result["labels"].shape != result["predictions"].shape:
         raise ValueError(f"label/prediction shapes do not match in {path}")
     if result["labels"].ndim != 2 or len(result["patient_ids"]) != result["labels"].shape[0]:
-        raise ValueError(f"arrays in {path} must be records x classes with one patient ID per record")
+        raise ValueError(
+            f"arrays in {path} must be records x classes with one patient ID per record"
+        )
     return result
 
 
