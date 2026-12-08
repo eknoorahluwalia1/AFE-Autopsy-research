@@ -140,14 +140,17 @@ def _evaluate(
     targets: np.ndarray,
     batch_size: int,
     device: torch.device,
-) -> dict[str, Any]:
+    *,
+    return_predictions: bool = False,
+) -> dict[str, Any] | tuple[dict[str, Any], np.ndarray]:
     dataset = TensorDataset(
         torch.from_numpy(np.asarray(signals_mv, dtype=np.float32)[:, None, :]),
         torch.from_numpy(np.asarray(targets, dtype=np.float32)),
     )
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     actual_targets, probabilities = _predict(model, loader, device)
-    return _metrics(actual_targets, probabilities)
+    metrics = _metrics(actual_targets, probabilities)
+    return (metrics, probabilities) if return_predictions else metrics
 
 
 def _delta_vs_clean(clean: dict[str, Any], corrupted: dict[str, Any]) -> dict[str, Any]:
@@ -355,6 +358,26 @@ def run(
         for seed, model in models.items()
     }
 
+    prediction_dir = output_dir_override or ROOT / "outputs" / str(config.get("name", "robustness"))
+    if not prediction_dir.is_absolute():
+        prediction_dir = ROOT / prediction_dir
+    prediction_dir = prediction_dir / "predictions"
+    prediction_dir.mkdir(parents=True, exist_ok=True)
+    for seed, model in models.items():
+        dataset = TensorDataset(
+            torch.from_numpy(np.asarray(clean_signals_mv, dtype=np.float32)[:, None, :]),
+            torch.from_numpy(np.asarray(test_targets, dtype=np.float32)),
+        )
+        loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
+        _, probabilities = _predict(model, loader, device)
+        np.savez_compressed(
+            prediction_dir / f"seed_{seed}_condition_000_clean.npz",
+            patient_ids=data.patient_ids[test_indices],
+            record_ids=data.record_ids[test_indices],
+            labels=test_targets,
+            predictions=probabilities,
+        )
+
     sweep_points = expand(config)
     output_dir.mkdir(parents=True, exist_ok=True)
     progress_path = output_dir / "progress.json"
@@ -394,11 +417,43 @@ def run(
             corrupted_rows.append(output_v * (1_000.0 / afe_cfg.gain))
         corrupted_signals_mv = np.asarray(corrupted_rows, dtype=np.float32)
 
+        # Preserve patient-aligned probabilities so paired patient-cluster
+        # bootstrap intervals can be calculated after the run. Aggregate AUC
+        # summaries alone do not contain enough information for a CI.
         runs = []
         for seed, model in models.items():
-            metrics = _evaluate(
-                model, corrupted_signals_mv, test_targets, batch_size, device
+            metrics, probabilities = _evaluate(
+                model,
+                corrupted_signals_mv,
+                test_targets,
+                batch_size,
+                device,
+                return_predictions=True,
             )
+            np.savez_compressed(
+                prediction_dir / f"seed_{seed}_condition_{condition_index + 1:03d}.npz",
+                patient_ids=data.patient_ids[test_indices],
+                record_ids=data.record_ids[test_indices],
+                labels=test_targets,
+                predictions=probabilities,
+            )
+            if point.get("hp_cutoff_hz") == 1.0:
+                _, fixed_probabilities = _evaluate(
+                    model,
+                    clean_signals_mv,
+                    test_targets,
+                    batch_size,
+                    device,
+                    return_predictions=True,
+                )
+                np.savez_compressed(
+                    prediction_dir
+                    / f"seed_{seed}_condition_{condition_index + 1:03d}_fixed.npz",
+                    patient_ids=data.patient_ids[test_indices],
+                    record_ids=data.record_ids[test_indices],
+                    labels=test_targets,
+                    predictions=fixed_probabilities,
+                )
             drop = _delta_vs_clean(clean_reference[seed], metrics)
             runs.append(
                 {

@@ -25,6 +25,7 @@ class PTBXLData:
     labels: np.ndarray
     folds: np.ndarray
     record_ids: np.ndarray
+    patient_ids: np.ndarray
     skipped_unlabeled: int
 
 
@@ -307,7 +308,7 @@ def load_ptbxl(
     if num_samples < 1:
         raise ValueError("duration_seconds and sampling_rate must produce at least one sample")
 
-    records: list[tuple[str, int, str, np.ndarray]] = []
+    records: list[tuple[str, int, str, int, np.ndarray]] = []
     skipped_unlabeled = 0
     for row in metadata.itertuples(index=False):
         fold = int(row.strat_fold)
@@ -323,15 +324,20 @@ def load_ptbxl(
         if not labels.any():
             skipped_unlabeled += 1
             continue
-        records.append((str(getattr(row, filename_column)), fold, str(row.ecg_id), labels))
+        records.append(
+            (str(getattr(row, filename_column)), fold, str(row.ecg_id), int(row.patient_id), labels)
+        )
 
     if not records:
         raise ValueError("No labeled PTB-XL records were found")
 
-    labels = np.stack([target for _, _, _, target in records]).astype(np.float32, copy=False)
-    folds = np.fromiter((fold for _, fold, _, _ in records), dtype=np.int8, count=len(records))
+    labels = np.stack([target for _, _, _, _, target in records]).astype(np.float32, copy=False)
+    folds = np.fromiter((fold for _, fold, _, _, _ in records), dtype=np.int8, count=len(records))
     record_ids = np.fromiter(
-        (int(record_id) for _, _, record_id, _ in records), dtype=np.int32, count=len(records)
+        (int(record_id) for _, _, record_id, _, _ in records), dtype=np.int32, count=len(records)
+    )
+    patient_ids = np.fromiter(
+        (patient_id for _, _, _, patient_id, _ in records), dtype=np.int32, count=len(records)
     )
 
     if cache_mode is not None:
@@ -360,7 +366,7 @@ def load_ptbxl(
             )
     else:
         signals = np.empty((len(records), num_samples), dtype=np.float32)
-        for index, (relative_path, _, _, _) in enumerate(records):
+        for index, (relative_path, _, _, _, _) in enumerate(records):
             signals[index] = _read_record_signal(
                 root, relative_path, lead, sampling_rate, num_samples
             )
@@ -370,5 +376,6 @@ def load_ptbxl(
         labels=labels,
         folds=folds,
         record_ids=record_ids,
+        patient_ids=patient_ids,
         skipped_unlabeled=skipped_unlabeled,
     )

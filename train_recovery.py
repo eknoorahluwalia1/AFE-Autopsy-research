@@ -19,7 +19,7 @@ from afe.chain import AFEConfig, run_chain
 from data.ptbxl import CLASSES as PTBXL_CLASSES
 from data.ptbxl import PTBXLData, load_ptbxl
 from run import ROOT, _delta_vs_clean, _evaluate, _load_models, expand, load_config
-from train_baseline import _device_for, _train_seed
+from train_baseline import _device_for, _predict, _train_seed
 
 
 def _fold_indices(
@@ -69,6 +69,7 @@ def _corrupt_data(
         labels=data.labels,
         folds=data.folds,
         record_ids=data.record_ids,
+        patient_ids=data.patient_ids,
         skipped_unlabeled=data.skipped_unlabeled,
     )
 
@@ -115,6 +116,7 @@ def _load_or_create_corrupted_data(
                 labels=data.labels,
                 folds=data.folds,
                 record_ids=data.record_ids,
+                patient_ids=data.patient_ids,
                 skipped_unlabeled=data.skipped_unlabeled,
             ),
             cache_signature,
@@ -139,6 +141,7 @@ def _load_or_create_corrupted_data(
             labels=data.labels,
             folds=data.folds,
             record_ids=data.record_ids,
+            patient_ids=data.patient_ids,
             skipped_unlabeled=data.skipped_unlabeled,
         ),
         cache_signature,
@@ -345,6 +348,24 @@ def run(
         seed: _evaluate(model, clean_signals_mv, test_targets, batch_size, device)
         for seed, model in baseline_models.items()
     }
+    clean_prediction_dir = output_dir / "predictions"
+    clean_prediction_dir.mkdir(parents=True, exist_ok=True)
+    clean_dataset = torch.utils.data.TensorDataset(
+        torch.from_numpy(np.asarray(clean_signals_mv, dtype=np.float32)[:, None, :]),
+        torch.from_numpy(np.asarray(test_targets, dtype=np.float32)),
+    )
+    clean_loader = torch.utils.data.DataLoader(
+        clean_dataset, batch_size=batch_size, shuffle=False, num_workers=0
+    )
+    for seed, model in baseline_models.items():
+        _, probabilities = _predict(model, clean_loader, device)
+        np.savez_compressed(
+            clean_prediction_dir / f"seed_{seed}_condition_000_clean.npz",
+            patient_ids=data.patient_ids[test_indices],
+            record_ids=data.record_ids[test_indices],
+            labels=test_targets,
+            predictions=probabilities,
+        )
 
     run_config = {
         **config,
@@ -377,8 +398,22 @@ def run(
 
         runs = []
         for seed in seeds:
-            fixed_metrics = _evaluate(
-                baseline_models[seed], corrupted_test_mv, test_targets, batch_size, device
+            fixed_metrics, fixed_probabilities = _evaluate(
+                baseline_models[seed],
+                corrupted_test_mv,
+                test_targets,
+                batch_size,
+                device,
+                return_predictions=True,
+            )
+            prediction_dir = condition_dir / "predictions"
+            prediction_dir.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(
+                prediction_dir / f"seed_{seed}_fixed.npz",
+                patient_ids=data.patient_ids[test_indices],
+                record_ids=data.record_ids[test_indices],
+                labels=test_targets,
+                predictions=fixed_probabilities,
             )
             trained = _train_seed(
                 corrupted_data,
@@ -389,6 +424,16 @@ def run(
                 lead,
                 sampling_rate,
                 data_signature,
+            )
+            retrained_probabilities = np.asarray(
+                trained.pop("test_predictions"), dtype=np.float32
+            )
+            np.savez_compressed(
+                prediction_dir / f"seed_{seed}_retrained.npz",
+                patient_ids=data.patient_ids[test_indices],
+                record_ids=data.record_ids[test_indices],
+                labels=test_targets,
+                predictions=retrained_probabilities,
             )
             fixed_comparison = {
                 "test": fixed_metrics,
@@ -446,6 +491,7 @@ def run(
             "fold": 10,
             "records": len(test_indices),
             "record_ids": data.record_ids[test_indices].tolist(),
+            "patient_ids": data.patient_ids[test_indices].tolist(),
         },
         "afe_noise_seed_policy": run_config["afe_noise_seed_policy"],
         "model_seeds": seeds,

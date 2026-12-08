@@ -70,6 +70,7 @@ class ChainResult:
     output: np.ndarray
     fs_out: float
     stages: dict[str, np.ndarray] = field(default_factory=dict)
+    clipped_fraction: float = 0.0
 
 
 STAGES = ("input", "electrode", "amp", "highpass", "lowpass", "sampled", "adc")
@@ -128,8 +129,12 @@ def run_chain_stages(
     tap("lowpass", x)
 
     x = tap("sampled", resample(x, cfg.analog_fs, cfg.fs_out))
-    out = tap("adc", quantize(x, cfg.adc_bits, cfg.full_scale_v * cfg.gain))
-    return ChainResult(out, cfg.fs_out, taps)
+    adc_full_scale = cfg.full_scale_v * cfg.gain
+    clipped_fraction = float(
+        np.mean((x < -adc_full_scale) | (x >= adc_full_scale - 2 * adc_full_scale / (2**cfg.adc_bits)))
+    )
+    out = tap("adc", quantize(x, cfg.adc_bits, adc_full_scale))
+    return ChainResult(out, cfg.fs_out, taps, clipped_fraction)
 
 
 def run_chain(ecg_v: np.ndarray, cfg: AFEConfig) -> np.ndarray:
