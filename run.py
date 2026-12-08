@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import itertools
 import json
 from dataclasses import replace
@@ -20,7 +21,7 @@ from afe.chain import AFEConfig, run_chain
 from data.ptbxl import CLASSES as PTBXL_CLASSES
 from data.ptbxl import load_ptbxl
 from models.resnet1d import build_resnet1d
-from train_baseline import _device_for, _metrics, _predict
+from train_baseline import _atomic_json_write, _device_for, _metrics, _predict
 
 ROOT = Path(__file__).resolve().parent
 AFE_FIELDS = set(AFEConfig.__dataclass_fields__)
@@ -190,6 +191,68 @@ def _summarize_runs(runs: list[dict[str, Any]]) -> dict[str, dict[str, float | N
     return summary
 
 
+def _dataset_identity(data: Any) -> str:
+    digest = hashlib.sha256()
+    for array in (data.record_ids, data.folds, data.labels):
+        contiguous = np.ascontiguousarray(array)
+        digest.update(str(contiguous.shape).encode("ascii"))
+        digest.update(contiguous.dtype.str.encode("ascii"))
+        digest.update(contiguous.view(np.uint8))
+    return digest.hexdigest()
+
+
+def _progress_signature(
+    config: dict[str, Any],
+    baseline_dir: Path,
+    data_dir: Path,
+    data_cache: Path | None,
+    device: torch.device,
+    data_identity: str,
+    seeds: list[int],
+) -> str:
+    checkpoints = {}
+    for seed in seeds:
+        checkpoint = baseline_dir / f"seed_{seed}" / "best.pt"
+        stat = checkpoint.stat()
+        checkpoints[str(seed)] = {"size": stat.st_size, "mtime_ns": stat.st_mtime_ns}
+    identity = {
+        "config": config,
+        "baseline_dir": str(baseline_dir),
+        "checkpoints": checkpoints,
+        "data_dir": str(data_dir),
+        "data_cache": str(data_cache) if data_cache is not None else None,
+        "device": str(device),
+        "dataset_identity": data_identity,
+        "seeds": seeds,
+    }
+    encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _load_completed_conditions(
+    progress_path: Path,
+    signature: str,
+    sweep_points: list[dict[str, Any]],
+    seeds: list[int],
+) -> list[dict[str, Any]]:
+    if not progress_path.is_file():
+        return []
+    progress = json.loads(progress_path.read_text(encoding="utf-8"))
+    if progress.get("signature") != signature:
+        raise ValueError(
+            f"{progress_path} belongs to different inputs; use a fresh output directory"
+        )
+    conditions = progress.get("conditions")
+    if not isinstance(conditions, list) or len(conditions) > len(sweep_points):
+        raise ValueError(f"Invalid completed-condition list in {progress_path}")
+    for index, condition in enumerate(conditions):
+        expected_afe = AFEConfig(**sweep_points[index]).to_dict()
+        completed_seeds = [run.get("model_seed") for run in condition.get("runs", [])]
+        if condition.get("afe") != expected_afe or completed_seeds != seeds:
+            raise ValueError(f"Invalid completed condition {index + 1} in {progress_path}")
+    return conditions
+
+
 def _write_results_csv(path: Path, conditions: list[dict[str, Any]]) -> None:
     fields = [
         "condition",
@@ -241,6 +304,7 @@ def run(
     data_dir_override: Path | None = None,
     output_dir_override: Path | None = None,
     device_override: str | None = None,
+    data_cache_override: Path | None = None,
 ) -> Path:
     config, base_path = load_config(config_path)
     data_cfg = config.get("data", {})
@@ -254,6 +318,9 @@ def run(
     data_dir = data_dir_override or Path(data_cfg.get("root", "data/raw/ptbxl"))
     if not data_dir.is_absolute():
         data_dir = ROOT / data_dir
+    data_cache = data_cache_override
+    if data_cache is not None and not data_cache.is_absolute():
+        data_cache = ROOT / data_cache
     output_dir = output_dir_override or ROOT / "outputs" / str(
         config.get("name", "robustness")
     )
@@ -266,7 +333,14 @@ def run(
         raise ValueError("seeds must contain at least one unique baseline model seed")
 
     print(f"Loading PTB-XL test data: {data_dir}")
-    data = load_ptbxl(data_dir, lead, sampling_rate, duration)
+    data = load_ptbxl(
+        data_dir,
+        lead,
+        sampling_rate,
+        duration,
+        cache_dir=data_cache,
+        cache_mode="read" if data_cache is not None else None,
+    )
     test_indices = np.flatnonzero(data.folds == 10)
     if not len(test_indices):
         raise ValueError("PTB-XL official fold 10 contains no labeled records")
@@ -282,8 +356,22 @@ def run(
     }
 
     sweep_points = expand(config)
-    conditions = []
-    for condition_index, point in enumerate(sweep_points):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    progress_path = output_dir / "progress.json"
+    signature = _progress_signature(
+        config,
+        baseline_dir,
+        data_dir,
+        data_cache,
+        device,
+        _dataset_identity(data),
+        seeds,
+    )
+    conditions = _load_completed_conditions(progress_path, signature, sweep_points, seeds)
+    if conditions:
+        print(f"Resuming after {len(conditions)} of {len(sweep_points)} completed conditions")
+    for condition_index in range(len(conditions), len(sweep_points)):
+        point = sweep_points[condition_index]
         afe_cfg = AFEConfig(**point)
         if afe_cfg.gain <= 0:
             raise ValueError("AFE gain must be positive for input-referred comparison")
@@ -332,13 +420,16 @@ def run(
                 "summary_across_model_seeds": _summarize_runs(runs),
             }
         )
+        _atomic_json_write(
+            {"signature": signature, "conditions": conditions}, progress_path
+        )
 
-    output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "config.yaml").write_text(
         yaml.safe_dump(
             {
                 **config,
                 "baseline_checkpoint_dir": str(baseline_dir),
+                "data_cache_dir": str(data_cache) if data_cache is not None else None,
                 "results_dir": str(output_dir),
                 "device_used": str(device),
             },
@@ -355,6 +446,7 @@ def run(
             else str(base_path) if base_path is not None else None
         ),
         "baseline_checkpoint_dir": str(baseline_dir),
+        "data_cache_dir": str(data_cache) if data_cache is not None else None,
         "results_dir": str(output_dir),
         "afe_noise_seed_policy": (
             "base AFE seed plus the zero-based fold-10 row index; "
@@ -372,10 +464,12 @@ def run(
         "clean_reference": {str(seed): metrics for seed, metrics in clean_reference.items()},
         "conditions": conditions,
     }
-    (output_dir / "summary.json").write_text(
-        json.dumps(result, indent=2, allow_nan=False), encoding="utf-8"
-    )
+    _atomic_json_write(result, output_dir / "summary.json")
     _write_results_csv(output_dir / "results.csv", conditions)
+    _atomic_json_write(
+        {"signature": signature, "conditions": conditions, "complete": True},
+        progress_path,
+    )
     print(f"Saved corruption-evaluation results under {output_dir}")
     return output_dir
 
@@ -389,8 +483,16 @@ def main() -> None:
     parser.add_argument("--data-dir", type=Path, help="Override the PTB-XL data directory")
     parser.add_argument("--output-dir", type=Path, help="Override the result directory")
     parser.add_argument("--device", help="Torch device such as cpu, cuda, or auto")
+    parser.add_argument("--data-cache", type=Path, help="Read a prepared PTB-XL signal cache")
     args = parser.parse_args()
-    run(args.config, args.baseline_dir, args.data_dir, args.output_dir, args.device)
+    run(
+        args.config,
+        args.baseline_dir,
+        args.data_dir,
+        args.output_dir,
+        args.device,
+        args.data_cache,
+    )
 
 
 if __name__ == "__main__":

@@ -67,7 +67,9 @@ seed. It also refers the ADC output back to the ECG input scale used during trai
 The sweep must keep analog_fs and fs_out at the clean model's sampling rate
 (500 Hz with the current baseline). Sample-rate sweeps need a separately trained
 matching baseline. Use --baseline-dir, --data-dir, or --output-dir to override
-the default paths.
+the default paths. `run.py` can read the prepared signal cache with `--data-cache`.
+It writes completed conditions to `progress.json`, so rerunning the same command
+with the same output directory resumes between conditions.
 
 ## Train on corrupted signals and measure recovery
 
@@ -165,7 +167,41 @@ run notes listed in that file. The figure is descriptive: all neural conditions
 use the same official test fold and lead, so seed spread is not patient- or
 split-level uncertainty. The denoiser's macro AUROC recovers part of the high-pass
 drop, but its macro F1 is slightly below the raw high-pass result. The final
-accuracy-versus-hardware-cost figure remains pending a documented cost model.
+sample-rate-wide hardware-cost figure still needs matching models at other sample
+rates and component-specific cost data.
+
+## ADC bit-depth and cost sensitivity
+
+The ADC sweep evaluates the fixed clean-trained model with 6, 8, 10, 12, and 16-bit
+quantizers. This does not retrain the classifier for each setting. The NRP run uses
+the cached PTB-XL signals and an NVIDIA A10. The AFE simulation runs on CPU, then the
+fixed model evaluates the corrupted signals on CUDA:
+
+```powershell
+python run.py sweep_adc_bits.yaml `
+  --data-dir data/raw/ptbxl/ptb-xl-1.0.3 `
+  --data-cache outputs/ptbxl_cache `
+  --baseline-dir outputs/baseline_clean `
+  --output-dir outputs/sweep_adc_bits `
+  --device cuda
+```
+
+After copying the run's `summary.json` into `outputs/sweep_adc_bits/`, generate the
+cost and performance figure with:
+
+```powershell
+python analysis/plot_adc_bit_depth_cost.py
+```
+
+The analysis checks that the per-seed metrics reproduce the saved summary and that
+all settings use the same fold-10 record IDs. It reports two single-channel cost
+proxies: exact ADC bit rate (`bits × sample rate`) and a relative conversion-energy
+index normalized to 16 bits at 500 Hz. The energy index assumes energy per conversion
+doubles with each added bit and scales linearly with sample rate. It is not measured
+power and excludes the analog front end, digital processing, area, and component
+prices. The plot marks a relative 1% AUROC margin as 99% of the matching clean
+baseline. This 500 Hz sweep is one part of the cost analysis; it cannot establish the
+cheapest design across sample rates or real hardware.
 
 ## Project plan
 
