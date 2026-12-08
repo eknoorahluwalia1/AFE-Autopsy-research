@@ -60,12 +60,12 @@ spec:
           resources:
             requests:
               cpu: "4"
-              memory: 16Gi
+              memory: 8Gi
               ephemeral-storage: 20Gi
               nvidia.com/gpu: "1"
             limits:
               cpu: "4"
-              memory: 16Gi
+              memory: 8Gi
               ephemeral-storage: 20Gi
               nvidia.com/gpu: "1"
           volumeMounts:

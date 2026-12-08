@@ -13,7 +13,7 @@ Compare the clean-trained ResNet and 6/8/10/12/16-bit ADC sweep at 100 Hz with t
 - Synced code commit for the pending baseline: `9592d10a1f0ad7357a8902dc24a3fd61ee383944` (merged PR #12 head; merge commit `7fda46ee3aed272f437248f13f3b4d78d0067c5a`)
 - Image: `pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee`
 - Job manifests: `infra/nrp/ptbxl-100hz-cache-job.yaml`, `infra/nrp/baseline-100hz-job.yaml`, `infra/nrp/adc-bit-sweep-100hz-job.yaml`
-- No live `kubectl` Job patches or deadline changes. Before the latest submission, I changed the committed baseline manifest to match the sweep job's 4 CPU / 16 GiB request and four-thread environment; the 24-hour deadline and A10 pin remain unchanged.
+- No live `kubectl` Job patches or deadline changes. The baseline manifest was reduced before submission from 8 CPU / 32 GiB to 4 CPU / 16 GiB, then to 4 CPU / 8 GiB after the scheduler identified memory pressure; four threads and the A10 pin remain unchanged. The 24-hour deadline is unchanged.
 
 ### 100 Hz cache
 
@@ -31,10 +31,9 @@ Compare the clean-trained ResNet and 6/8/10/12/16-bit ADC sweep at 100 Hz with t
 - First Job/pod: `afe-baseline-100hz` / `afe-baseline-100hz-7gnbq`
 - First submission: `2026-12-08T19:48:08Z`; it remained Pending for 95 minutes with no node assigned and no container process. I deleted it before it started so it would not run pre-merge code.
 - After syncing the merged code, I copied the changed-file archive and Git bundle to the PVC and verified their SHA-256 hashes: tar `80d4c07bec654b707c4096db6062cac3e08c93afb7f72ef58d53901b78c37d84`; bundle `3ee2e347babf82f9126896e6f61b960f9eba1739337f3f179eaa768717bdec27`.
-- First resubmission: `afe-baseline-100hz` / `afe-baseline-100hz-njb8m`, submitted `2026-12-08T21:33:08Z`; it remained Pending for 18 minutes with no node assigned and no container process. I deleted it before it started to lower its CPU and memory request.
-- Final manifest resources: 4 CPU, 16 GiB memory, and one A10 GPU; `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `NUMEXPR_NUM_THREADS` are all 4, matching the sweep Job.
-- Current Job/pod: `afe-baseline-100hz` / `afe-baseline-100hz-pmqb9`
-- Submitted: `2026-12-08T21:51:43Z`
+- First resubmission: `afe-baseline-100hz` / `afe-baseline-100hz-njb8m`, submitted `2026-12-08T21:33:08Z`; it remained Pending for 18 minutes with no node assigned and no container process. I deleted it before it started to reduce CPU and memory requests.
+- Second resubmission: `afe-baseline-100hz` / `afe-baseline-100hz-pmqb9`, submitted `2026-12-08T21:51:43Z` with 4 CPU / 16 GiB. At `2026-12-08T21:57:24Z` it was still Pending with no node; scheduler events reported 30 eligible A10 nodes short on GPUs and 5 short on memory. I deleted it before startup to lower memory.
+- Current manifest resources for the next submission: 4 CPU, 8 GiB memory, and one A10 GPU; `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `NUMEXPR_NUM_THREADS` are all 4, matching the sweep Job.
 - GPU requested: one NVIDIA A10; the image digest and 24-hour active deadline are pinned in the manifest.
 - Status at `2026-12-08T21:52:05Z`: Pending, no node assigned, so the container has not started and no run log exists yet.
 - The previous pod's scheduler events reported that eligible A10 nodes lacked free GPUs. There were no code/data errors; current scheduling is still pending.
