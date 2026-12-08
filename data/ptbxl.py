@@ -68,7 +68,7 @@ def _cache_manifest(
     num_samples: int,
 ) -> dict[str, Any]:
     identity = hashlib.sha256()
-    for relative_path, fold, record_id, target in records:
+    for relative_path, fold, record_id, _patient_id, target in records:
         identity.update(relative_path.encode("utf-8"))
         identity.update(b"\0")
         identity.update(np.asarray([fold, int(record_id)], dtype=np.int64).tobytes())

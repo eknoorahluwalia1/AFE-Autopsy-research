@@ -10,7 +10,7 @@ Compare the clean-trained ResNet and 6/8/10/12/16-bit ADC sweep at 100 Hz with t
 - Namespace: `cms-ml`
 - PVC: `afe-autopsy-data`, mounted at `/data`
 - Repository: `/data/AFE-Autopsy-research`
-- Synced code commit for the pending baseline: `9592d10a1f0ad7357a8902dc24a3fd61ee383944` (merged PR #12 head; merge commit `7fda46ee3aed272f437248f13f3b4d78d0067c5a`)
+- Code commit used for the failed baseline start: `9592d10a1f0ad7357a8902dc24a3fd61ee383944` (merged PR #12 head; merge commit `7fda46ee3aed272f437248f13f3b4d78d0067c5a`). The next restart will use the cache-manifest fix recorded below.
 - Image: `pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee`
 - Job manifests: `infra/nrp/ptbxl-100hz-cache-job.yaml`, `infra/nrp/baseline-100hz-job.yaml`, `infra/nrp/adc-bit-sweep-100hz-job.yaml`
 - No live `kubectl` Job patches or deadline changes. The baseline manifest was reduced before submission from 8 CPU / 32 GiB to 4 CPU / 16 GiB, then to 4 CPU / 8 GiB after the scheduler identified memory pressure; four threads and the A10 pin remain unchanged. The 24-hour deadline is unchanged.
@@ -35,16 +35,19 @@ Compare the clean-trained ResNet and 6/8/10/12/16-bit ADC sweep at 100 Hz with t
 - Second resubmission: `afe-baseline-100hz` / `afe-baseline-100hz-pmqb9`, submitted `2026-12-08T21:51:43Z` with 4 CPU / 16 GiB. At `2026-12-08T21:57:24Z` it was still Pending with no node; scheduler events reported 30 eligible A10 nodes short on GPUs and 5 short on memory. I deleted it before startup to lower memory.
 - Current manifest resources for the next submission: 4 CPU, 8 GiB memory, and one A10 GPU; `OMP_NUM_THREADS`, `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `NUMEXPR_NUM_THREADS` are all 4, matching the sweep Job.
 - GPU requested: one NVIDIA A10; the image digest and 24-hour active deadline are pinned in the manifest.
-- Status at `2026-12-08T21:52:05Z`: Pending, no node assigned, so the container has not started and no run log exists yet.
-- The previous pod's scheduler events reported that eligible A10 nodes lacked free GPUs. There were no code/data errors; current scheduling is still pending.
+- Third resubmission: Job/pod `afe-baseline-100hz` / `afe-baseline-100hz-x8fqb`, submitted `2026-12-08T21:58:46Z`. It ran on `hcc-nrp-shor-c6029.unl.edu` with the A10 selector and pinned image. Environment timestamps were `2026-12-08T21:59:48.223576Z` to `2026-12-08T22:00:20.195382Z`; exit code 1.
+- Failure: the new loader creates 5-field record tuples after adding `patient_id`, but `_cache_manifest` still unpacked 4 fields. It stopped while loading the cache, before model training. The run PID was `510`; no `outputs/baseline_clean_100hz` directory or checkpoints were created. The pod is terminal and the failed Job has no active runner.
+- The environment JSON, PID, and traceback were archived from the PVC to local `.nrp-transfer/baseline-x8fqb/results/baseline_100hz_logs`; the archive SHA-256 is `938d86585b24c76a6afd96814ecc950052fd1a762feec4bf5e1c21f834cfd54f`.
+- Fix in progress: `_cache_manifest` now ignores the patient-ID tuple field when hashing the signal cache inputs. This leaves the existing 100 Hz cache identity and contents unchanged. Commit and PVC sync must happen before the next submission.
 - Intended command from `infra/nrp/runner.sh`: `python train_baseline.py baseline_clean_100hz.yaml --data-dir data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache_100hz --output-dir outputs/baseline_clean_100hz`
 - Expected log and environment record: `results/baseline_100hz_logs/run.log` and `results/baseline_100hz_logs/environment.json`.
 - The training runner resumes from progress/checkpoint files on the PVC. If the pod fails, first save its log, PID, and partial outputs and confirm no runner remains alive; then delete the failed Job and reapply `infra/nrp/baseline-100hz-job.yaml` to resume the same command.
 
 ## Next steps
 
-1. Monitor the A10 queue and, once assigned, inspect the environment record and live log.
-2. Verify all three baseline seeds, fold-10 record IDs, checkpoint files, summary metrics, and exit code 0; record the assigned node, GPU, and timestamps.
-3. Delete the completed baseline Job, then submit `infra/nrp/adc-bit-sweep-100hz-job.yaml` and record its node, GPU, timestamps, exact command, and exit status.
-4. Retrieve only small result artifacts and logs through a short-lived helper pod; do not copy the 100 Hz cache or checkpoints. Remove the helper after transfer.
-5. Run `python analysis/plot_adc_bit_depth_cost.py --summary results/adc_bit_depth_sweep/summary.json --summary results/adc_bit_depth_sweep_100hz/summary.json`, inspect the matched-record/seed check and combined outputs, then add the two-rate results and limitations here, in `README.md`, and in `PLAN.md`.
+1. Commit and sync the cache-manifest tuple fix, preserving the cache and all existing checkpoints.
+2. Delete the failed Job after its artifacts are saved, then resubmit the same command. Monitor the A10 queue and inspect its environment record and live log.
+3. Verify all three baseline seeds, fold-10 record IDs, checkpoint files, summary metrics, and exit code 0; record the assigned node, GPU, and timestamps.
+4. Delete the completed baseline Job, then submit `infra/nrp/adc-bit-sweep-100hz-job.yaml` and record its node, GPU, timestamps, exact command, and exit status.
+5. Retrieve only small result artifacts and logs through a short-lived helper pod; do not copy the 100 Hz cache or checkpoints. Remove the helper after transfer.
+6. Run `python analysis/plot_adc_bit_depth_cost.py --summary results/adc_bit_depth_sweep/summary.json --summary results/adc_bit_depth_sweep_100hz/summary.json`, inspect the matched-record/seed check and combined outputs, then add the two-rate results and limitations here, in `README.md`, and in `PLAN.md`.
