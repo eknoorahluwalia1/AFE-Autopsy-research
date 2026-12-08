@@ -1,0 +1,79 @@
+{
+  "title": "PTB-XL fold-10 baseline comparison",
+  "metadata": {
+    "dataset": "PTB-XL 1.0.3",
+    "lead": "II",
+    "sampling_rate_hz": 500,
+    "test_fold": 10,
+    "test_records": 2158,
+    "class_order": ["NORM", "MI", "STTC", "CD", "HYP"],
+    "uncertainty": "Error bars are population SD across model seeds, not patient- or split-level confidence intervals. DSP is one deterministic run."
+  },
+  "sources": [
+    "notes/runs/2026-12-06-training-recovery.md",
+    "notes/runs/2026-12-07-dsp-baseline.md",
+    "notes/runs/2026-12-07-digital-denoiser.md"
+  ],
+  "methods": [
+    {
+      "label": "Clean ResNet",
+      "color": "#0072B2",
+      "seed_count": 3,
+      "seeds": [0, 1, 2],
+      "macro_auroc": {"mean": 0.8532596726862238, "sd": 0.0007410840973759752},
+      "macro_f1": {"mean": 0.6308516548540266, "sd": 0.0051394627102707615},
+      "class_auroc": {
+        "NORM": 0.899243,
+        "MI": 0.824045,
+        "STTC": 0.873820,
+        "CD": 0.866118,
+        "HYP": 0.803072
+      }
+    },
+    {
+      "label": "DSP logistic",
+      "color": "#8C8C8C",
+      "seed_count": 1,
+      "seeds": [],
+      "macro_auroc": {"mean": 0.800918, "sd": null},
+      "macro_f1": {"mean": 0.580213, "sd": null},
+      "class_auroc": {
+        "NORM": 0.857005,
+        "MI": 0.769663,
+        "STTC": 0.829696,
+        "CD": 0.821243,
+        "HYP": 0.726982
+      }
+    },
+    {
+      "label": "1 Hz high-pass",
+      "color": "#E69F00",
+      "seed_count": 3,
+      "seeds": [0, 1, 2],
+      "macro_auroc": {"mean": 0.8373121154462753, "sd": 0.00400193851728014},
+      "macro_f1": {"mean": 0.6112253165152867, "sd": 0.012828247935460434},
+      "class_auroc": {
+        "NORM": 0.874261,
+        "MI": 0.821181,
+        "STTC": 0.855352,
+        "CD": 0.866541,
+        "HYP": 0.769226
+      }
+    },
+    {
+      "label": "High-pass + denoiser",
+      "color": "#009E73",
+      "seed_count": 3,
+      "seeds": [0, 1, 2],
+      "macro_auroc": {"mean": 0.8461286873539989, "sd": 0.0030975743982901757},
+      "macro_f1": {"mean": 0.6074027967812181, "sd": 0.008889202500116914},
+      "class_auroc": {
+        "NORM": 0.890533,
+        "MI": 0.819792,
+        "STTC": 0.865326,
+        "CD": 0.862894,
+        "HYP": 0.792097
+      }
+    }
+  ]
+}

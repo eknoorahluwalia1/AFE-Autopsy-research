@@ -148,6 +148,25 @@ macro-AUROC gap recovered. Recovering at least half is the pilot's predeclared s
 for H4. This is one lead and one test fold, so it is not a patient-level uncertainty
 estimate or a hardware cost measurement.
 
+## Compare the fold-10 baselines
+
+The first comparison figure uses the recorded PTB-XL fold-10 results for the clean
+ResNet, DSP logistic baseline, 1 Hz high-pass input, and high-pass input after the
+digital denoiser. It plots macro AUROC and macro F1, plus per-class AUROC. For the
+three-seed ResNet conditions, error bars show seed standard deviation. DSP has one
+deterministic run, so it has no error bar.
+
+```powershell
+python analysis/plot_baseline_comparison.py
+```
+
+The metrics are stored in `analysis/baseline_comparison_metrics.json`, with source
+run notes listed in that file. The figure is descriptive: all neural conditions
+use the same official test fold and lead, so seed spread is not patient- or
+split-level uncertainty. The denoiser's macro AUROC recovers part of the high-pass
+drop, but its macro F1 is slightly below the raw high-pass result. The final
+accuracy-versus-hardware-cost figure remains pending a documented cost model.
+
 ## Project plan
 
 See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, and
