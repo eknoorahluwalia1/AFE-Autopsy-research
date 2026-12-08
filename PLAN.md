@@ -47,7 +47,7 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    and relative conversion-energy proxies; keep claims limited to the tested sample
    rate until matched baselines are available at other rates. The resumable runner,
    cost analysis, and NRP job are ready, but the run is waiting on cluster
-   scheduling; see [the run note](notes/runs/2026-12-07-adc-bit-depth-cost-analysis.md).
+   scheduling; see [the latest run note](notes/runs/2026-12-08-adc-bit-depth-cost-analysis.md).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The

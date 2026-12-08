@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 REFERENCE_BITS = 16
 REFERENCE_SAMPLE_RATE_HZ = 500
 

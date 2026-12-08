@@ -15,15 +15,13 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import Normalize
-
 from adc_cost_model import (
     REFERENCE_BITS,
     REFERENCE_SAMPLE_RATE_HZ,
     adc_cost_proxies,
     pareto_frontier,
 )
-
+from matplotlib.colors import Normalize
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SUMMARY = ROOT / "outputs" / "sweep_adc_bits" / "summary.json"
@@ -172,7 +170,8 @@ def load_and_validate_summaries(paths: list[Path]) -> tuple[list[dict], dict]:
             "relative_energy_index": "(sample_rate_hz / 500 Hz) * 2 ** (adc_bits - 16)",
             "energy_assumption": (
                 "Conversion energy doubles per added ADC bit and scales linearly with sample rate. "
-                "This is a relative sensitivity proxy, not measured power or a component specification."
+                "This is a relative sensitivity proxy, not measured power or a component "
+                "specification."
             ),
             "excluded_costs": [
                 "analog amplifier and filter power",
@@ -268,7 +267,7 @@ def render_figure(points: list[dict], metrics: dict, output_dir: Path) -> tuple[
                 )
 
             line_styles = ("--", ":")
-            for rate_index, rate in enumerate(rates):
+            for rate in rates:
                 reference = next(
                     point["clean_reference"][metric]["mean"]
                     for point in points
@@ -324,7 +323,10 @@ def render_figure(points: list[dict], metrics: dict, output_dir: Path) -> tuple[
             if row == 0 and col == 1:
                 axis.legend(fontsize=7, frameon=False, loc="lower right")
 
-    heatmap_points = sorted(points, key=lambda point: (point["sampling_rate_hz"], point["adc_bits"]))
+    heatmap_points = sorted(
+        points,
+        key=lambda point: (point["sampling_rate_hz"], point["adc_bits"]),
+    )
     matrix = np.array(
         [
             [point["per_class_auroc"][class_name]["mean"] for class_name in metrics["class_order"]]
@@ -406,7 +408,10 @@ def main() -> None:
     points, metrics = load_and_validate_summaries(summary_paths)
     png_path, pdf_path = render_figure(points, metrics, args.figure_dir)
     args.metrics_output.parent.mkdir(parents=True, exist_ok=True)
-    args.metrics_output.write_text(json.dumps(metrics, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    args.metrics_output.write_text(
+        json.dumps(metrics, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
     for path in (args.metrics_output, png_path, pdf_path):
         print(path.resolve())
 
