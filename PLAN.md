@@ -12,6 +12,10 @@ Compute: AMD MI300X (ROCm, PyTorch).
 - **H2** A high-pass cutoff at or above 0.5 Hz distorts the ST segment, so MI and STTC suffer most.
 - **H3** Below some sampling rate and bit depth accuracy collapses; above it, extra hardware buys almost nothing.
 - **H4** A small digital denoiser recovers most of the loss from a low-cost analog chain.
+  The initial pilot uses the 1 Hz high-pass condition, trains on paired waveforms from
+  folds 1-8, selects by reconstruction error on fold 9, and evaluates classification
+  recovery on fold 10. Treat recovering at least half of a positive macro-AUROC gap as
+  an initial signal, not confirmation across patients or test splits.
 
 ## Signal chain
 Clean ECG -> electrode/skin -> mains + common-mode -> instrumentation amp -> analog high-pass -> anti-alias low-pass -> sampling -> ADC quantizer -> (optional digital denoiser) -> classifier.
@@ -33,7 +37,11 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    beat-level features on CPU and select logistic-regression regularization on fold
    9; completed on 2026-12-07. Fold-10 metrics and comparison with the clean model
    are in `notes/runs/2026-12-07-dsp-baseline.md`.)
-5. Digital denoiser (H4, analog vs digital)
+5. Digital denoiser (H4 pilot completed; runner: `train_denoiser.py`;
+   initial condition: 1 Hz high-pass; compare clean, corrupted, and denoised signals
+   through the same clean-trained classifier on official fold 10; results in
+   [the run note](notes/runs/2026-12-07-digital-denoiser.md)). The macro-AUROC
+   pilot criterion passed, while macro F1 decreased vs the corrupted signal.
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). Cost: bits x sample rate power proxy plus a simple energy model with written assumptions. Final figure: accuracy vs hardware cost heatmap and Pareto frontier.

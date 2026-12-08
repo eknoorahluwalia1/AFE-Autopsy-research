@@ -15,7 +15,7 @@ cd "$repo_dir"
 
 sync_commit=${SYNC_COMMIT:-}
 if [[ -n "${SYNC_COMMIT_FILE:-}" ]]; then
-  sync_commit=$(<"$SYNC_COMMIT_FILE")
+  sync_commit=$(tr -d '\r\n' < "$SYNC_COMMIT_FILE")
 fi
 if [[ -n "$sync_commit" || -n "${SYNC_BUNDLE:-}" ]]; then
   : "${sync_commit:?SYNC_COMMIT or SYNC_COMMIT_FILE must be set when syncing a bundle}"
@@ -64,6 +64,16 @@ case "$phase" in
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
       --data-cache outputs/ptbxl_cache \
       --output-dir outputs/dsp_baseline)
+    ;;
+  digital-denoiser)
+    log_dir=results/digital_denoiser_logs
+    command=(python -u train_denoiser.py digital_denoiser.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --corrupted-cache-dir outputs/sweep_highpass_retrained/condition_004 \
+      --output-dir outputs/digital_denoiser_hp1 \
+      --require-corrupted-cache)
     ;;
   *)
     echo "Unknown PHASE: $phase" >&2
