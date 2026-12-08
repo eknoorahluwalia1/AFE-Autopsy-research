@@ -1,0 +1,379 @@
+{
+  "adc_range": {
+    "scope": "Input-range diagnostics on PTB-XL fold-10 waveforms, independent of classifier.",
+    "records": 50,
+    "conditions": [
+      {
+        "bits": 7,
+        "gain": 100.0,
+        "input_full_scale_v": 0.001,
+        "adc_full_scale_v": 0.1,
+        "input_referred_lsb_v": 1.5625e-05,
+        "input_referred_lsb_uv": 15.625,
+        "clipped_sample_fraction": 0.004052,
+        "records_with_any_clipping_fraction": 0.36
+      },
+      {
+        "bits": 7,
+        "gain": 1000.0,
+        "input_full_scale_v": 0.001,
+        "adc_full_scale_v": 1.0,
+        "input_referred_lsb_v": 1.5625e-05,
+        "input_referred_lsb_uv": 15.625,
+        "clipped_sample_fraction": 0.004052,
+        "records_with_any_clipping_fraction": 0.36
+      },
+      {
+        "bits": 7,
+        "gain": 10000.0,
+        "input_full_scale_v": 0.001,
+        "adc_full_scale_v": 10.0,
+        "input_referred_lsb_v": 1.5625e-05,
+        "input_referred_lsb_uv": 15.625,
+        "clipped_sample_fraction": 0.004052,
+        "records_with_any_clipping_fraction": 0.36
+      },
+      {
+        "bits": 7,
+        "gain": 100.0,
+        "input_full_scale_v": 0.005,
+        "adc_full_scale_v": 0.5,
+        "input_referred_lsb_v": 7.8125e-05,
+        "input_referred_lsb_uv": 78.125,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 7,
+        "gain": 1000.0,
+        "input_full_scale_v": 0.005,
+        "adc_full_scale_v": 5.0,
+        "input_referred_lsb_v": 7.8125e-05,
+        "input_referred_lsb_uv": 78.125,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 7,
+        "gain": 10000.0,
+        "input_full_scale_v": 0.005,
+        "adc_full_scale_v": 50.0,
+        "input_referred_lsb_v": 7.8125e-05,
+        "input_referred_lsb_uv": 78.125,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 7,
+        "gain": 100.0,
+        "input_full_scale_v": 0.01,
+        "adc_full_scale_v": 1.0,
+        "input_referred_lsb_v": 0.00015625,
+        "input_referred_lsb_uv": 156.25,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 7,
+        "gain": 1000.0,
+        "input_full_scale_v": 0.01,
+        "adc_full_scale_v": 10.0,
+        "input_referred_lsb_v": 0.00015625,
+        "input_referred_lsb_uv": 156.25,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 7,
+        "gain": 10000.0,
+        "input_full_scale_v": 0.01,
+        "adc_full_scale_v": 100.0,
+        "input_referred_lsb_v": 0.00015625,
+        "input_referred_lsb_uv": 156.25,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 8,
+        "gain": 100.0,
+        "input_full_scale_v": 0.001,
+        "adc_full_scale_v": 0.1,
+        "input_referred_lsb_v": 7.8125e-06,
+        "input_referred_lsb_uv": 7.8125,
+        "clipped_sample_fraction": 0.004052,
+        "records_with_any_clipping_fraction": 0.36
+      },
+      {
+        "bits": 8,
+        "gain": 1000.0,
+        "input_full_scale_v": 0.001,
+        "adc_full_scale_v": 1.0,
+        "input_referred_lsb_v": 7.8125e-06,
+        "input_referred_lsb_uv": 7.8125,
+        "clipped_sample_fraction": 0.004052,
+        "records_with_any_clipping_fraction": 0.36
+      },
+      {
+        "bits": 8,
+        "gain": 10000.0,
+        "input_full_scale_v": 0.001,
+        "adc_full_scale_v": 10.0,
+        "input_referred_lsb_v": 7.8125e-06,
+        "input_referred_lsb_uv": 7.8125,
+        "clipped_sample_fraction": 0.004052,
+        "records_with_any_clipping_fraction": 0.36
+      },
+      {
+        "bits": 8,
+        "gain": 100.0,
+        "input_full_scale_v": 0.005,
+        "adc_full_scale_v": 0.5,
+        "input_referred_lsb_v": 3.90625e-05,
+        "input_referred_lsb_uv": 39.0625,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 8,
+        "gain": 1000.0,
+        "input_full_scale_v": 0.005,
+        "adc_full_scale_v": 5.0,
+        "input_referred_lsb_v": 3.90625e-05,
+        "input_referred_lsb_uv": 39.0625,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 8,
+        "gain": 10000.0,
+        "input_full_scale_v": 0.005,
+        "adc_full_scale_v": 50.0,
+        "input_referred_lsb_v": 3.90625e-05,
+        "input_referred_lsb_uv": 39.0625,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 8,
+        "gain": 100.0,
+        "input_full_scale_v": 0.01,
+        "adc_full_scale_v": 1.0,
+        "input_referred_lsb_v": 7.8125e-05,
+        "input_referred_lsb_uv": 78.125,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 8,
+        "gain": 1000.0,
+        "input_full_scale_v": 0.01,
+        "adc_full_scale_v": 10.0,
+        "input_referred_lsb_v": 7.8125e-05,
+        "input_referred_lsb_uv": 78.125,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      },
+      {
+        "bits": 8,
+        "gain": 10000.0,
+        "input_full_scale_v": 0.01,
+        "adc_full_scale_v": 100.0,
+        "input_referred_lsb_v": 7.8125e-05,
+        "input_referred_lsb_uv": 78.125,
+        "clipped_sample_fraction": 0.0,
+        "records_with_any_clipping_fraction": 0.0
+      }
+    ]
+  },
+  "cmrr_mismatch_signal_sweep": {
+    "scope": "Signal-level simulator check only; no classifier predictions or recorded ECG noise.",
+    "sampling_rate_hz": 500,
+    "adc_bits": 16,
+    "input_full_scale_v": 0.005,
+    "common_mode_mains_amplitude_v": 0.1,
+    "mains_frequency_hz": 60.0,
+    "baseline_clean_rms_uv": 180.0055694580078,
+    "conditions": [
+      {
+        "cmrr_db": 40,
+        "electrode_impedance_mismatch_ohm": 0,
+        "records": 50,
+        "simulated_noise_rms_uv": 707.1066557584644,
+        "signal_to_error_ratio_db": -11.883979329761882,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 729.721160314982
+      },
+      {
+        "cmrr_db": 40,
+        "electrode_impedance_mismatch_ohm": 10000,
+        "records": 50,
+        "simulated_noise_rms_uv": 707.8137909556954,
+        "signal_to_error_ratio_db": -11.892661229593033,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 730.4063627822002
+      },
+      {
+        "cmrr_db": 40,
+        "electrode_impedance_mismatch_ohm": 50000,
+        "records": 50,
+        "simulated_noise_rms_uv": 710.6421887587146,
+        "signal_to_error_ratio_db": -11.927300561487527,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 733.1478309637122
+      },
+      {
+        "cmrr_db": 40,
+        "electrode_impedance_mismatch_ohm": 100000,
+        "records": 50,
+        "simulated_noise_rms_uv": 714.177064819112,
+        "signal_to_error_ratio_db": -11.970398808877903,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 736.5750197433377
+      },
+      {
+        "cmrr_db": 60,
+        "electrode_impedance_mismatch_ohm": 0,
+        "records": 50,
+        "simulated_noise_rms_uv": 70.71092545294775,
+        "signal_to_error_ratio_db": 8.115988747760017,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 193.45329170305178
+      },
+      {
+        "cmrr_db": 60,
+        "electrode_impedance_mismatch_ohm": 10000,
+        "records": 50,
+        "simulated_noise_rms_uv": 71.41812710467201,
+        "signal_to_error_ratio_db": 8.029550034731045,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 193.71286166756246
+      },
+      {
+        "cmrr_db": 60,
+        "electrode_impedance_mismatch_ohm": 50000,
+        "records": 50,
+        "simulated_noise_rms_uv": 74.24631705624053,
+        "signal_to_error_ratio_db": 7.692220860720658,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 194.77423363029024
+      },
+      {
+        "cmrr_db": 60,
+        "electrode_impedance_mismatch_ohm": 100000,
+        "records": 50,
+        "simulated_noise_rms_uv": 77.78111494537914,
+        "signal_to_error_ratio_db": 7.288235888765472,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 196.14972474727458
+      },
+      {
+        "cmrr_db": 80,
+        "electrode_impedance_mismatch_ohm": 0,
+        "records": 50,
+        "simulated_noise_rms_uv": 7.071204052349606,
+        "signal_to_error_ratio_db": 28.115851777365503,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.1866305695311
+      },
+      {
+        "cmrr_db": 80,
+        "electrode_impedance_mismatch_ohm": 10000,
+        "records": 50,
+        "simulated_noise_rms_uv": 7.778359196921052,
+        "signal_to_error_ratio_db": 27.28795928160876,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.2158672364268
+      },
+      {
+        "cmrr_db": 80,
+        "electrode_impedance_mismatch_ohm": 50000,
+        "records": 50,
+        "simulated_noise_rms_uv": 10.606475856180177,
+        "signal_to_error_ratio_db": 24.59429701879631,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.36100140824504
+      },
+      {
+        "cmrr_db": 80,
+        "electrode_impedance_mismatch_ohm": 100000,
+        "records": 50,
+        "simulated_noise_rms_uv": 14.141871426601309,
+        "signal_to_error_ratio_db": 22.095581483705494,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.60437119897037
+      },
+      {
+        "cmrr_db": 100,
+        "electrode_impedance_mismatch_ohm": 0,
+        "records": 50,
+        "simulated_noise_rms_uv": 0.7084124603532046,
+        "signal_to_error_ratio_db": 48.09999534399981,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.0473408035771
+      },
+      {
+        "cmrr_db": 100,
+        "electrode_impedance_mismatch_ohm": 10000,
+        "records": 50,
+        "simulated_noise_rms_uv": 1.414561026419507,
+        "signal_to_error_ratio_db": 42.09328540579668,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.0515466869047
+      },
+      {
+        "cmrr_db": 100,
+        "electrode_impedance_mismatch_ohm": 50000,
+        "records": 50,
+        "simulated_noise_rms_uv": 4.242536059365628,
+        "signal_to_error_ratio_db": 32.55320832719238,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.09682465772818
+      },
+      {
+        "cmrr_db": 100,
+        "electrode_impedance_mismatch_ohm": 100000,
+        "records": 50,
+        "simulated_noise_rms_uv": 7.777735068004646,
+        "signal_to_error_ratio_db": 27.288656257957506,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.2158034510871
+      },
+      {
+        "cmrr_db": 120,
+        "electrode_impedance_mismatch_ohm": 0,
+        "records": 50,
+        "simulated_noise_rms_uv": 0.08331422340930907,
+        "signal_to_error_ratio_db": 66.69133616254058,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.04577741672807
+      },
+      {
+        "cmrr_db": 120,
+        "electrode_impedance_mismatch_ohm": 10000,
+        "records": 50,
+        "simulated_noise_rms_uv": 0.7789275069010284,
+        "signal_to_error_ratio_db": 47.27577835878007,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.0473818167691
+      },
+      {
+        "cmrr_db": 120,
+        "electrode_impedance_mismatch_ohm": 50000,
+        "records": 50,
+        "simulated_noise_rms_uv": 3.606289335095544,
+        "signal_to_error_ratio_db": 33.96450782224004,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.08273056175253
+      },
+      {
+        "cmrr_db": 120,
+        "electrode_impedance_mismatch_ohm": 100000,
+        "records": 50,
+        "simulated_noise_rms_uv": 7.140856711488743,
+        "signal_to_error_ratio_db": 28.030712800792216,
+        "clipped_sample_fraction": 0.0,
+        "corrupted_output_rms_uv": 180.18924811880086
+      }
+    ]
+  }
+}

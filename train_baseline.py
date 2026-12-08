@@ -163,7 +163,13 @@ def _train_seed(
             raise ValueError(
                 f"Completed checkpoint {best_path} was made with different data or settings"
             )
-        return json.loads(metrics_path.read_text(encoding="utf-8"))
+        result = json.loads(metrics_path.read_text(encoding="utf-8"))
+        if "test_predictions" not in result:
+            prediction_path = seed_dir / "fold10_predictions.npz"
+            if prediction_path.is_file():
+                with np.load(prediction_path, allow_pickle=False) as predictions:
+                    result["test_predictions"] = predictions["predictions"].tolist()
+        return result
 
     batch_size = int(training.get("batch_size", 32))
     generator = torch.Generator().manual_seed(seed)
@@ -307,6 +313,13 @@ def _train_seed(
     model.load_state_dict(best_state)
     test_targets, test_probabilities = _predict(model, test_loader, device)
     test_metrics = _metrics(test_targets, test_probabilities)
+    np.savez_compressed(
+        seed_dir / "fold10_predictions.npz",
+        patient_ids=data.patient_ids[test_indices],
+        record_ids=data.record_ids[test_indices],
+        labels=test_targets,
+        predictions=test_probabilities,
+    )
 
     _write_history(seed_dir / "history.csv", history)
     _atomic_torch_save(
@@ -328,6 +341,7 @@ def _train_seed(
             float(best_score) if math.isfinite(float(best_score)) else None
         ),
         "test": test_metrics,
+        "test_predictions": test_probabilities.tolist(),
     }
     _atomic_json_write(result, metrics_path)
     return result

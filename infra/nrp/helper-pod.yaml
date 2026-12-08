@@ -9,18 +9,18 @@ spec:
   restartPolicy: Never
   containers:
     - name: helper
-      image: busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+      image: alpine/git:v2.54.0@sha256:cf7d0aa63721bcb75bf43a875619e47792a2f9a3b1e35cc65e45c254ae5436e4
       imagePullPolicy: IfNotPresent
-      command: ["sh", "-c", "sleep 2700"]
+      command: ["/bin/sh", "-c", "sleep 2700"]
       resources:
         requests:
-          cpu: "1"
-          memory: 512Mi
-          ephemeral-storage: 1Gi
+          cpu: "100m"
+          memory: 128Mi
+          ephemeral-storage: 256Mi
         limits:
-          cpu: "1"
-          memory: 512Mi
-          ephemeral-storage: 1Gi
+          cpu: "100m"
+          memory: 128Mi
+          ephemeral-storage: 256Mi
       volumeMounts:
         - name: project-data
           mountPath: /data

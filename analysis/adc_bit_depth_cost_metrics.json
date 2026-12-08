@@ -1,0 +1,334 @@
+{
+  "title": "PTB-XL ADC bit-depth cost sensitivity",
+  "dataset": "PTB-XL 1.0.3",
+  "lead": "II",
+  "test_fold": 10,
+  "sources": [
+    {
+      "path": "results\\adc_bit_depth_sweep\\summary.json",
+      "sampling_rate_hz": 500,
+      "test_records": 2158,
+      "model_seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "class_order": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "cost_model": {
+    "bit_rate_bps": "adc_bits * sample_rate_hz",
+    "bit_rate_index": "bit_rate_bps / (16 * 500 Hz)",
+    "relative_energy_index": "(sample_rate_hz / 500 Hz) * 2 ** (adc_bits - 16)",
+    "energy_assumption": "Conversion energy doubles per added ADC bit and scales linearly with sample rate. This is a relative sensitivity proxy, not measured power or a component specification.",
+    "excluded_costs": [
+      "analog amplifier and filter power",
+      "ADC area and monetary cost",
+      "digital processing and memory power",
+      "real component-specific power data"
+    ]
+  },
+  "acceptance_gate": {
+    "metric": "macro_auroc",
+    "rule": "at least 99% of the clean mean at the same sample rate",
+    "interpretation": "relative 1% margin, applied separately at each sample rate"
+  },
+  "points": [
+    {
+      "adc_bits": 6,
+      "sampling_rate_hz": 500,
+      "bit_rate_bps": 3000,
+      "bit_rate_index": 0.375,
+      "relative_energy_index": 0.0009765625,
+      "macro_auroc": {
+        "mean": 0.8057191814795123,
+        "sd": 0.004624937284303103
+      },
+      "macro_f1": {
+        "mean": 0.41791615457573594,
+        "sd": 0.0137480077800188
+      },
+      "per_class_auroc": {
+        "NORM": {
+          "mean": 0.8284634691391818,
+          "sd": 0.008737971487347587
+        },
+        "MI": {
+          "mean": 0.7840471883009197,
+          "sd": 0.009430615437446813
+        },
+        "STTC": {
+          "mean": 0.8396884896649809,
+          "sd": 0.002429737838073695
+        },
+        "CD": {
+          "mean": 0.8189664932779525,
+          "sd": 0.006064854500853703
+        },
+        "HYP": {
+          "mean": 0.7574302670145263,
+          "sd": 0.00201041053911224
+        }
+      },
+      "clean_reference": {
+        "macro_auroc": {
+          "mean": 0.8532596726862238,
+          "sd": 0.0007410840973759752
+        },
+        "macro_f1": {
+          "mean": 0.6308516548540266,
+          "sd": 0.0051394627102707615
+        }
+      },
+      "within_relative_1pct_clean_auroc": false,
+      "pareto": {
+        "macro_auroc": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        },
+        "macro_f1": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        }
+      }
+    },
+    {
+      "adc_bits": 8,
+      "sampling_rate_hz": 500,
+      "bit_rate_bps": 4000,
+      "bit_rate_index": 0.5,
+      "relative_energy_index": 0.00390625,
+      "macro_auroc": {
+        "mean": 0.8522445848061087,
+        "sd": 0.00012814731840008972
+      },
+      "macro_f1": {
+        "mean": 0.6276136556610783,
+        "sd": 0.006545983797771074
+      },
+      "per_class_auroc": {
+        "NORM": {
+          "mean": 0.8978054110889524,
+          "sd": 0.0009357439752041333
+        },
+        "MI": {
+          "mean": 0.8243123398160711,
+          "sd": 0.0005484826524933566
+        },
+        "STTC": {
+          "mean": 0.8744430126892077,
+          "sd": 0.0016504498448244103
+        },
+        "CD": {
+          "mean": 0.8624147613317288,
+          "sd": 0.0032599861284967947
+        },
+        "HYP": {
+          "mean": 0.8022473991045833,
+          "sd": 0.002575915831269431
+        }
+      },
+      "clean_reference": {
+        "macro_auroc": {
+          "mean": 0.8532596726862238,
+          "sd": 0.0007410840973759752
+        },
+        "macro_f1": {
+          "mean": 0.6308516548540266,
+          "sd": 0.0051394627102707615
+        }
+      },
+      "within_relative_1pct_clean_auroc": true,
+      "pareto": {
+        "macro_auroc": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        },
+        "macro_f1": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        }
+      }
+    },
+    {
+      "adc_bits": 10,
+      "sampling_rate_hz": 500,
+      "bit_rate_bps": 5000,
+      "bit_rate_index": 0.625,
+      "relative_energy_index": 0.015625,
+      "macro_auroc": {
+        "mean": 0.8530313241326726,
+        "sd": 0.0005989395793119202
+      },
+      "macro_f1": {
+        "mean": 0.6304391795498272,
+        "sd": 0.004326694846199208
+      },
+      "per_class_auroc": {
+        "NORM": {
+          "mean": 0.8990865655472858,
+          "sd": 0.0020287410544211223
+        },
+        "MI": {
+          "mean": 0.823800128147143,
+          "sd": 0.0007987190082798501
+        },
+        "STTC": {
+          "mean": 0.8737692148652932,
+          "sd": 0.0015278843503862066
+        },
+        "CD": {
+          "mean": 0.8659063927383771,
+          "sd": 0.0027605169738229543
+        },
+        "HYP": {
+          "mean": 0.8025943193652634,
+          "sd": 0.002633440310227484
+        }
+      },
+      "clean_reference": {
+        "macro_auroc": {
+          "mean": 0.8532596726862238,
+          "sd": 0.0007410840973759752
+        },
+        "macro_f1": {
+          "mean": 0.6308516548540266,
+          "sd": 0.0051394627102707615
+        }
+      },
+      "within_relative_1pct_clean_auroc": true,
+      "pareto": {
+        "macro_auroc": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        },
+        "macro_f1": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        }
+      }
+    },
+    {
+      "adc_bits": 12,
+      "sampling_rate_hz": 500,
+      "bit_rate_bps": 6000,
+      "bit_rate_index": 0.75,
+      "relative_energy_index": 0.0625,
+      "macro_auroc": {
+        "mean": 0.8532599250040807,
+        "sd": 0.0007663998997327538
+      },
+      "macro_f1": {
+        "mean": 0.6303519418128763,
+        "sd": 0.004825713872863114
+      },
+      "per_class_auroc": {
+        "NORM": {
+          "mean": 0.8992457322610218,
+          "sd": 0.0020893489520154357
+        },
+        "MI": {
+          "mean": 0.823886627468717,
+          "sd": 0.0009440308973233038
+        },
+        "STTC": {
+          "mean": 0.8738548075122986,
+          "sd": 0.0016546016553233912
+        },
+        "CD": {
+          "mean": 0.8661101891748508,
+          "sd": 0.0026762360204977196
+        },
+        "HYP": {
+          "mean": 0.8032022686035151,
+          "sd": 0.002900318018928335
+        }
+      },
+      "clean_reference": {
+        "macro_auroc": {
+          "mean": 0.8532596726862238,
+          "sd": 0.0007410840973759752
+        },
+        "macro_f1": {
+          "mean": 0.6308516548540266,
+          "sd": 0.0051394627102707615
+        }
+      },
+      "within_relative_1pct_clean_auroc": true,
+      "pareto": {
+        "macro_auroc": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        },
+        "macro_f1": {
+          "bit_rate_index": false,
+          "relative_energy_index": false
+        }
+      }
+    },
+    {
+      "adc_bits": 16,
+      "sampling_rate_hz": 500,
+      "bit_rate_bps": 8000,
+      "bit_rate_index": 1.0,
+      "relative_energy_index": 1.0,
+      "macro_auroc": {
+        "mean": 0.8532567265345984,
+        "sd": 0.00073906491569074
+      },
+      "macro_f1": {
+        "mean": 0.6307592368241274,
+        "sd": 0.005156036131743073
+      },
+      "per_class_auroc": {
+        "NORM": {
+          "mean": 0.8992447184602973,
+          "sd": 0.0020552257960498943
+        },
+        "MI": {
+          "mean": 0.8240445499773859,
+          "sd": 0.0009077740750924866
+        },
+        "STTC": {
+          "mean": 0.8738129882738074,
+          "sd": 0.001651422642123145
+        },
+        "CD": {
+          "mean": 0.8661186806930373,
+          "sd": 0.002692985420895565
+        },
+        "HYP": {
+          "mean": 0.8030626952684639,
+          "sd": 0.0029183608289178723
+        }
+      },
+      "clean_reference": {
+        "macro_auroc": {
+          "mean": 0.8532596726862238,
+          "sd": 0.0007410840973759752
+        },
+        "macro_f1": {
+          "mean": 0.6308516548540266,
+          "sd": 0.0051394627102707615
+        }
+      },
+      "within_relative_1pct_clean_auroc": true,
+      "pareto": {
+        "macro_auroc": {
+          "bit_rate_index": false,
+          "relative_energy_index": false
+        },
+        "macro_f1": {
+          "bit_rate_index": true,
+          "relative_energy_index": true
+        }
+      }
+    }
+  ]
+}
