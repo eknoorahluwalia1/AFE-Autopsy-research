@@ -46,12 +46,15 @@ Compare the clean-trained ResNet and 6/8/10/12/16-bit ADC sweep at 100 Hz with t
 - Reduced-resource RTX 3090 retry: pod `afe-baseline-100hz-82fv4`, submitted at 2 CPU / 4 GiB. It remained Pending for 13 minutes without a node; events reported 29 nodes short on GPU, 10 on CPU, and 4 on memory. The cluster listed 52 RTX 3090 nodes and 17 L40 nodes. I deleted the pending Job and changed both 100 Hz manifests to pin `NVIDIA-L40` so the baseline and ADC sweep use the same GPU type.
 - Intended command from `infra/nrp/runner.sh`: `python train_baseline.py baseline_clean_100hz.yaml --data-dir data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache_100hz --output-dir outputs/baseline_clean_100hz`
 - Expected log and environment record: `results/baseline_100hz_logs/run.log` and `results/baseline_100hz_logs/environment.json`.
+- L40 baseline Job/pod: `afe-baseline-100hz` / `afe-baseline-100hz-rbj65`; node `rci-tide-gpu-01.sdsu.edu`; actual GPU `NVIDIA L40`; image digest is recorded above. The pod was created at `2026-12-09T01:42:16Z`; the environment record shows the command started at `2026-12-09T01:43:45.300029Z` and finished at `2026-12-09T01:46:25.206580Z`, exit code 0. No live manifest patch or deadline change was made.
+- The three clean seeds completed with best epochs 12, 5, and 14. Fold-10 test macro AUROC was 0.852544, 0.850363, and 0.852542 (mean 0.851817, population SD 0.001028); macro F1 was 0.626667, 0.620871, and 0.623351 (mean 0.623630, SD 0.002374). Each seed produced predictions for all 2,158 fold-10 records. The saved record IDs match the 500 Hz summary in the same order; each seed has 1,877 unique patient IDs.
+- Small results and logs are copied locally under `results/baseline_clean_100hz/` and `results/baseline_100hz_logs/`; no checkpoints were copied. The transfer archive SHA-256 is `51d13547d0b40a0e7921eea75aabc79e4222004a2b3907a5b0d83fc1c6c8ec47`. The PVC cache and the 500 Hz seed-0 checkpoint were still present after the run. The completed Job and temporary helper pod were deleted after the artifacts were saved.
 - The training runner resumes from progress/checkpoint files on the PVC. If the pod fails, first save its log, PID, and partial outputs and confirm no runner remains alive; then delete the failed Job and reapply `infra/nrp/baseline-100hz-job.yaml` to resume the same command.
 
 ## Next steps
 
-1. Sync the 2 CPU / 4 GiB L40 manifests to the PVC and submit the fixed baseline Job; inspect its environment record and live log once it starts.
-2. Verify all three baseline seeds, fold-10 record IDs, checkpoint files, summary metrics, and exit code 0; record the assigned node, GPU, and timestamps.
-3. Delete the completed baseline Job, then submit `infra/nrp/adc-bit-sweep-100hz-job.yaml` and record its node, GPU, timestamps, exact command, and exit status.
-4. Retrieve only small result artifacts and logs through a short-lived helper pod; do not copy the 100 Hz cache or checkpoints. Remove the helper after transfer.
-5. Run `python analysis/plot_adc_bit_depth_cost.py --summary results/adc_bit_depth_sweep/summary.json --summary results/adc_bit_depth_sweep_100hz/summary.json`, inspect the matched-record/seed check and combined outputs, then add the two-rate results and limitations here, in `README.md`, and in `PLAN.md`.
+1. Submit `infra/nrp/adc-bit-sweep-100hz-job.yaml` on the same pinned L40 pool; record its node, GPU, timestamps, exact command, and exit status.
+2. Verify the clean references, all five bit depths, three seeds, matched fold-10 IDs, summary metrics, predictions, and exit code 0.
+3. Retrieve the small sweep results and logs through a short-lived helper pod, excluding checkpoints and preserving the 100 Hz cache. Delete the completed Job and helper after transfer.
+4. Run `python analysis/plot_adc_bit_depth_cost.py --summary results/adc_bit_depth_sweep/summary.json --summary results/adc_bit_depth_sweep_100hz/summary.json`; inspect the exact record/seed check and combined metrics.
+5. Add the two-rate results, baseline comparison, and limitations here, in `README.md`, and in `PLAN.md`.

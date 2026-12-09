@@ -1,0 +1,16 @@
+Loading PTB-XL: /data/AFE-Autopsy-research/data/raw/ptbxl/ptb-xl-1.0.3 (100 Hz, lead II)
+Traceback (most recent call last):
+  File "/data/AFE-Autopsy-research/train_baseline.py", line 444, in <module>
+    main()
+  File "/data/AFE-Autopsy-research/train_baseline.py", line 440, in main
+    run(args.config, args.data_dir, args.output_dir, args.data_cache)
+  File "/data/AFE-Autopsy-research/train_baseline.py", line 384, in run
+    data = load_ptbxl(
+           ^^^^^^^^^^^
+  File "/data/AFE-Autopsy-research/data/ptbxl.py", line 345, in load_ptbxl
+    manifest = _cache_manifest(
+               ^^^^^^^^^^^^^^^^
+  File "/data/AFE-Autopsy-research/data/ptbxl.py", line 71, in _cache_manifest
+    for relative_path, fold, record_id, target in records:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 4)

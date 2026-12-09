@@ -1,0 +1,23 @@
+{
+  "phase": "baseline-100hz",
+  "started_at_utc": "2026-12-08T21:59:48.223576+00:00",
+  "namespace": "cms-ml",
+  "pod_name": "afe-baseline-100hz-x8fqb",
+  "node_name": "hcc-nrp-shor-c6029.unl.edu",
+  "gpu_product": "NVIDIA-A10",
+  "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+  "commit": "9592d10a1f0ad7357a8902dc24a3fd61ee383944",
+  "command": [
+    "python",
+    "train_baseline.py",
+    "baseline_clean_100hz.yaml",
+    "--data-dir",
+    "data/raw/ptbxl/ptb-xl-1.0.3",
+    "--data-cache",
+    "outputs/ptbxl_cache_100hz",
+    "--output-dir",
+    "outputs/baseline_clean_100hz"
+  ],
+  "finished_at_utc": "2026-12-08T22:00:20.195382+00:00",
+  "exit_code": 1
+}
