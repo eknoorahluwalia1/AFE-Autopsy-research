@@ -8,7 +8,7 @@ Regenerate per-record predictions for the existing 500 Hz ADC sweep without retr
 
 - NRP context: `nautilus`; namespace: `cms-ml`; PVC: `afe-autopsy-data`.
 - Job: `afe-adc-bit-predictions`; pod: pending run.
-- Target GPU: NVIDIA A10. Image: `pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee`.
+- Target GPU: NVIDIA A40. The first A10 submission stayed Pending for 14 minutes because A10 devices were fully allocated, so it was deleted before the container started. NRP lists one Ready A40 node with 20 allocatable devices; the replacement job is pinned to A40. Image: `pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee`.
 - Code commit: pending.
 - Exact command: `python -u run.py sweep_adc_bits.yaml --data-dir data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache --baseline-dir outputs/baseline_clean --output-dir outputs/sweep_adc_bits_patient_ci --device cuda`.
 - Output directory is separate from the existing 500 Hz archive. The current baseline checkpoints and PTB-XL cache remain in place.
