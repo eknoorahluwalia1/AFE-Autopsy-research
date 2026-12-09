@@ -1,0 +1,28 @@
+{
+  "phase": "adc-bit-sweep-predictions",
+  "started_at_utc": "2026-12-09T05:23:57.791260+00:00",
+  "namespace": "cms-ml",
+  "pod_name": "afe-adc-bit-predictions-9rktx",
+  "node_name": "ry-gpu-02.sdsc.optiputer.net",
+  "gpu_product": "NVIDIA-GeForce-RTX-3090",
+  "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+  "commit": "a55090114fc7cf50de5b0d97dce6f104e257dd37",
+  "command": [
+    "python",
+    "-u",
+    "run.py",
+    "sweep_adc_bits.yaml",
+    "--data-dir",
+    "data/raw/ptbxl/ptb-xl-1.0.3",
+    "--data-cache",
+    "outputs/ptbxl_cache",
+    "--baseline-dir",
+    "outputs/baseline_clean",
+    "--output-dir",
+    "outputs/sweep_adc_bits_patient_ci",
+    "--device",
+    "cuda"
+  ],
+  "finished_at_utc": "2026-12-09T05:25:07.072261+00:00",
+  "exit_code": 0
+}

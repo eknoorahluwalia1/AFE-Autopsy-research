@@ -1,6 +1,15 @@
 # 2026-12-08 confidence interval and AFE realism follow-up
 
-## Scope and status
+## Later status update
+
+The ADC-specific gap recorded below was closed in the later
+[paired patient-cluster bootstrap run](2026-12-08-patient-cluster-bootstrap.md).
+That run regenerated the 500 Hz per-record predictions and calculated
+10,000-resample patient-cluster intervals for the 6-bit and 8-bit comparisons at
+100 Hz and 500 Hz. The recovery comparison interval and the MIT-BIH recorded-noise
+benchmark remain open.
+
+## Scope and status at the time of this follow-up
 
 This follow-up adds a patient-cluster paired bootstrap path, saves predictions
 needed by that path in future experiments, and runs a small simulator-level
