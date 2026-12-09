@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-
 from patient_bootstrap import compare
 
 
@@ -133,7 +132,9 @@ def run(
                 ),
             }
             if not clean_paths_by_seed[str(model_seed)]["record_ids_match_summary"]:
-                raise ValueError(f"{rate} seed {model_seed} clean predictions disagree with summary")
+                raise ValueError(
+                    f"{rate} seed {model_seed} clean predictions disagree with summary"
+                )
             six_interval = _compare(
                 clean_path,
                 six_path,
