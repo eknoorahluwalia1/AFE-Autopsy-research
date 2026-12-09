@@ -203,8 +203,7 @@ index normalized to 16 bits at 500 Hz. The energy index assumes energy per conve
 doubles with each added bit and scales linearly with sample rate. It is not measured
 power and excludes the analog front end, digital processing, area, and component
 prices. The plot marks a relative 1% AUROC margin as 99% of the matching clean
-baseline. This 500 Hz sweep is one part of the cost analysis; it cannot establish the
-cheapest design across sample rates or real hardware.
+baseline.
 
 The matched 100 Hz sweep uses a separately trained three-seed baseline and the
 same ADC bit depths:
@@ -232,25 +231,42 @@ python analysis/plot_adc_bit_depth_cost.py `
 ```
 
 The analysis checks that both rates use the same fold-10 record IDs and model
-seeds before combining them.
+seeds before combining them. The combined metrics and figure are saved in
+`analysis/adc_bit_depth_cost_metrics_sample_rates.json` and
+`figures/sample_rate_adc_cost/`.
 
-On official PTB-XL fold 10 (2,158 records; three model seeds), 8 bits was the lowest
-setting that stayed within 1% of the clean model's mean macro AUROC. The 6-bit run
-fell below that gate, while the 10-, 12-, and 16-bit runs had similar scores:
+Both runs use PTB-XL 1.0.3, lead II, official fold 10 (2,158 matching records), and
+model seeds 0, 1, and 2. The clean model is trained separately at each sample rate.
+Its mean macro AUROC is 0.851817 ± 0.001028 at 100 Hz and 0.853260 ± 0.000741 at
+500 Hz. Mean macro F1 is 0.623630 ± 0.002374 and 0.630852 ± 0.005139, respectively.
+The 100 Hz jobs ran on an NVIDIA L40; the 500 Hz run used an NVIDIA A10.
 
-| ADC bits | Macro AUROC (mean ± SD) | Macro F1 (mean ± SD) | Relative bit rate | Relative energy proxy | 99% AUROC gate |
-|---:|---:|---:|---:|---:|:---:|
-| 6 | 0.805719 ± 0.004625 | 0.417916 ± 0.013748 | 0.375 | 0.00097656 | No |
-| 8 | 0.852245 ± 0.000128 | 0.627614 ± 0.006546 | 0.500 | 0.00390625 | Yes |
-| 10 | 0.853031 ± 0.000599 | 0.630439 ± 0.004327 | 0.625 | 0.01562500 | Yes |
-| 12 | 0.853260 ± 0.000766 | 0.630352 ± 0.004826 | 0.750 | 0.06250000 | Yes |
-| 16 | 0.853257 ± 0.000739 | 0.630759 ± 0.005156 | 1.000 | 1.00000000 | Yes |
+Eight bits was the lowest tested resolution within 1% of the clean mean macro AUROC
+at both sample rates. Six bits fell below that gate. The 100 Hz 6-bit scores also
+varied more across model seeds than the other settings (macro AUROC SD 0.008559;
+macro F1 SD 0.047402).
 
-![ADC bit-depth performance and relative cost](figures/ptbxl_adc_bit_depth_cost_frontier.png)
+| Sample rate | ADC bits | Macro AUROC (mean ± SD) | Macro F1 (mean ± SD) | Relative bit rate | Relative energy proxy | 99% AUROC gate |
+|---:|---:|---:|---:|---:|---:|:---:|
+| 100 Hz | 6 | 0.821933 ± 0.008559 | 0.496030 ± 0.047402 | 0.075 | 0.00019531 | No |
+| 100 Hz | 8 | 0.850038 ± 0.001291 | 0.618971 ± 0.005074 | 0.100 | 0.00078125 | Yes |
+| 100 Hz | 10 | 0.851679 ± 0.001030 | 0.622963 ± 0.003031 | 0.125 | 0.00312500 | Yes |
+| 100 Hz | 12 | 0.851841 ± 0.001055 | 0.623457 ± 0.001752 | 0.150 | 0.01250000 | Yes |
+| 100 Hz | 16 | 0.851817 ± 0.001032 | 0.623695 ± 0.002339 | 0.200 | 0.20000000 | Yes |
+| 500 Hz | 6 | 0.805719 ± 0.004625 | 0.417916 ± 0.013748 | 0.375 | 0.00097656 | No |
+| 500 Hz | 8 | 0.852245 ± 0.000128 | 0.627614 ± 0.006546 | 0.500 | 0.00390625 | Yes |
+| 500 Hz | 10 | 0.853031 ± 0.000599 | 0.630439 ± 0.004327 | 0.625 | 0.01562500 | Yes |
+| 500 Hz | 12 | 0.853260 ± 0.000766 | 0.630352 ± 0.004826 | 0.750 | 0.06250000 | Yes |
+| 500 Hz | 16 | 0.853257 ± 0.000739 | 0.630759 ± 0.005156 | 1.000 | 1.00000000 | Yes |
 
-The error bars show variation across model seeds on the same fold, not patient- or
-split-level confidence intervals. The 100 Hz results are pending; the 500 Hz results
-alone do not compare matched operating points across sample rates.
+At 8 bits, the 100 Hz operating point has one fifth the bit rate and one fifth the
+energy proxy of the 500 Hz point. Its macro AUROC is 0.850038 versus 0.852245, and
+its macro F1 is 0.618971 versus 0.627614. These are point estimates from one test
+fold; the error bars are population SD across model seeds, not patient- or
+split-level confidence intervals. The energy curve is a sensitivity proxy, not a
+measurement of ADC or system power.
+
+![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
 
 ## Project plan
 

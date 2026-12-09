@@ -51,10 +51,20 @@ Compare the clean-trained ResNet and 6/8/10/12/16-bit ADC sweep at 100 Hz with t
 - Small results and logs are copied locally under `results/baseline_clean_100hz/` and `results/baseline_100hz_logs/`; no checkpoints were copied. The transfer archive SHA-256 is `51d13547d0b40a0e7921eea75aabc79e4222004a2b3907a5b0d83fc1c6c8ec47`. The PVC cache and the 500 Hz seed-0 checkpoint were still present after the run. The completed Job and temporary helper pod were deleted after the artifacts were saved.
 - The training runner resumes from progress/checkpoint files on the PVC. If the pod fails, first save its log, PID, and partial outputs and confirm no runner remains alive; then delete the failed Job and reapply `infra/nrp/baseline-100hz-job.yaml` to resume the same command.
 
+### 100 Hz ADC bit sweep
+
+- Job/pod: `afe-adc-bit-sweep-100hz` / `afe-adc-bit-sweep-100hz-rvvht`
+- Node: `rci-tide-gpu-04.sdsu.edu`; pinned GPU product: `NVIDIA-L40`; namespace `cms-ml`; image digest is recorded above.
+- Code commit: `0f4e9a3b05e8e425190424b73ce69cedb379d84f`.
+- The pod was created while the L40 pool was busy and waited about 7 minutes for scheduling. The container started at `2026-12-09T02:05:44Z` and finished at `2026-12-09T02:07:06Z`. The Job completed 1/1 in 9 minutes 35 seconds. `environment.json` records command start `2026-12-09T02:06:30.611241Z`, finish `2026-12-09T02:07:05.637707Z`, and exit code 0. No live manifest patch or deadline change was made.
+- Exact command: `python -u run.py sweep_adc_bits_100hz.yaml --data-dir data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache_100hz --baseline-dir outputs/baseline_clean_100hz --output-dir outputs/sweep_adc_bits_100hz --device cuda`; run PID was `493`.
+- The run evaluated clean plus 6/8/10/12/16-bit conditions for seeds 0, 1, and 2 on all 2,158 official fold-10 records. Its clean reference matches the standalone 100 Hz baseline metrics for every seed. All 18 saved condition/seed prediction files have the same record IDs, patient IDs, and labels as the baseline.
+- Mean macro AUROC by bit depth was 0.821933 ± 0.008559, 0.850038 ± 0.001291, 0.851679 ± 0.001030, 0.851841 ± 0.001055, and 0.851817 ± 0.001032. Mean macro F1 was 0.496030 ± 0.047402, 0.618971 ± 0.005074, 0.622963 ± 0.003031, 0.623457 ± 0.001752, and 0.623695 ± 0.002339. Eight bits was the lowest tested point within 1% of clean mean AUROC; 6 bits failed. The 6-bit F1 varied substantially across seeds, with seed 2 at 0.429072.
+- The small results and logs are copied locally to `results/adc_bit_depth_sweep_100hz/` and `results/adc_bit_sweep_100hz_logs/`; checkpoints were excluded. The transfer archive SHA-256 is `977ec767fe43a2c31bf9318956dc0386ec2fadf0e631b089a9631179fe6bc9f4`.
+- Cross-rate analysis command: `python analysis/plot_adc_bit_depth_cost.py --summary results/adc_bit_depth_sweep/summary.json --summary results/adc_bit_depth_sweep_100hz/summary.json --metrics-output analysis/adc_bit_depth_cost_metrics_sample_rates.json --figure-dir figures/sample_rate_adc_cost`. It passed the exact fold-10 record-ID and model-seed checks and generated PNG/PDF plots. Error bars are population SD across model seeds, not patient-level confidence intervals. Energy values remain sensitivity proxies, not measured power.
+- The completed sweep Job and temporary helper pod were deleted after the artifacts were saved.
+
 ## Next steps
 
-1. Submit `infra/nrp/adc-bit-sweep-100hz-job.yaml` on the same pinned L40 pool; record its node, GPU, timestamps, exact command, and exit status.
-2. Verify the clean references, all five bit depths, three seeds, matched fold-10 IDs, summary metrics, predictions, and exit code 0.
-3. Retrieve the small sweep results and logs through a short-lived helper pod, excluding checkpoints and preserving the 100 Hz cache. Delete the completed Job and helper after transfer.
-4. Run `python analysis/plot_adc_bit_depth_cost.py --summary results/adc_bit_depth_sweep/summary.json --summary results/adc_bit_depth_sweep_100hz/summary.json`; inspect the exact record/seed check and combined metrics.
-5. Add the two-rate results, baseline comparison, and limitations here, in `README.md`, and in `PLAN.md`.
+1. Retrieve or regenerate per-record predictions for the 500 Hz run, then run the documented paired patient-cluster bootstrap across the matched fold-10 records.
+2. Replace the relative energy proxy with component-specific ADC and AFE power, area, and price data before making hardware-cost claims.

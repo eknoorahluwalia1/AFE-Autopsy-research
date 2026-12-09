@@ -1,0 +1,36 @@
+name: sweep_adc_bits_100hz
+seeds:
+- 0
+- 1
+- 2
+afe:
+  analog_fs: 100
+  adc_bits: 16
+  fs_out: 100
+  cmrr_db: 120
+  mains_amp_v: 0.0
+  noise_uvrms: 0.0
+  hp_cutoff_hz: null
+data:
+  root: data/raw/ptbxl
+  sampling_rate: 100
+  lead: II
+  duration_seconds: 10
+training:
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 5
+output_dir: outputs/baseline_clean_100hz
+sweep:
+  afe.adc_bits:
+  - 6
+  - 8
+  - 10
+  - 12
+  - 16
+baseline_checkpoint_dir: /data/AFE-Autopsy-research/outputs/baseline_clean_100hz
+data_cache_dir: /data/AFE-Autopsy-research/outputs/ptbxl_cache_100hz
+results_dir: /data/AFE-Autopsy-research/outputs/sweep_adc_bits_100hz
+device_used: cuda
