@@ -5,6 +5,8 @@ Input NPZ files must contain aligned ``patient_ids``, ``labels`` and
 (records, classes); patient IDs group records into bootstrap clusters.
 ``predictions`` has values in [0, 1]. Model predictions from different
 conditions/seeds must use the exact same patient and record order.
+Bootstrap multiplicities are represented as per-record integer weights, which
+is equivalent to explicitly repeating every record for each sampled patient.
 """
 
 from __future__ import annotations
@@ -26,6 +28,24 @@ def macro_auc(labels: np.ndarray, predictions: np.ndarray) -> float:
     ]
     if not values:
         raise ValueError("this sample has no label with both classes")
+    return float(np.mean(values))
+
+
+def _weighted_macro_auc(
+    labels: np.ndarray, predictions: np.ndarray, sample_weights: np.ndarray
+) -> float:
+    included = sample_weights > 0
+    values = [
+        roc_auc_score(
+            labels[included, index],
+            predictions[included, index],
+            sample_weight=sample_weights[included],
+        )
+        for index in range(labels.shape[-1])
+        if np.unique(labels[included, index]).size == 2
+    ]
+    if not values:
+        raise ValueError("this bootstrap sample has no label with both classes")
     return float(np.mean(values))
 
 
@@ -65,28 +85,24 @@ def _paired_interval(
     labels = first["labels"]
     differences = np.empty(replicates, dtype=float)
     rng = np.random.default_rng(seed)
-    unique_patients = np.unique(patient_ids)
-    patient_indices = {
-        patient: np.flatnonzero(patient_ids == patient) for patient in unique_patients
-    }
+    unique_patients, patient_index = np.unique(patient_ids, return_inverse=True)
     for draw in range(replicates):
-        sampled_patients = rng.choice(unique_patients, size=len(unique_patients), replace=True)
-        sampled_labels = []
-        sampled_first = []
-        sampled_second = []
-        for patient in sampled_patients:
-            indices = patient_indices[patient]
-            sampled_labels.append(labels[indices])
-            sampled_first.append(first["predictions"][indices])
-            sampled_second.append(second["predictions"][indices])
-        y = np.concatenate(sampled_labels)
-        a = np.concatenate(sampled_first)
-        b = np.concatenate(sampled_second)
+        sampled_patients = rng.integers(
+            0, len(unique_patients), size=len(unique_patients)
+        )
+        patient_weights = np.bincount(sampled_patients, minlength=len(unique_patients))
+        record_weights = patient_weights[patient_index]
         try:
+            first_auc = _weighted_macro_auc(
+                labels, first["predictions"], record_weights
+            )
+            second_auc = _weighted_macro_auc(
+                labels, second["predictions"], record_weights
+            )
             differences[draw] = (
-                macro_auc(y, a) - macro_auc(y, b)
+                first_auc - second_auc
                 if compare_first_to_second
-                else macro_auc(y, b) - macro_auc(y, a)
+                else second_auc - first_auc
             )
         except ValueError:
             differences[draw] = np.nan

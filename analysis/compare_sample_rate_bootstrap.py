@@ -61,6 +61,10 @@ def _compare(
     seed: int,
     check_relative_equivalence: bool = False,
 ) -> dict[str, Any]:
+    print(
+        f"Bootstrapping {first.name} vs {second.name} with {replicates:,} patient resamples",
+        flush=True,
+    )
     result = compare(first, second, replicates, seed)
     result["bootstrap_seed"] = seed
     if check_relative_equivalence:
