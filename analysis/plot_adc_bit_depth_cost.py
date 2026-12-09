@@ -22,6 +22,7 @@ from adc_cost_model import (
     pareto_frontier,
 )
 from matplotlib.colors import Normalize
+from matplotlib.lines import Line2D
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SUMMARY = ROOT / "results" / "adc_bit_depth_sweep" / "summary.json"
@@ -210,6 +211,11 @@ def load_and_validate_summaries(paths: list[Path]) -> tuple[list[dict], dict]:
 def render_figure(points: list[dict], metrics: dict, output_dir: Path) -> tuple[Path, Path]:
     unique_bits = sorted({point["adc_bits"] for point in points})
     rates = sorted({point["sampling_rate_hz"] for point in points})
+    marker_cycle = ("o", "^", "s", "D")
+    rate_markers = {
+        rate: marker_cycle[index % len(marker_cycle)]
+        for index, rate in enumerate(rates)
+    }
     cmap = plt.get_cmap("viridis")
     norm = Normalize(vmin=min(unique_bits), vmax=max(unique_bits) or 1)
     colors = {bits: cmap(norm(bits)) for bits in unique_bits}
@@ -254,17 +260,25 @@ def render_figure(points: list[dict], metrics: dict, output_dir: Path) -> tuple[
                     x_value,
                     y_value,
                     yerr=y_error,
-                    fmt="o",
+                    fmt=rate_markers[point["sampling_rate_hz"]],
                     color=colors[point["adc_bits"]],
                     markersize=5.5,
                     capsize=2.5,
                     linewidth=1.1,
                     zorder=3,
                 )
+                rate = point["sampling_rate_hz"]
+                bit_depth = point["adc_bits"]
+                offsets_100hz = {6: (4, 5), 8: (4, 8), 10: (4, 16), 12: (4, 24), 16: (4, 7)}
+                label_offset = (
+                    offsets_100hz.get(bit_depth, (4, 5))
+                    if len(rates) > 1 and rate == rates[0]
+                    else (4, 5)
+                )
                 axis.annotate(
                     f"{point['adc_bits']}b",
                     (x_value, y_value),
-                    xytext=(4, 5),
+                    xytext=label_offset,
                     textcoords="offset points",
                     fontsize=7,
                     color="#30343B",
@@ -312,8 +326,9 @@ def render_figure(points: list[dict], metrics: dict, output_dir: Path) -> tuple[
                 f"{REFERENCE_SAMPLE_RATE_HZ} Hz)"
             )
             axis.set_ylabel("Mean score")
+            metric_title = "Macro AUROC" if metric == "macro_auroc" else "Macro F1"
             axis.set_title(
-                f"{metric.replace('_', ' ').title()} vs {cost_title.lower()}",
+                f"{metric_title} vs {cost_title}",
                 loc="left",
                 fontweight="bold",
             )
@@ -337,8 +352,48 @@ def render_figure(points: list[dict], metrics: dict, output_dir: Path) -> tuple[
             axis.set_ylim(max(0.0, min(values) - padding), min(1.0, max(values) + padding))
             axis.grid(axis="both", color="#D9DDE2", linewidth=0.7)
             axis.set_axisbelow(True)
+            if row == 0 and col == 0 and len(rates) > 1:
+                rate_handles = [
+                    Line2D(
+                        [],
+                        [],
+                        color="#30343B",
+                        marker=rate_markers[rate],
+                        linestyle="None",
+                        markersize=5.5,
+                        label=f"{rate} Hz",
+                    )
+                    for rate in rates
+                ]
+                axis.legend(
+                    handles=rate_handles,
+                    title="Sample rate",
+                    fontsize=7,
+                    title_fontsize=7,
+                    frameon=False,
+                    loc="lower right",
+                )
             if row == 0 and col == 1:
-                axis.legend(fontsize=7, frameon=False, loc="lower right")
+                rate_handles = [
+                    Line2D(
+                        [],
+                        [],
+                        color="#30343B",
+                        marker=rate_markers[rate],
+                        linestyle="None",
+                        markersize=5.5,
+                        label=f"{rate} Hz sweep",
+                    )
+                    for rate in rates
+                ] if len(rates) > 1 else []
+                handles, labels = axis.get_legend_handles_labels()
+                axis.legend(
+                    rate_handles + handles,
+                    [handle.get_label() for handle in rate_handles] + labels,
+                    fontsize=7,
+                    frameon=False,
+                    loc="lower right",
+                )
 
     heatmap_points = sorted(
         points,

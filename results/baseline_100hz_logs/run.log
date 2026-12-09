@@ -1,0 +1,57 @@
+Loading PTB-XL: /data/AFE-Autopsy-research/data/raw/ptbxl/ptb-xl-1.0.3 (100 Hz, lead II)
+Loaded 21388 labeled records; skipped 411 without a target superclass.
+  NORM: 9514 positive records
+  MI: 5469 positive records
+  STTC: 5235 positive records
+  CD: 4898 positive records
+  HYP: 2649 positive records
+Training device: cuda
+seed=0 epoch=1/20 loss=0.7686 val_auroc=0.8487338526111443 val_f1=0.5953
+seed=0 epoch=2/20 loss=0.7217 val_auroc=0.8510126272914244 val_f1=0.6162
+seed=0 epoch=3/20 loss=0.7043 val_auroc=0.8565863991213107 val_f1=0.6096
+seed=0 epoch=4/20 loss=0.6904 val_auroc=0.8527060247356116 val_f1=0.6342
+seed=0 epoch=5/20 loss=0.6868 val_auroc=0.8469964518507777 val_f1=0.6281
+seed=0 epoch=6/20 loss=0.6764 val_auroc=0.8614113545156621 val_f1=0.6321
+seed=0 epoch=7/20 loss=0.6710 val_auroc=0.85785944735416 val_f1=0.6243
+seed=0 epoch=8/20 loss=0.6613 val_auroc=0.861549107957827 val_f1=0.6293
+seed=0 epoch=9/20 loss=0.6581 val_auroc=0.8628348918669544 val_f1=0.6244
+seed=0 epoch=10/20 loss=0.6529 val_auroc=0.8595633907094617 val_f1=0.6365
+seed=0 epoch=11/20 loss=0.6444 val_auroc=0.8605532113191183 val_f1=0.6395
+seed=0 epoch=12/20 loss=0.6376 val_auroc=0.8629675911092879 val_f1=0.6425
+seed=0 epoch=13/20 loss=0.6317 val_auroc=0.8619020136285194 val_f1=0.6259
+seed=0 epoch=14/20 loss=0.6200 val_auroc=0.8605593625282977 val_f1=0.6339
+seed=0 epoch=15/20 loss=0.6132 val_auroc=0.8601567118483777 val_f1=0.6324
+seed=0 epoch=16/20 loss=0.6038 val_auroc=0.86282500232004 val_f1=0.6406
+seed=0 epoch=17/20 loss=0.5942 val_auroc=0.8623023619308335 val_f1=0.6436
+seed=1 epoch=1/20 loss=0.7662 val_auroc=0.8448227830668522 val_f1=0.5792
+seed=1 epoch=2/20 loss=0.7232 val_auroc=0.8540532928143305 val_f1=0.5945
+seed=1 epoch=3/20 loss=0.7029 val_auroc=0.8558776494189921 val_f1=0.6276
+seed=1 epoch=4/20 loss=0.6933 val_auroc=0.8481655992121278 val_f1=0.6222
+seed=1 epoch=5/20 loss=0.6841 val_auroc=0.86101244080238 val_f1=0.6338
+seed=1 epoch=6/20 loss=0.6782 val_auroc=0.8568519827785295 val_f1=0.6247
+seed=1 epoch=7/20 loss=0.6698 val_auroc=0.8552971643759564 val_f1=0.6082
+seed=1 epoch=8/20 loss=0.6620 val_auroc=0.8567192119931234 val_f1=0.6338
+seed=1 epoch=9/20 loss=0.6570 val_auroc=0.8593427817784169 val_f1=0.6235
+seed=1 epoch=10/20 loss=0.6497 val_auroc=0.8603073152450473 val_f1=0.6354
+seed=2 epoch=1/20 loss=0.7659 val_auroc=0.8459767208341342 val_f1=0.6098
+seed=2 epoch=2/20 loss=0.7175 val_auroc=0.8438300080801867 val_f1=0.5964
+seed=2 epoch=3/20 loss=0.7028 val_auroc=0.8449884491056044 val_f1=0.5833
+seed=2 epoch=4/20 loss=0.6902 val_auroc=0.8538528031179279 val_f1=0.6208
+seed=2 epoch=5/20 loss=0.6816 val_auroc=0.8593888389116624 val_f1=0.6282
+seed=2 epoch=6/20 loss=0.6746 val_auroc=0.8622831426224568 val_f1=0.6356
+seed=2 epoch=7/20 loss=0.6662 val_auroc=0.857973447916727 val_f1=0.6302
+seed=2 epoch=8/20 loss=0.6619 val_auroc=0.8634856645168553 val_f1=0.6375
+seed=2 epoch=9/20 loss=0.6547 val_auroc=0.8646353818978484 val_f1=0.6363
+seed=2 epoch=10/20 loss=0.6485 val_auroc=0.8598675499015098 val_f1=0.6255
+seed=2 epoch=11/20 loss=0.6410 val_auroc=0.8559973913899769 val_f1=0.6182
+seed=2 epoch=12/20 loss=0.6348 val_auroc=0.8608141490394531 val_f1=0.6446
+seed=2 epoch=13/20 loss=0.6253 val_auroc=0.8606703769109232 val_f1=0.6359
+seed=2 epoch=14/20 loss=0.6182 val_auroc=0.8663161548449865 val_f1=0.6392
+seed=2 epoch=15/20 loss=0.6060 val_auroc=0.8609971889941895 val_f1=0.6400
+seed=2 epoch=16/20 loss=0.5962 val_auroc=0.8612039318337421 val_f1=0.6410
+seed=2 epoch=17/20 loss=0.5834 val_auroc=0.8524021376325782 val_f1=0.6277
+seed=2 epoch=18/20 loss=0.5686 val_auroc=0.8489053422471787 val_f1=0.6296
+seed=2 epoch=19/20 loss=0.5523 val_auroc=0.8455629065389428 val_f1=0.6220
+test macro_auroc: mean=0.8518165191353466 std=0.001027542793230523
+test macro_f1: mean=0.6236298124837477 std=0.0023742866303705736
+Saved baseline artifacts under /data/AFE-Autopsy-research/outputs/baseline_clean_100hz

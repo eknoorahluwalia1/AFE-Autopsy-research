@@ -1,0 +1,83 @@
+{
+  "experiment": "clean PTB-XL ResNet baseline at 100 Hz",
+  "source_summary_sha256": "cea11aa73210a2b2cfd5454795dddf5277959569a657b15885c39909d4295206",
+  "data": {
+    "lead": "II",
+    "sampling_rate": 100,
+    "duration_seconds": 10,
+    "test_fold": 10,
+    "records": 2158,
+    "record_ids_match_500hz_order": true,
+    "predictions_match_ids_and_labels_across_seeds": true,
+    "unique_patients": 1877
+  },
+  "model_seeds": [
+    0,
+    1,
+    2
+  ],
+  "runs": [
+    {
+      "seed": 0,
+      "best_epoch": 12,
+      "validation_macro_auroc": 0.8629675911092879,
+      "test": {
+        "macro_auroc": 0.8525440646959005,
+        "macro_f1": 0.626667119431984,
+        "per_class_auroc": {
+          "NORM": 0.9012378506845328,
+          "MI": 0.8149423337856174,
+          "STTC": 0.8759270094046386,
+          "CD": 0.867065282791817,
+          "HYP": 0.8035478468128966
+        }
+      },
+      "predictions_file": "seed_0/fold10_predictions.npz"
+    },
+    {
+      "seed": 1,
+      "best_epoch": 5,
+      "validation_macro_auroc": 0.86101244080238,
+      "test": {
+        "macro_auroc": 0.8503633546069511,
+        "macro_f1": 0.6208714290465404,
+        "per_class_auroc": {
+          "NORM": 0.9025864953053785,
+          "MI": 0.8244278606965174,
+          "STTC": 0.8763409026155001,
+          "CD": 0.8585361593105859,
+          "HYP": 0.7899253551067735
+        }
+      },
+      "predictions_file": "seed_1/fold10_predictions.npz"
+    },
+    {
+      "seed": 2,
+      "best_epoch": 14,
+      "validation_macro_auroc": 0.8663161548449865,
+      "test": {
+        "macro_auroc": 0.8525421381031881,
+        "macro_f1": 0.6233508889727187,
+        "per_class_auroc": {
+          "NORM": 0.9037100761654002,
+          "MI": 0.8208254183627317,
+          "STTC": 0.8793753378271427,
+          "CD": 0.8704910038430185,
+          "HYP": 0.7883088543176475
+        }
+      },
+      "predictions_file": "seed_2/fold10_predictions.npz"
+    }
+  ],
+  "test_summary": {
+    "macro_auroc": {
+      "mean": 0.8518165191353466,
+      "std": 0.001027542793230523
+    },
+    "macro_f1": {
+      "mean": 0.6236298124837477,
+      "std": 0.0023742866303705736
+    }
+  },
+  "prediction_artifacts": "Per-seed NPZ files contain record_ids, patient_ids, labels, and probabilities."
+}

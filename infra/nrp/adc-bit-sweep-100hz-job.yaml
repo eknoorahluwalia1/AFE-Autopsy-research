@@ -15,7 +15,7 @@ spec:
     spec:
       restartPolicy: Never
       nodeSelector:
-        nvidia.com/gpu.product: NVIDIA-A10
+        nvidia.com/gpu.product: NVIDIA-L40
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -34,17 +34,17 @@ spec:
             - name: PHASE
               value: adc-bit-sweep-100hz
             - name: GPU_PRODUCT
-              value: NVIDIA-A10
+              value: NVIDIA-L40
             - name: IMAGE_REF
               value: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
             - name: OMP_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: MKL_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: OPENBLAS_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: NUMEXPR_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: NODE_NAME
               valueFrom:
                 fieldRef:
@@ -59,13 +59,13 @@ spec:
                   fieldPath: metadata.namespace
           resources:
             requests:
-              cpu: "4"
-              memory: 16Gi
+              cpu: "2"
+              memory: 4Gi
               ephemeral-storage: 20Gi
               nvidia.com/gpu: "1"
             limits:
-              cpu: "4"
-              memory: 16Gi
+              cpu: "2"
+              memory: 4Gi
               ephemeral-storage: 20Gi
               nvidia.com/gpu: "1"
           volumeMounts:

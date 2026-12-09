@@ -1,0 +1,28 @@
+{
+  "phase": "adc-bit-sweep-100hz",
+  "started_at_utc": "2026-12-09T02:06:30.611241+00:00",
+  "namespace": "cms-ml",
+  "pod_name": "afe-adc-bit-sweep-100hz-rvvht",
+  "node_name": "rci-tide-gpu-04.sdsu.edu",
+  "gpu_product": "NVIDIA-L40",
+  "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+  "commit": "0f4e9a3b05e8e425190424b73ce69cedb379d84f",
+  "command": [
+    "python",
+    "-u",
+    "run.py",
+    "sweep_adc_bits_100hz.yaml",
+    "--data-dir",
+    "data/raw/ptbxl/ptb-xl-1.0.3",
+    "--data-cache",
+    "outputs/ptbxl_cache_100hz",
+    "--baseline-dir",
+    "outputs/baseline_clean_100hz",
+    "--output-dir",
+    "outputs/sweep_adc_bits_100hz",
+    "--device",
+    "cuda"
+  ],
+  "finished_at_utc": "2026-12-09T02:07:05.637707+00:00",
+  "exit_code": 0
+}

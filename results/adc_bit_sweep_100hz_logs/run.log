@@ -1,0 +1,18 @@
+Loading PTB-XL test data: /data/AFE-Autopsy-research/data/raw/ptbxl/ptb-xl-1.0.3
+Loaded 2158 labeled fold-10 records; device=cuda
+condition=1/5 seed=0 macro_auroc=0.8290226882549805 drop_pp=2.3521376440920005
+condition=1/5 seed=1 macro_auroc=0.8268833449792595 drop_pp=2.348000962769159
+condition=1/5 seed=2 macro_auroc=0.8098918405113722 drop_pp=4.265029759181593
+condition=2/5 seed=0 macro_auroc=0.8518403887669391 drop_pp=0.0703675928961367
+condition=2/5 seed=1 macro_auroc=0.8493917703587852 drop_pp=0.0971584248165902
+condition=2/5 seed=2 macro_auroc=0.8488818088634054 drop_pp=0.3660329239782767
+condition=3/5 seed=0 macro_auroc=0.8525562908786932 drop_pp=-0.0012226182792729468
+condition=3/5 seed=1 macro_auroc=0.8502328762770717 drop_pp=0.013047832987944652
+condition=3/5 seed=2 macro_auroc=0.852247667063381 drop_pp=0.029447103980717593
+condition=4/5 seed=0 macro_auroc=0.8526350566981714 drop_pp=-0.009099200227091764
+condition=4/5 seed=1 macro_auroc=0.850350198836086 drop_pp=0.0013155770865136418
+condition=4/5 seed=2 macro_auroc=0.8525371277132218 drop_pp=0.0005010389966364492
+condition=5/5 seed=0 macro_auroc=0.8525357921983072 drop_pp=0.0008272497593275752
+condition=5/5 seed=1 macro_auroc=0.8503573160941043 drop_pp=0.0006038512846862076
+condition=5/5 seed=2 macro_auroc=0.8525567369327198 drop_pp=-0.0014598829531697888
+Saved corruption-evaluation results under /data/AFE-Autopsy-research/outputs/sweep_adc_bits_100hz
