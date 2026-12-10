@@ -1,4 +1,4 @@
-"""Evaluate PTB-XL checkpoints on the independent Ningbo Challenge cohort."""
+"""Evaluate PTB-XL checkpoints on the independent Ningbo hospital cohort."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def load_cohort(root: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     signals, labels, record_ids = [], [], []
     headers = sorted(root.rglob("JS*.hea"))
     if len(headers) != 34_905 or len({path.stem for path in headers}) != len(headers):
-        raise ValueError("expected all 34,905 unique Ningbo Challenge headers")
+        raise ValueError("expected all 34,905 unique Ningbo source headers")
     if any(not 10_647 <= int(path.stem[2:]) <= 45_551 for path in headers):
         raise ValueError("record IDs must belong to the Ningbo hospital source")
     invalid = 0
@@ -127,7 +127,7 @@ def main() -> None:
             np.asarray([run_chain(row, config) for row in inputs], dtype=np.float32) * 1000
         )
     results = {
-        "dataset": "PhysioNet Challenge 2021 v1.0.3, Ningbo First Hospital",
+        "dataset": "PhysioNet ecg-arrhythmia v1.0.0, Ningbo First Hospital",
         "lead": "II",
         "sampling_rate_hz": 500,
         "codes": {key: sorted(value) for key, value in CODES.items()},

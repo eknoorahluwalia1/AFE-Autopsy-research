@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-ningbo-download
+  name: afe-ningbo-source-download
   namespace: cms-ml
 spec:
   backoffLimit: 0
@@ -23,18 +23,20 @@ spec:
           command: ["/bin/bash", "-ec"]
           args:
             - |
-              pip install -q 'physionet==0.11.0'
+              pip install -q 'requests==2.34.2'
               cd /data/AFE-Autopsy-research
               ls outputs/baseline_clean/seed_{0,1,2}/best.pt
               ls outputs/sweep_highpass_retrained/condition_004/seed_{0,1,2}/best.pt
-              python -u -m physionet download challenge-2021 --version 1.0.3 \
-                --source physionet --include 'training/ningbo/**' --jobs 8 \
-                --output data/raw
+              python -u /experiment/download_ningbo.py data/raw/ecg-arrhythmia-1.0.0-ningbo
           resources:
             requests: {cpu: "2", memory: 2Gi}
             limits: {cpu: "2", memory: 2Gi}
           volumeMounts:
             - {name: project, mountPath: /data}
+            - {name: experiment, mountPath: /experiment, readOnly: true}
       volumes:
         - name: project
           persistentVolumeClaim: {claimName: afe-autopsy-data}
+
+        - name: experiment
+          configMap: {name: afe-ningbo-source-download}

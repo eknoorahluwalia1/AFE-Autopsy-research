@@ -1,6 +1,6 @@
 # Independent ECG validation on Ningbo
 
-Use the 34,905 Ningbo First Hospital records in [PhysioNet Challenge 2021 v1.0.3](https://physionet.org/content/challenge-2021/1.0.3/training/ningbo/). Each source ECG is 10 seconds at 500 Hz. Use calibrated lead II in volts as input to the existing AFE simulator. Ningbo is a separate cohort from PTB-XL. The frozen PTB-XL checkpoints supply both the clean-trained model and the model retrained on 1 Hz high-pass inputs. No Ningbo examples enter model fitting or threshold selection.
+Use the 34,905 Ningbo First Hospital records in [PhysioNet ECG Arrhythmia v1.0.0](https://physionet.org/content/ecg-arrhythmia/1.0.0/), with source IDs JS10647–JS45551. Each source ECG is 10 seconds at 500 Hz. Use calibrated lead II in volts as input to the existing AFE simulator. Ningbo is a separate cohort from PTB-XL. The frozen PTB-XL checkpoints supply both the clean-trained model and the model retrained on 1 Hz high-pass inputs. No Ningbo examples enter model fitting or threshold selection.
 
 The [scored](https://github.com/physionetchallenges/evaluation-2021/blob/master/dx_mapping_scored.csv) and [unscored](https://github.com/physionetchallenges/evaluation-2021/blob/master/dx_mapping_unscored.csv) Challenge mappings define the source annotations. The evaluator lists the exact code sets. Isolated sinus rhythm is the proxy for NORM. MI uses explicit infarction codes. STTC uses ST/T-wave findings, CD uses conduction blocks, and HYP uses explicit chamber hypertrophy. Retain records with at least one mapped target, and report excluded and per-label counts. These are approximate mappings, particularly for NORM. AUROC is against the mapped annotations.
 
@@ -13,11 +13,10 @@ The [scored](https://github.com/physionetchallenges/evaluation-2021/blob/master/
 ## Run
 
 ```bash
-physionet download challenge-2021 --version 1.0.3 --source physionet \
-  --include 'training/ningbo/**' --jobs 8 --output data/raw
+python -m data.download_ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo
 
 python -m analysis.evaluate_ningbo \
-  --ningbo data/raw/challenge-2021-1.0.3/training/ningbo \
+  --ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo \
   --baseline-dir outputs/baseline_clean \
   --recovery-dir outputs/sweep_highpass_retrained/condition_004 \
   --output outputs/ningbo-external-validation --device cuda
@@ -26,8 +25,9 @@ python -m analysis.evaluate_ningbo \
 For NRP, apply the download job first and wait for completion. Create the evaluator ConfigMap with the checked-in source and then apply the evaluation job.
 
 ```bash
+kubectl -n cms-ml create configmap afe-ningbo-source-download --from-file=data/download_ningbo.py
 kubectl -n cms-ml apply -f infra/nrp/ningbo-download-job.yaml
-kubectl -n cms-ml wait --for=condition=complete job/afe-ningbo-download --timeout=8h
+kubectl -n cms-ml wait --for=condition=complete job/afe-ningbo-source-download --timeout=8h
 kubectl -n cms-ml create configmap afe-ningbo-evaluation --from-file=analysis/evaluate_ningbo.py
 kubectl -n cms-ml apply -f infra/nrp/ningbo-evaluation-job.yaml
 ```
