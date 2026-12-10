@@ -114,3 +114,21 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Honesty rules and risks
 Simulated noise may not match real noise (compare to NST, report weak spots). Official PTB-XL folds only. Disproved hypotheses are findings; report all four verdicts. Check literature before claiming novelty. Check Exea Labs terms before heavy MI300X runs. No hardware purchases.
+
+## Recorded-noise assignment/SNR follow-up
+
+The follow-up to the one-assignment, 12 dB classifier run is complete. It used
+five random NSTDB window assignments, three pooled SNRs (6, 12, and 18 dB), and
+the fixed clean classifiers at 500 Hz. At 6 dB, all 15 electrode-motion
+patient intervals were below the relative 1% AUROC margin. At 18 dB, all 45
+intervals across the three noise sources stayed within the margin. The full
+table and limitations are in the
+[run note](notes/runs/2026-12-10-recorded-noise-robustness.md), with the
+[aggregate intervals](analysis/recorded_noise_robustness_patient_bootstrap.json)
+and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
+
+The assignment spread comes from five permutations of the same three NSTDB
+recordings. It does not measure session-to-session variation. The experiment
+also adds noise before the AFE filters and ADC, so those interactions remain
+open. The component cost comparison remains a dated parts shortlist rather
+than measured power, area, or complete system cost.
