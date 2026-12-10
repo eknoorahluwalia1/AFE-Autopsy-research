@@ -255,10 +255,11 @@ Its mean macro AUROC is 0.851817 ± 0.001028 at 100 Hz and 0.853260 ± 0.000741 
 500 Hz. Mean macro F1 is 0.623630 ± 0.002374 and 0.630852 ± 0.005139, respectively.
 The 100 Hz jobs ran on an NVIDIA L40; the 500 Hz run used an NVIDIA A10.
 
-Eight bits was the lowest tested resolution within 1% of the clean mean macro AUROC
-at both sample rates. Six bits fell below that gate. The 100 Hz 6-bit scores also
-varied more across model seeds than the other settings (macro AUROC SD 0.008559;
-macro F1 SD 0.047402).
+In the original 6/8/10/12/16-bit sweep, eight bits was the lowest tested
+resolution within 1% of the clean mean macro AUROC at both sample rates. Six bits
+fell below that gate. A follow-up 7-bit comparison is reported below.
+The 100 Hz 6-bit scores also varied more across model seeds than the other
+settings (macro AUROC SD 0.008559; macro F1 SD 0.047402).
 
 | Sample rate | ADC bits | Macro AUROC (mean ± SD) | Macro F1 (mean ± SD) | Relative bit rate | Relative energy proxy | 99% AUROC gate |
 |---:|---:|---:|---:|---:|---:|:---:|
@@ -308,6 +309,29 @@ a sample-rate difference. The full output is in
 [`analysis/patient_bootstrap_adc_sample_rates.json`](analysis/patient_bootstrap_adc_sample_rates.json),
 and the run details are in
 [`notes/runs/2026-12-08-patient-cluster-bootstrap.md`](notes/runs/2026-12-08-patient-cluster-bootstrap.md).
+
+### 7-bit follow-up
+
+A follow-up evaluated a 7-bit quantizer with a 5 mV input-referred half-range
+(unity gain, 78.125 µV step) on the same 2,158 fold-10 records at 100 Hz and
+500 Hz. It used 10,000 paired patient-cluster bootstrap draws per seed and rate.
+No samples or records clipped.
+
+| Sample rate | Seed 0 Δ (95% CI), pp | Seed 1 Δ (95% CI), pp | Seed 2 Δ (95% CI), pp | All seeds within margin? |
+|---:|---:|---:|---:|:---:|
+| 100 Hz | -0.350 (-0.631, -0.062) | -0.434 (-0.679, -0.192) | -0.757 (-1.140, -0.373) | No |
+| 500 Hz | -0.401 (-0.710, -0.092) | -0.807 (-1.145, -0.477) | -0.773 (-1.149, -0.389) | No |
+
+The relative 1% margin is about ±0.85 pp. The 7-bit point estimates are inside
+it, but one 100 Hz interval and two 500 Hz intervals cross its lower bound. None
+confirms a loss beyond the margin. The result is inconclusive, so 8 bits remains
+the lowest tested resolution with unanimous intervals inside the margin at both
+rates. All paired cross-rate intervals include zero, so this run does not resolve
+a rate effect. The three seeds share the same patients. The
+[aggregate output](analysis/patient_bootstrap_adc_7bit.json)
+and [run note](notes/runs/2026-12-10-adc-7bit-classifier.md) include the full
+method and results. The job ran inference on CUDA; cluster access did not expose
+the GPU model.
 
 ![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
 

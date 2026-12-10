@@ -60,10 +60,19 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    zero. The original 100 Hz jobs used an L40 and the original 500 Hz sweep used
    an A10; a new 500 Hz prediction run on an RTX 3090 reproduced the archived
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
-   See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
+   A 7-bit follow-up at a 5 mV input-referred half-range had no clipping, but its
+   patient-cluster intervals were inconclusive for 1/3 seeds at 100 Hz and 2/3 at
+   500 Hz. Thus 8 bits remains the lowest tested setting with unanimous
+   within-margin intervals. The seeds share patients and are not independent
+   test sets. See the [7-bit run note](notes/runs/2026-12-10-adc-7bit-classifier.md),
+   [7-bit output](analysis/patient_bootstrap_adc_7bit.json),
+   [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
-   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and classifier performance under recorded noise.
+   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The recorded-noise
+   classifier test is complete at one pooled 12 dB SNR and one window assignment
+   (see [run note](notes/runs/2026-12-09-recorded-noise-classifier.md)). Next
+   validation is component-specific cost data and robustness across noise-window
+   assignments and SNRs.
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -94,11 +103,13 @@ power, area, and price data remain open.
 - Mains tone at exactly 50/60 Hz in the PSD
 - SQNR about 6.02 N + 1.76 dB
 - Filter frequency responses match design (unit tests)
-- Simulated vs recorded noise: completed the waveform-level PSD comparison on
-  all three MIT-BIH NSTDB noise records. See the
-  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits. The simulated CMRR and electrode-mismatch classifier stress test is
-  complete; the classifier stress test using recorded NSTDB noise remains open.
+- Simulated vs recorded noise: completed the waveform-level PSD check and a
+  500 Hz classifier stress test for baseline wander, electrode motion, and
+  muscle artifact at one pooled 12 dB SNR. See the
+  [classifier run note](notes/runs/2026-12-09-recorded-noise-classifier.md)
+  and [waveform note](notes/runs/2026-12-09-recorded-noise.md). The classifier
+  run uses one noise-window assignment, so it does not estimate between-session
+  or assignment variability or test filter, clipping, and ADC interactions.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
