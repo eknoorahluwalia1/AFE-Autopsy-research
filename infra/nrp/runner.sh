@@ -77,6 +77,15 @@ case "$phase" in
       --data-cache outputs/ptbxl_cache \
       --output-dir outputs/dsp_baseline)
     ;;
+  cmrr-mismatch-classifier)
+    log_dir=results/cmrr_mismatch_classifier_100mv_logs
+    command=(/bin/bash -lc 'nvidia-smi --query-gpu=name --format=csv,noheader; exec python -u run.py sweep_cmrr_mismatch_100mv.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --output-dir outputs/cmrr_mismatch_classifier_100mv \
+      --device cuda')
+    ;;
   adc-bit-sweep)
     log_dir=results/adc_bit_sweep_logs
     command=(python -u run.py sweep_adc_bits.yaml \
@@ -142,6 +151,15 @@ payload = {
     ).strip(),
     "command": sys.argv[2:],
 }
+if payload["gpu_product"] is None:
+    try:
+        payload["gpu_product"] = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).splitlines()[0]
+    except (FileNotFoundError, subprocess.CalledProcessError, IndexError):
+        pass
 with open(sys.argv[1], "w", encoding="utf-8") as stream:
     json.dump(payload, stream, indent=2)
     stream.write("\n")
