@@ -13,21 +13,18 @@ The [scored](https://github.com/physionetchallenges/evaluation-2021/blob/master/
 ## Run
 
 ```bash
-python -m data.download_ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo-archive
+python -m data.download_ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo
 
 python -m analysis.evaluate_ningbo \
-  --ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo-archive \
+  --ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo \
   --baseline-dir outputs/baseline_clean \
   --recovery-dir outputs/sweep_highpass_retrained/condition_004 \
   --output outputs/ningbo-external-validation --device cuda
 ```
 
-For NRP, apply the download job first and wait for completion. Create the evaluator ConfigMap with the checked-in source and then apply the evaluation job.
+The NRP job downloads the official archive and verifies the Ningbo files on local storage before GPU inference. It writes predictions and aggregate intervals to the research volume.
 
 ```bash
-kubectl -n cms-ml create configmap afe-ningbo-archive --from-file=data/download_ningbo.py
-kubectl -n cms-ml apply -f infra/nrp/ningbo-download-job.yaml
-kubectl -n cms-ml wait --for=condition=complete job/afe-ningbo-archive --timeout=8h
-kubectl -n cms-ml create configmap afe-ningbo-evaluation --from-file=analysis/evaluate_ningbo.py
+kubectl -n cms-ml create configmap afe-ningbo-evaluation --from-file=analysis/evaluate_ningbo.py --from-file=data/download_ningbo.py
 kubectl -n cms-ml apply -f infra/nrp/ningbo-evaluation-job.yaml
 ```
