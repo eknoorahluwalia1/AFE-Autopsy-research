@@ -1,17 +1,17 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-recovery-patient-ci
+  name: afe-recovery-patient-ci-r1
   namespace: cms-ml
   labels:
-    app: afe-recovery-patient-ci
+    app: afe-recovery-patient-ci-r1
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
-        app: afe-recovery-patient-ci
+        app: afe-recovery-patient-ci-r1
     spec:
       restartPolicy: Never
       nodeSelector:
@@ -42,6 +42,15 @@ spec:
             - name: sync-bundle
               mountPath: /sync
               readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 2Gi
       containers:
         - name: runner
           image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
@@ -52,6 +61,11 @@ spec:
               set -euo pipefail
               repo_dir=/data/AFE-Autopsy-research
               sync_dir="$repo_dir/results/.sync-aferecoverypatientci"
+              if ! command -v git >/dev/null 2>&1; then
+                apt-get update
+                apt-get install -y --no-install-recommends git
+                rm -rf /var/lib/apt/lists/*
+              fi
               git config --global --add safe.directory "$repo_dir"
               cd "$repo_dir"
               sync_commit=$(tr -d '\r\n' < "$sync_dir/commit")
