@@ -1,17 +1,17 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-highpass-patient-ci-r3
+  name: afe-highpass-patient-ci-r4
   namespace: cms-ml
   labels:
-    app: afe-highpass-patient-ci-r3
+    app: afe-highpass-patient-ci-r4
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
-        app: afe-highpass-patient-ci-r3
+        app: afe-highpass-patient-ci-r4
     spec:
       restartPolicy: Never
       affinity:
@@ -32,13 +32,22 @@ spec:
               set -euo pipefail;
               sync_dir=/data/AFE-Autopsy-research/results/.sync-afehighpasspatientci;
               mkdir -p "$sync_dir";
-              cp /sync/bundle "$sync_dir/bundle";
-              cp /sync/commit "$sync_dir/commit"
+              cat /sync/part-0/chunk /sync/part-1/chunk /sync/part-2/chunk /sync/part-3/chunk > "$sync_dir/bundle";
+              cp /sync/part-0/commit "$sync_dir/commit"
           volumeMounts:
             - name: project-data
               mountPath: /data
-            - name: sync-bundle
-              mountPath: /sync
+            - name: sync-bundle-0
+              mountPath: /sync/part-0
+              readOnly: true
+            - name: sync-bundle-1
+              mountPath: /sync/part-1
+              readOnly: true
+            - name: sync-bundle-2
+              mountPath: /sync/part-2
+              readOnly: true
+            - name: sync-bundle-3
+              mountPath: /sync/part-3
               readOnly: true
           resources:
             requests:
@@ -130,7 +139,16 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 2Gi
-        - name: sync-bundle
+        - name: sync-bundle-0
           configMap:
-            name: afe-highpass-patient-ci-sync-r3
+            name: afe-highpass-patient-ci-sync-r4-part-0
+        - name: sync-bundle-1
+          configMap:
+            name: afe-highpass-patient-ci-sync-r4-part-1
+        - name: sync-bundle-2
+          configMap:
+            name: afe-highpass-patient-ci-sync-r4-part-2
+        - name: sync-bundle-3
+          configMap:
+            name: afe-highpass-patient-ci-sync-r4-part-3
       terminationGracePeriodSeconds: 30
