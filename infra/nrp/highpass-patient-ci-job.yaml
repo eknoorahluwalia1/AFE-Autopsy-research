@@ -1,21 +1,19 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-highpass-patient-ci-r2
+  name: afe-highpass-patient-ci-r3
   namespace: cms-ml
   labels:
-    app: afe-highpass-patient-ci-r2
+    app: afe-highpass-patient-ci-r3
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
-        app: afe-highpass-patient-ci-r2
+        app: afe-highpass-patient-ci-r3
     spec:
       restartPolicy: Never
-      nodeSelector:
-        nvidia.com/gpu.product: NVIDIA-A10
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -82,8 +80,6 @@ spec:
           env:
             - name: PHASE
               value: highpass-patient-ci
-            - name: GPU_PRODUCT
-              value: NVIDIA-A10
             - name: IMAGE_REF
               value: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
             - name: SYNC_COMMIT_FILE
@@ -136,5 +132,5 @@ spec:
             sizeLimit: 2Gi
         - name: sync-bundle
           configMap:
-            name: afe-highpass-patient-ci-r2-sync-r2
+            name: afe-highpass-patient-ci-sync-r3
       terminationGracePeriodSeconds: 30
