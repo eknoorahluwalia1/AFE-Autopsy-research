@@ -15,18 +15,26 @@ from run import ROOT, _evaluate, _load_models, expand, load_config
 from train_baseline import _device_for
 from train_recovery import _fold_indices, _load_or_create_corrupted_data
 
+METRIC_TOLERANCES = {"macro_auroc": 2e-5, "macro_f1": 5e-4}
+
 
 def _check_metrics(
     actual: dict[str, object], expected: dict[str, object], *, seed: int, model_name: str
-) -> None:
+) -> dict[str, float]:
+    differences: dict[str, float] = {}
     for metric in ("macro_auroc", "macro_f1"):
         actual_value = actual[metric]
         expected_value = expected[metric]
-        if not np.isclose(float(actual_value), float(expected_value), rtol=0.0, atol=2e-5):
+        difference = abs(float(actual_value) - float(expected_value))
+        differences[metric] = difference
+        if difference > METRIC_TOLERANCES[metric]:
             raise ValueError(
                 f"seed {seed} {model_name} {metric} changed: "
-                f"{actual_value} vs archived {expected_value}"
+                f"{actual_value} vs archived {expected_value} "
+                f"(absolute difference {difference:.8g}; "
+                f"tolerance {METRIC_TOLERANCES[metric]:.8g})"
             )
+    return differences
 
 
 def main() -> None:
@@ -115,6 +123,14 @@ def main() -> None:
         "difference": "retrained minus fixed clean-trained model macro-AUROC",
         "replicates": args.replicates,
         "bootstrap_seed": args.bootstrap_seed,
+        "metric_validation": {
+            "macro_auroc_absolute_tolerance": METRIC_TOLERANCES["macro_auroc"],
+            "macro_f1_absolute_tolerance": METRIC_TOLERANCES["macro_f1"],
+            "macro_f1_note": (
+                "F1 uses the fixed 0.5 probability cutoff and can change discretely "
+                "when probabilities near the cutoff vary slightly."
+            ),
+        },
         "fold": 10,
         "records": len(test_indices),
         "patients": int(len(np.unique(data.patient_ids[test_indices]))),
@@ -140,13 +156,13 @@ def main() -> None:
             return_predictions=True,
         )
         archived_run = expected_runs[seed]
-        _check_metrics(
+        fixed_metric_differences = _check_metrics(
             fixed_metrics,
             archived_run["fixed_clean_model"]["test"],
             seed=seed,
             model_name="fixed",
         )
-        _check_metrics(
+        retrained_metric_differences = _check_metrics(
             retrained_metrics,
             archived_run["retrained"]["test"],
             seed=seed,
@@ -173,6 +189,12 @@ def main() -> None:
         results["seed_results"][str(seed)] = {
             "fixed_macro_auroc": float(fixed_metrics["macro_auroc"]),
             "retrained_macro_auroc": float(retrained_metrics["macro_auroc"]),
+            "fixed_macro_f1": float(fixed_metrics["macro_f1"]),
+            "retrained_macro_f1": float(retrained_metrics["macro_f1"]),
+            "archived_metric_absolute_differences": {
+                "fixed": fixed_metric_differences,
+                "retrained": retrained_metric_differences,
+            },
             "recovery": compare(
                 retrained_path,
                 fixed_path,

@@ -1,17 +1,17 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-recovery-patient-ci-r1
+  name: afe-recovery-patient-ci-r2
   namespace: cms-ml
   labels:
-    app: afe-recovery-patient-ci-r1
+    app: afe-recovery-patient-ci-r2
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
-        app: afe-recovery-patient-ci-r1
+        app: afe-recovery-patient-ci-r2
     spec:
       restartPolicy: Never
       nodeSelector:
@@ -44,9 +44,9 @@ spec:
               readOnly: true
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
-              ephemeral-storage: 1Gi
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 2Gi
             limits:
               cpu: 500m
               memory: 512Mi
