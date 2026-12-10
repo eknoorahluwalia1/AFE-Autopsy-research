@@ -1,17 +1,17 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-highpass-patient-ci
+  name: afe-highpass-patient-ci-r2
   namespace: cms-ml
   labels:
-    app: afe-highpass-patient-ci
+    app: afe-highpass-patient-ci-r2
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
-        app: afe-highpass-patient-ci
+        app: afe-highpass-patient-ci-r2
     spec:
       restartPolicy: Never
       nodeSelector:
@@ -136,5 +136,5 @@ spec:
             sizeLimit: 2Gi
         - name: sync-bundle
           configMap:
-            name: afe-highpass-patient-ci-sync
+            name: afe-highpass-patient-ci-r2-sync-r2
       terminationGracePeriodSeconds: 30
