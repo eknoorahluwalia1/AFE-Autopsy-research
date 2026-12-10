@@ -59,6 +59,16 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
    [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
    validation is component-specific cost data and classifier performance under recorded noise.
+7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
+   completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
+   paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
+   about 1 pp of AUROC loss at 60 dB CMRR, while the other CMRR settings were
+   near clean performance. The most severe condition's loss exceeded the 6-bit
+   ADC point estimate, but only one of three seed-specific intervals excluded
+   zero. H1 is not established across seeds. The initial 1 mV run is retained as
+   a pilot. See the [run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md),
+   [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
+   [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
@@ -82,7 +92,8 @@ power, area, and price data remain open.
 - Simulated vs recorded noise: completed the waveform-level PSD comparison on
   all three MIT-BIH NSTDB noise records. See the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits and the next classifier stress test.
+  limits. The simulated CMRR and electrode-mismatch classifier stress test is
+  complete; the classifier stress test using recorded NSTDB noise remains open.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).

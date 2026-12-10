@@ -1,0 +1,40 @@
+NVIDIA GeForce GTX 1080 Ti
+Loading PTB-XL test data: /data/AFE-Autopsy-research/data/raw/ptbxl/ptb-xl-1.0.3
+Loaded 2158 labeled fold-10 records; device=cuda
+condition=1/12 seed=0 macro_auroc=0.8116943478164393 drop_pp=4.090220927482402
+condition=1/12 seed=1 macro_auroc=0.8020850475917548 drop_pp=5.079826053341375
+condition=1/12 seed=2 macro_auroc=0.8098568524900076 drop_pp=4.443835087022752
+condition=2/12 seed=0 macro_auroc=0.8107017287203326 drop_pp=4.189482837093072
+condition=2/12 seed=1 macro_auroc=0.8012489859412342 drop_pp=5.163432218393438
+condition=2/12 seed=2 macro_auroc=0.8090460420111691 drop_pp=4.524916134906598
+condition=3/12 seed=0 macro_auroc=0.7987698533902502 drop_pp=5.382670370101317
+condition=3/12 seed=1 macro_auroc=0.7924268720146931 drop_pp=6.045643611047547
+condition=3/12 seed=2 macro_auroc=0.8001253105387014 drop_pp=5.416989282153373
+condition=4/12 seed=0 macro_auroc=0.853215308306207 drop_pp=-0.06187512149435914
+condition=4/12 seed=1 macro_auroc=0.8533188232819117 drop_pp=-0.04355151567431159
+condition=4/12 seed=2 macro_auroc=0.8548755645576541 drop_pp=-0.05803611974189993
+condition=5/12 seed=0 macro_auroc=0.8532007844873817 drop_pp=-0.060422739611831755
+condition=5/12 seed=1 macro_auroc=0.853286623664806 drop_pp=-0.0403315539637461
+condition=5/12 seed=2 macro_auroc=0.8549039425834354 drop_pp=-0.060873922320026086
+condition=6/12 seed=0 macro_auroc=0.852707654279881 drop_pp=-0.011109718861768147
+condition=6/12 seed=1 macro_auroc=0.8517713952117433 drop_pp=0.11119129134252725
+condition=6/12 seed=2 macro_auroc=0.853878932084121 drop_pp=0.041627127611409964
+condition=7/12 seed=0 macro_auroc=0.8525872615895853 drop_pp=0.0009295501678052709
+condition=7/12 seed=1 macro_auroc=0.85292499033645 drop_pp=-0.004168221128142413
+condition=7/12 seed=2 macro_auroc=0.8542516995728492 drop_pp=0.004350378738593452
+condition=8/12 seed=0 macro_auroc=0.8525785897094242 drop_pp=0.0017967381839123497
+condition=8/12 seed=1 macro_auroc=0.8529956539605336 drop_pp=-0.011234583536501308
+condition=8/12 seed=2 macro_auroc=0.8542713705313757 drop_pp=0.0023832828859426947
+condition=9/12 seed=0 macro_auroc=0.8532017081708002 drop_pp=-0.060515107953684755
+condition=9/12 seed=1 macro_auroc=0.8532864388330481 drop_pp=-0.04031307078795621
+condition=9/12 seed=2 macro_auroc=0.8549056383808754 drop_pp=-0.061043502064028754
+condition=10/12 seed=0 macro_auroc=0.8525955287303653 drop_pp=0.00010283608981032089
+condition=10/12 seed=1 macro_auroc=0.8528912421622739 drop_pp=-0.0007934037105306047
+condition=10/12 seed=2 macro_auroc=0.8542962691486661 drop_pp=-0.00010657884309539511
+condition=11/12 seed=0 macro_auroc=0.8525872615895853 drop_pp=0.0009295501678052709
+condition=11/12 seed=1 macro_auroc=0.85292499033645 drop_pp=-0.004168221128142413
+condition=11/12 seed=2 macro_auroc=0.8542516995728492 drop_pp=0.004350378738593452
+condition=12/12 seed=0 macro_auroc=0.853219266034007 drop_pp=-0.062270894274363275
+condition=12/12 seed=1 macro_auroc=0.8533197879904922 drop_pp=-0.04364798653236912
+condition=12/12 seed=2 macro_auroc=0.8548768528270474 drop_pp=-0.05816494668122729
+Saved corruption-evaluation results under /data/AFE-Autopsy-research/outputs/cmrr_mismatch_classifier_100mv
