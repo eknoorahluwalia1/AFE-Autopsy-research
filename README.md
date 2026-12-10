@@ -99,6 +99,15 @@ checkpoints and histories go under `outputs/<sweep>_retrained/`; use --baseline-
 --data-dir, --output-dir, or --device to override defaults. This is a separate
 training workload for every sweep condition and can take much longer than `run.py`.
 
+The 1 Hz high-pass condition also has a paired patient-cluster interval for the
+retrained model versus the fixed clean-trained model. That follow-up regenerated
+predictions from the saved checkpoints and cached signals without retraining. On
+official fold 10, the retrained model had a higher macro AUROC for all three seeds;
+the 95% intervals were entirely above zero. The intervals share the same patients,
+so the seeds are not independent test sets. See the
+[`patient-cluster run note`](notes/runs/2026-12-10-recovery-patient-bootstrap.md)
+and [aggregate JSON](analysis/patient_bootstrap_recovery.json).
+
 ## Train the DSP-only baseline
 
 The Pan-Tompkins-style baseline uses QRS detections to build beat-aligned morphology,

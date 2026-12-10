@@ -1,0 +1,118 @@
+{
+  "experiment": "1 Hz high-pass recovery on official PTB-XL fold 10",
+  "bootstrap": "paired patient-cluster percentile bootstrap",
+  "difference": "retrained minus fixed clean-trained model macro-AUROC",
+  "replicates": 10000,
+  "bootstrap_seed": 20261210,
+  "metric_validation": {
+    "macro_auroc_absolute_tolerance": 2E-05,
+    "macro_f1_absolute_tolerance": 0.0005,
+    "macro_f1_note": "F1 uses the fixed 0.5 probability cutoff and can change discretely when probabilities near the cutoff vary slightly."
+  },
+  "fold": 10,
+  "records": 2158,
+  "patients": 1877,
+  "model_seeds": [
+    0,
+    1,
+    2
+  ],
+  "seed_results": {
+    "0": {
+      "fixed_macro_auroc": 0.8392363652372385,
+      "retrained_macro_auroc": 0.8575067251904399,
+      "fixed_macro_f1": 0.6159008589194054,
+      "retrained_macro_f1": 0.6317001575098596,
+      "archived_metric_absolute_differences": {
+        "fixed": {
+          "macro_auroc": 8.219902484229991E-07,
+          "macro_f1": 0.0
+        },
+        "retrained": {
+          "macro_auroc": 6.700961855399257E-07,
+          "macro_f1": 0.0
+        }
+      },
+      "recovery": {
+        "first_macro_auroc": 0.85750672519044,
+        "second_macro_auroc": 0.8392363652372385,
+        "paired_difference": 0.018270359953201476,
+        "paired_difference_pp": 1.8270359953201476,
+        "ci95": [
+          0.012011686313523461,
+          0.024367857307823843
+        ],
+        "ci95_pp": [
+          1.2011686313523462,
+          2.4367857307823844
+        ],
+        "valid_bootstrap_replicates": 10000,
+        "patient_clusters": 1877
+      }
+    },
+    "1": {
+      "fixed_macro_auroc": 0.8317410304623868,
+      "retrained_macro_auroc": 0.8565153558569953,
+      "fixed_macro_f1": 0.5937069526021065,
+      "retrained_macro_f1": 0.6290869540054274,
+      "archived_metric_absolute_differences": {
+        "fixed": {
+          "macro_auroc": 2.478774800973582E-07,
+          "macro_f1": 0.0
+        },
+        "retrained": {
+          "macro_auroc": 2.3133347426540496E-07,
+          "macro_f1": 0.00020717791048296963
+        }
+      },
+      "recovery": {
+        "first_macro_auroc": 0.8565153558569953,
+        "second_macro_auroc": 0.8317410304623868,
+        "paired_difference": 0.024774325394608554,
+        "paired_difference_pp": 2.4774325394608554,
+        "ci95": [
+          0.019173957460066914,
+          0.03035960351921316
+        ],
+        "ci95_pp": [
+          1.9173957460066913,
+          3.0359603519213163
+        ],
+        "valid_bootstrap_replicates": 10000,
+        "patient_clusters": 1877
+      }
+    },
+    "2": {
+      "fixed_macro_auroc": 0.8409590024925442,
+      "retrained_macro_auroc": 0.853883740709466,
+      "fixed_macro_f1": 0.624176793150846,
+      "retrained_macro_f1": 0.6319399153474617,
+      "archived_metric_absolute_differences": {
+        "fixed": {
+          "macro_auroc": 1.0180143847904333E-06,
+          "macro_f1": 0.0001086551264979363
+        },
+        "retrained": {
+          "macro_auroc": 1.618689876914381E-06,
+          "macro_f1": 0.0
+        }
+      },
+      "recovery": {
+        "first_macro_auroc": 0.8538837407094662,
+        "second_macro_auroc": 0.8409590024925443,
+        "paired_difference": 0.01292473821692186,
+        "paired_difference_pp": 1.292473821692186,
+        "ci95": [
+          0.006711732599498288,
+          0.019192638717380413
+        ],
+        "ci95_pp": [
+          0.6711732599498288,
+          1.9192638717380412
+        ],
+        "valid_bootstrap_replicates": 10000,
+        "patient_clusters": 1877
+      }
+    }
+  }
+}

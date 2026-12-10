@@ -70,6 +70,17 @@ case "$phase" in
       --baseline-dir outputs/baseline_clean \
       --output-dir outputs/sweep_highpass_retrained)
     ;;
+  recovery-patient-ci)
+    log_dir=results/recovery_patient_ci_logs
+    command=(python -u -m analysis.export_recovery_patient_predictions \
+      --config sweep_highpass.yaml \
+      --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --recovery-root outputs/sweep_highpass_retrained \
+      --device cuda \
+      --replicates 10000)
+    ;;
   dsp-baseline)
     log_dir=results/dsp_baseline_logs
     command=(python train_dsp_baseline.py dsp_baseline.yaml \
