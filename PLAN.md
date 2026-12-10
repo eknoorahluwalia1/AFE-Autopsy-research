@@ -57,8 +57,12 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
    See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
-   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and classifier performance under recorded noise.
+   [README results](README.md#adc-bit-depth-and-cost-sensitivity). Representative
+   AFE and ADC prices, power, and package areas are now recorded in
+   [the component cost note](notes/runs/2026-12-10-component-cost-reference.md);
+   this is a component snapshot, not a full system bill of materials or measured
+   board power. The recorded-noise classifier result is in
+   [draft PR #17](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/17).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
@@ -71,8 +75,9 @@ comparison still needs per-record predictions before its patient-cluster
 interval can be calculated. Cost uses ADC bit rate (`bits × sample rate`) and a
 relative conversion-energy proxy normalized to 16 bits at 500 Hz, with energy per
 conversion assumed proportional to `2 ** bits`. This is not measured power. The
-matched 100 Hz and 500 Hz frontier is available in the README. Actual component
-power, area, and price data remain open.
+matched 100 Hz and 500 Hz frontier is available in the README. Representative
+component data is now available, but a complete bill of materials and board-level
+power measurement remain open.
 
 ## Validation of the simulator
 - Zero noise + 16 bits + high rate reproduces clean accuracy
@@ -80,9 +85,10 @@ power, area, and price data remain open.
 - SQNR about 6.02 N + 1.76 dB
 - Filter frequency responses match design (unit tests)
 - Simulated vs recorded noise: completed the waveform-level PSD comparison on
-  all three MIT-BIH NSTDB noise records. See the
-  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits and the next classifier stress test.
+  all three MIT-BIH NSTDB noise records. The fixed-classifier stress test using
+  three recorded sources is complete in [draft PR #17](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/17);
+  it uses one pooled SNR and does not measure recording-session or full-hardware
+  variation.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
