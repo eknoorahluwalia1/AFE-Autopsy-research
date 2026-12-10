@@ -22,6 +22,10 @@ spec:
           env:
             - name: PHASE
               value: cmrr-mismatch-classifier
+            - name: SYNC_BUNDLE
+              value: /data/AFE-Autopsy-research/.nrp-transfer/cmrr-mismatch-classifier.bundle
+            - name: SYNC_COMMIT_FILE
+              value: /data/AFE-Autopsy-research/.nrp-transfer/cmrr-mismatch-classifier.commit
             - name: IMAGE_REF
               value: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
             - name: OMP_NUM_THREADS
