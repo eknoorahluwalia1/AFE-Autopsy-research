@@ -81,7 +81,7 @@ case "$phase" in
       --output-dir outputs/highpass_patient_ci \
       --summary-output analysis/highpass_patient_bootstrap.json \
       --figure-output figures/highpass_patient_ci.png \
-      --device cuda \
+      --device auto \
       --replicates 10000)
     ;;
   recovery-patient-ci)

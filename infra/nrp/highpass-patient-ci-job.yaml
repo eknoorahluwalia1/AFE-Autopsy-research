@@ -1,17 +1,17 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: afe-highpass-patient-ci-r4
+  name: afe-highpass-patient-ci-r5
   namespace: cms-ml
   labels:
-    app: afe-highpass-patient-ci-r4
+    app: afe-highpass-patient-ci-r5
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 86400
   template:
     metadata:
       labels:
-        app: afe-highpass-patient-ci-r4
+        app: afe-highpass-patient-ci-r5
     spec:
       restartPolicy: Never
       affinity:
@@ -96,13 +96,13 @@ spec:
             - name: SYNC_BUNDLE
               value: /data/AFE-Autopsy-research/results/.sync-afehighpasspatientci/bundle
             - name: OMP_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: MKL_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: OPENBLAS_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: NUMEXPR_NUM_THREADS
-              value: "4"
+              value: "2"
             - name: NODE_NAME
               valueFrom:
                 fieldRef:
@@ -117,15 +117,13 @@ spec:
                   fieldPath: metadata.namespace
           resources:
             requests:
-              cpu: "4"
-              memory: 16Gi
-              ephemeral-storage: 20Gi
-              nvidia.com/gpu: "1"
+              cpu: "2"
+              memory: 8Gi
+              ephemeral-storage: 10Gi
             limits:
-              cpu: "4"
-              memory: 16Gi
-              ephemeral-storage: 20Gi
-              nvidia.com/gpu: "1"
+              cpu: "2"
+              memory: 8Gi
+              ephemeral-storage: 10Gi
           volumeMounts:
             - name: project-data
               mountPath: /data
@@ -141,14 +139,14 @@ spec:
             sizeLimit: 2Gi
         - name: sync-bundle-0
           configMap:
-            name: afe-highpass-patient-ci-sync-r4-part-0
+            name: afe-highpass-patient-ci-sync-r5-part-0
         - name: sync-bundle-1
           configMap:
-            name: afe-highpass-patient-ci-sync-r4-part-1
+            name: afe-highpass-patient-ci-sync-r5-part-1
         - name: sync-bundle-2
           configMap:
-            name: afe-highpass-patient-ci-sync-r4-part-2
+            name: afe-highpass-patient-ci-sync-r5-part-2
         - name: sync-bundle-3
           configMap:
-            name: afe-highpass-patient-ci-sync-r4-part-3
+            name: afe-highpass-patient-ci-sync-r5-part-3
       terminationGracePeriodSeconds: 30
