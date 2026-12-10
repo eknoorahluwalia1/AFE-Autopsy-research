@@ -18,7 +18,24 @@ spec:
         - name: runner
           image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
           imagePullPolicy: IfNotPresent
-          command: ["/bin/bash", "/data/AFE-Autopsy-research/infra/nrp/runner.sh"]
+          command: ["/bin/bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              repo_dir=/data/AFE-Autopsy-research
+              if ! command -v git >/dev/null 2>&1; then
+                apt-get update
+                apt-get install -y --no-install-recommends git
+                rm -rf /var/lib/apt/lists/*
+              fi
+              git config --global --add safe.directory "$repo_dir"
+              sync_commit=$(tr -d '\r\n' < "${SYNC_COMMIT_FILE:?SYNC_COMMIT_FILE must be set}")
+              git -C "$repo_dir" fetch "${SYNC_BUNDLE:?SYNC_BUNDLE must be set}" HEAD
+              git -C "$repo_dir" update-ref HEAD "$sync_commit"
+              git -C "$repo_dir" reset --hard HEAD
+              printf '%s\n' "$sync_commit" > "$repo_dir/.synced_ref"
+              unset SYNC_BUNDLE SYNC_COMMIT SYNC_COMMIT_FILE
+              exec /bin/bash "$repo_dir/infra/nrp/runner.sh"
           env:
             - name: PHASE
               value: cmrr-mismatch-classifier
