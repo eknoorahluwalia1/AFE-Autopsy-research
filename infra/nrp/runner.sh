@@ -86,6 +86,15 @@ case "$phase" in
       --output-dir outputs/sweep_adc_bits \
       --device cuda)
     ;;
+  adc-bit-sweep-predictions)
+    log_dir=results/adc_bit_sweep_prediction_logs
+    command=(python -u run.py sweep_adc_bits.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --output-dir outputs/sweep_adc_bits_patient_ci \
+      --device cuda)
+    ;;
   adc-bit-sweep-100hz)
     log_dir=results/adc_bit_sweep_100hz_logs
     command=(python -u run.py sweep_adc_bits_100hz.yaml \

@@ -262,9 +262,38 @@ macro F1 SD 0.047402).
 At 8 bits, the 100 Hz operating point has one fifth the bit rate and one fifth the
 energy proxy of the 500 Hz point. Its macro AUROC is 0.850038 versus 0.852245, and
 its macro F1 is 0.618971 versus 0.627614. These are point estimates from one test
-fold; the error bars are population SD across model seeds, not patient- or
-split-level confidence intervals. The energy curve is a sensitivity proxy, not a
-measurement of ADC or system power.
+fold; the table's error bars are population SD across model seeds. Paired
+patient-cluster confidence intervals are reported below. The energy curve is a
+sensitivity proxy, not a measurement of ADC or system power.
+
+### Patient-cluster uncertainty
+
+The archived 500 Hz sweep contained aggregate metrics but no per-record
+predictions. A separate NRP inference run regenerated those predictions using the
+same fixed clean checkpoints. It reproduced all 15 archived per-seed 500 Hz
+AUROCs exactly. The paired percentile bootstrap resampled the 1,877 patients in
+fold 10 with 10,000 replicates per comparison, retaining all records for each
+sampled patient. Each model seed is reported separately because all seeds use the
+same patients.
+
+| Contrast | Seed 0 Δ (95% CI), pp | Seed 1 Δ (95% CI), pp | Seed 2 Δ (95% CI), pp | Within the relative 1% margin? |
+|---|---:|---:|---:|:---:|
+| 100 Hz, 6-bit minus clean | -2.352 (-2.967, -1.737) | -2.348 (-2.909, -1.804) | -4.265 (-5.011, -3.549) | No |
+| 100 Hz, 8-bit minus clean | -0.070 (-0.206, 0.065) | -0.097 (-0.202, 0.011) | -0.366 (-0.561, -0.170) | Yes |
+| 500 Hz, 6-bit minus clean | -4.535 (-5.349, -3.746) | -5.344 (-6.193, -4.502) | -4.383 (-5.174, -3.595) | No |
+| 500 Hz, 8-bit minus clean | -0.019 (-0.161, 0.124) | -0.067 (-0.214, 0.080) | -0.219 (-0.420, -0.024) | Yes |
+
+The relative 1% margin is about ±0.85 AUROC percentage points for these clean
+models. All six 8-bit intervals are inside that margin; all six 6-bit intervals
+are outside it.
+
+At 8 bits, the paired 500 Hz minus 100 Hz differences were +0.057 pp (-0.513,
+0.620) for seed 0, +0.283 pp (-0.260, 0.822) for seed 1, and +0.322 pp (-0.250,
+0.891) for seed 2. All three intervals include zero, so this fold does not resolve
+a sample-rate difference. The full output is in
+[`analysis/patient_bootstrap_adc_sample_rates.json`](analysis/patient_bootstrap_adc_sample_rates.json),
+and the run details are in
+[`notes/runs/2026-12-08-patient-cluster-bootstrap.md`](notes/runs/2026-12-08-patient-cluster-bootstrap.md).
 
 ![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
 

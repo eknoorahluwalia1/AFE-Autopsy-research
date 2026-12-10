@@ -5,6 +5,8 @@ Input NPZ files must contain aligned ``patient_ids``, ``labels`` and
 (records, classes); patient IDs group records into bootstrap clusters.
 ``predictions`` has values in [0, 1]. Model predictions from different
 conditions/seeds must use the exact same patient and record order.
+Bootstrap multiplicities are represented as per-record integer weights, which
+is equivalent to explicitly repeating every record for each sampled patient.
 """
 
 from __future__ import annotations
@@ -26,6 +28,47 @@ def macro_auc(labels: np.ndarray, predictions: np.ndarray) -> float:
     ]
     if not values:
         raise ValueError("this sample has no label with both classes")
+    return float(np.mean(values))
+
+
+class _WeightedBinaryAUC:
+    """Evaluate weighted binary AUROC without sorting the scores per resample."""
+
+    def __init__(self, labels: np.ndarray, predictions: np.ndarray) -> None:
+        self.order = np.argsort(predictions, kind="mergesort")
+        sorted_scores = predictions[self.order]
+        group_starts = np.r_[True, sorted_scores[1:] != sorted_scores[:-1]]
+        self.groups = np.cumsum(group_starts, dtype=np.int64) - 1
+        self.group_count = int(self.groups[-1]) + 1
+        self.labels = np.asarray(labels[self.order], dtype=np.float64)
+
+    def score(self, sample_weights: np.ndarray) -> float | None:
+        ordered_weights = np.asarray(sample_weights[self.order], dtype=np.float64)
+        positive_mass = np.bincount(
+            self.groups,
+            weights=ordered_weights * self.labels,
+            minlength=self.group_count,
+        )
+        negative_mass = np.bincount(
+            self.groups,
+            weights=ordered_weights * (1.0 - self.labels),
+            minlength=self.group_count,
+        )
+        positive_total = float(np.sum(positive_mass))
+        negative_total = float(np.sum(negative_mass))
+        if positive_total == 0 or negative_total == 0:
+            return None
+        negative_below = np.cumsum(negative_mass) - negative_mass
+        numerator = np.sum(positive_mass * (negative_below + 0.5 * negative_mass))
+        return float(numerator / (positive_total * negative_total))
+
+
+def _weighted_macro_auc(
+    aucs: list[_WeightedBinaryAUC], sample_weights: np.ndarray
+) -> float:
+    values = [value for auc in aucs if (value := auc.score(sample_weights)) is not None]
+    if not values:
+        raise ValueError("this bootstrap sample has no label with both classes")
     return float(np.mean(values))
 
 
@@ -65,28 +108,33 @@ def _paired_interval(
     labels = first["labels"]
     differences = np.empty(replicates, dtype=float)
     rng = np.random.default_rng(seed)
-    unique_patients = np.unique(patient_ids)
-    patient_indices = {
-        patient: np.flatnonzero(patient_ids == patient) for patient in unique_patients
-    }
+    unique_patients, patient_index = np.unique(patient_ids, return_inverse=True)
+    class_indices = [
+        index
+        for index in range(labels.shape[-1])
+        if np.unique(labels[:, index]).size == 2
+    ]
+    first_auc_specs = [
+        _WeightedBinaryAUC(labels[:, index], first["predictions"][:, index])
+        for index in class_indices
+    ]
+    second_auc_specs = [
+        _WeightedBinaryAUC(labels[:, index], second["predictions"][:, index])
+        for index in class_indices
+    ]
     for draw in range(replicates):
-        sampled_patients = rng.choice(unique_patients, size=len(unique_patients), replace=True)
-        sampled_labels = []
-        sampled_first = []
-        sampled_second = []
-        for patient in sampled_patients:
-            indices = patient_indices[patient]
-            sampled_labels.append(labels[indices])
-            sampled_first.append(first["predictions"][indices])
-            sampled_second.append(second["predictions"][indices])
-        y = np.concatenate(sampled_labels)
-        a = np.concatenate(sampled_first)
-        b = np.concatenate(sampled_second)
+        sampled_patients = rng.integers(
+            0, len(unique_patients), size=len(unique_patients)
+        )
+        patient_weights = np.bincount(sampled_patients, minlength=len(unique_patients))
+        record_weights = patient_weights[patient_index]
         try:
+            first_auc = _weighted_macro_auc(first_auc_specs, record_weights)
+            second_auc = _weighted_macro_auc(second_auc_specs, record_weights)
             differences[draw] = (
-                macro_auc(y, a) - macro_auc(y, b)
+                first_auc - second_auc
                 if compare_first_to_second
-                else macro_auc(y, b) - macro_auc(y, a)
+                else second_auc - first_auc
             )
         except ValueError:
             differences[draw] = np.nan
