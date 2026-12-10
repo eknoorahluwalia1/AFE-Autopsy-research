@@ -1,0 +1,17 @@
+{
+  "phase": "cmrr-mismatch-classifier",
+  "started_at_utc": "2026-12-10T08:27:05.624526+00:00",
+  "namespace": "cms-ml",
+  "pod_name": "afe-cmrr-mismatch-classifier-wlwq6",
+  "node_name": "ucm-fiona01.ucmerced.edu",
+  "gpu_product": "NVIDIA GeForce GTX 1080 Ti",
+  "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+  "commit": "050236bc05b1ecda79800c3c79fbadbb3c705ced",
+  "command": [
+    "/bin/bash",
+    "-lc",
+    "nvidia-smi --query-gpu=name --format=csv,noheader; exec python -u run.py sweep_cmrr_mismatch_100mv.yaml \\\n      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \\\n      --data-cache outputs/ptbxl_cache \\\n      --baseline-dir outputs/baseline_clean \\\n      --output-dir outputs/cmrr_mismatch_classifier_100mv \\\n      --device cuda"
+  ],
+  "finished_at_utc": "2026-12-10T08:29:50.947796+00:00",
+  "exit_code": 0
+}

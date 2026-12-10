@@ -70,12 +70,32 @@ case "$phase" in
       --baseline-dir outputs/baseline_clean \
       --output-dir outputs/sweep_highpass_retrained)
     ;;
+  recovery-patient-ci)
+    log_dir=results/recovery_patient_ci_logs
+    command=(python -u -m analysis.export_recovery_patient_predictions \
+      --config sweep_highpass.yaml \
+      --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --recovery-root outputs/sweep_highpass_retrained \
+      --device cuda \
+      --replicates 10000)
+    ;;
   dsp-baseline)
     log_dir=results/dsp_baseline_logs
     command=(python train_dsp_baseline.py dsp_baseline.yaml \
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
       --data-cache outputs/ptbxl_cache \
       --output-dir outputs/dsp_baseline)
+    ;;
+  cmrr-mismatch-classifier)
+    log_dir=results/cmrr_mismatch_classifier_100mv_logs
+    command=(/bin/bash -lc 'nvidia-smi --query-gpu=name --format=csv,noheader; exec python -u run.py sweep_cmrr_mismatch_100mv.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --output-dir outputs/cmrr_mismatch_classifier_100mv \
+      --device cuda')
     ;;
   adc-bit-sweep)
     log_dir=results/adc_bit_sweep_logs
@@ -142,6 +162,15 @@ payload = {
     ).strip(),
     "command": sys.argv[2:],
 }
+if payload["gpu_product"] is None:
+    try:
+        payload["gpu_product"] = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).splitlines()[0]
+    except (FileNotFoundError, subprocess.CalledProcessError, IndexError):
+        pass
 with open(sys.argv[1], "w", encoding="utf-8") as stream:
     json.dump(payload, stream, indent=2)
     stream.write("\n")

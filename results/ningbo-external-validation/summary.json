@@ -1,0 +1,513 @@
+{
+  "dataset": "PhysioNet ecg-arrhythmia v1.0.0, Ningbo First Hospital",
+  "lead": "II",
+  "sampling_rate_hz": 500,
+  "codes": {
+    "NORM": [
+      "426783006"
+    ],
+    "MI": [
+      "164865005",
+      "164867002",
+      "54329005",
+      "57054005"
+    ],
+    "STTC": [
+      "164930006",
+      "164931005",
+      "164934002",
+      "428750005",
+      "429622005",
+      "55930002",
+      "59931005"
+    ],
+    "CD": [
+      "164909002",
+      "195042002",
+      "233917008",
+      "251120003",
+      "270492004",
+      "27885002",
+      "426183003",
+      "445211001",
+      "54016002",
+      "59118001",
+      "698252002",
+      "713426002",
+      "713427006",
+      "733534002"
+    ],
+    "HYP": [
+      "164873001",
+      "446358003",
+      "446813000",
+      "89792004"
+    ]
+  },
+  "cohort": {
+    "total_records": 34905,
+    "included_records": 16787,
+    "excluded_no_mapped_label": 18118,
+    "excluded_nonfinite_lead": 0,
+    "positive_counts": {
+      "NORM": 4542,
+      "MI": 165,
+      "STTC": 10299,
+      "CD": 3271,
+      "HYP": 748
+    }
+  },
+  "replicates": 10000,
+  "checkpoint_sha256": {
+    "fixed": {
+      "0": "f178b24e0eb47577bff80b662fb1e4f2314189c5fec1fb1d5231d6ef2272f582",
+      "1": "84dcb559348fe8491d8cfeb4145b46054e4ac6b380545e79e697bac16d2873ab",
+      "2": "ea759ae28f4f4a08f1a974b3181e32ec338c27728af3ec4ce66c4ac5d64f0530"
+    },
+    "retrained": {
+      "0": "88c82beb46dc2fb1bc61e6def8151024136b41680c8707a349d61bd5b7ed6a64",
+      "1": "b39202611548ecb23ad00b8c417fc3d2d21b299f47cd8adf27736f93921d53d7",
+      "2": "76fd2dd34c80763de0934938b95bb78afef58f954ea88b965e09279f50a86b1f"
+    }
+  },
+  "seeds": {
+    "0": {
+      "metrics": {
+        "clean": {
+          "macro_auroc": 0.8472213654588802,
+          "macro_f1": 0.4774046132133165,
+          "per_class_auroc": {
+            "NORM": 0.9328837748456895,
+            "MI": 0.7635258857374126,
+            "STTC": 0.8668454846214105,
+            "CD": 0.8540097500078939,
+            "HYP": 0.8188419320819941
+          }
+        },
+        "adc6": {
+          "macro_auroc": 0.7944857703195529,
+          "macro_f1": 0.3758871077798954,
+          "per_class_auroc": {
+            "NORM": 0.8586697650116089,
+            "MI": 0.7208526122736204,
+            "STTC": 0.7915373713751674,
+            "CD": 0.8027440603023205,
+            "HYP": 0.7986250426350476
+          }
+        },
+        "adc8": {
+          "macro_auroc": 0.8468469610834448,
+          "macro_f1": 0.4769728392915772,
+          "per_class_auroc": {
+            "NORM": 0.9319745170478195,
+            "MI": 0.7622774490179134,
+            "STTC": 0.8669637652321363,
+            "CD": 0.8522330588817639,
+            "HYP": 0.8207860152375911
+          }
+        },
+        "hp1_fixed": {
+          "macro_auroc": 0.8409716380786735,
+          "macro_f1": 0.4719150292523021,
+          "per_class_auroc": {
+            "NORM": 0.9420709106009174,
+            "MI": 0.7429620473778819,
+            "STTC": 0.8698702790868686,
+            "CD": 0.8489766060972019,
+            "HYP": 0.8009783472304973
+          }
+        },
+        "hp1_retrained": {
+          "macro_auroc": 0.846696230592023,
+          "macro_f1": 0.47737338922598893,
+          "per_class_auroc": {
+            "NORM": 0.9283997871865671,
+            "MI": 0.7677280566463578,
+            "STTC": 0.8652685669505222,
+            "CD": 0.8478197403912471,
+            "HYP": 0.8242650017854207
+          }
+        }
+      },
+      "contrasts": {
+        "adc6_minus_clean": {
+          "first_macro_auroc": 0.84722136545888,
+          "second_macro_auroc": 0.7944857703195529,
+          "paired_difference": -0.05273559513932713,
+          "paired_difference_pp": -5.273559513932713,
+          "ci95": [
+            -0.05742442572905231,
+            -0.04800472636107677
+          ],
+          "ci95_pp": [
+            -5.742442572905231,
+            -4.800472636107677
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "adc8_minus_clean": {
+          "first_macro_auroc": 0.84722136545888,
+          "second_macro_auroc": 0.8468469610834448,
+          "paired_difference": -0.0003744043754352333,
+          "paired_difference_pp": -0.03744043754352333,
+          "ci95": [
+            -0.0011370103373711693,
+            0.0003662990301204148
+          ],
+          "ci95_pp": [
+            -0.11370103373711693,
+            0.03662990301204148
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "adc8_minus_adc6": {
+          "first_macro_auroc": 0.7944857703195529,
+          "second_macro_auroc": 0.8468469610834448,
+          "paired_difference": 0.052361190763891896,
+          "paired_difference_pp": 5.23611907638919,
+          "ci95": [
+            0.04758327713062976,
+            0.057052416522055845
+          ],
+          "ci95_pp": [
+            4.758327713062975,
+            5.705241652205585
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "hp1_fixed_minus_clean": {
+          "first_macro_auroc": 0.84722136545888,
+          "second_macro_auroc": 0.8409716380786735,
+          "paired_difference": -0.006249727380206571,
+          "paired_difference_pp": -0.6249727380206571,
+          "ci95": [
+            -0.009852333123794726,
+            -0.0027182682217638705
+          ],
+          "ci95_pp": [
+            -0.9852333123794725,
+            -0.27182682217638704
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "hp1_retrained_minus_hp1_fixed": {
+          "first_macro_auroc": 0.8409716380786735,
+          "second_macro_auroc": 0.846696230592023,
+          "paired_difference": 0.005724592513349558,
+          "paired_difference_pp": 0.5724592513349558,
+          "ci95": [
+            0.0017688371556121047,
+            0.009662379141143365
+          ],
+          "ci95_pp": [
+            0.17688371556121046,
+            0.9662379141143365
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        }
+      },
+      "adc_relative_margin_absolute": 0.008472213654588803,
+      "adc8_within_margin": true,
+      "adc6_below_margin": true,
+      "adc8_better_than_adc6": true,
+      "positive_1hz_recovery": true
+    },
+    "1": {
+      "metrics": {
+        "clean": {
+          "macro_auroc": 0.8497096418396125,
+          "macro_f1": 0.48437519676216684,
+          "per_class_auroc": {
+            "NORM": 0.9361950950423424,
+            "MI": 0.7778508220211986,
+            "STTC": 0.8621451940852601,
+            "CD": 0.8585533533000824,
+            "HYP": 0.8138037447491792
+          }
+        },
+        "adc6": {
+          "macro_auroc": 0.7881334143256983,
+          "macro_f1": 0.35812760240887215,
+          "per_class_auroc": {
+            "NORM": 0.8502741168629114,
+            "MI": 0.7117504001633468,
+            "STTC": 0.7977097904588681,
+            "CD": 0.791463420868133,
+            "HYP": 0.7894693432752318
+          }
+        },
+        "adc8": {
+          "macro_auroc": 0.8495492211637561,
+          "macro_f1": 0.48381686042481775,
+          "per_class_auroc": {
+            "NORM": 0.9358351677613899,
+            "MI": 0.7786496902608081,
+            "STTC": 0.8616267558089571,
+            "CD": 0.8569960088517665,
+            "HYP": 0.8146384831358591
+          }
+        },
+        "hp1_fixed": {
+          "macro_auroc": 0.8376426623671193,
+          "macro_f1": 0.4769975121505281,
+          "per_class_auroc": {
+            "NORM": 0.9426182902681006,
+            "MI": 0.7559320797920245,
+            "STTC": 0.8551747269586347,
+            "CD": 0.8492393244950175,
+            "HYP": 0.7852488903218192
+          }
+        },
+        "hp1_retrained": {
+          "macro_auroc": 0.8496419369857456,
+          "macro_f1": 0.47705820951800976,
+          "per_class_auroc": {
+            "NORM": 0.9367399574840619,
+            "MI": 0.7825470442604363,
+            "STTC": 0.8576978371357328,
+            "CD": 0.8537999145729794,
+            "HYP": 0.8174249314755176
+          }
+        }
+      },
+      "contrasts": {
+        "adc6_minus_clean": {
+          "first_macro_auroc": 0.8497096418396126,
+          "second_macro_auroc": 0.7881334143256983,
+          "paired_difference": -0.06157622751391434,
+          "paired_difference_pp": -6.157622751391434,
+          "ci95": [
+            -0.06663651996991529,
+            -0.05658664734051781
+          ],
+          "ci95_pp": [
+            -6.663651996991529,
+            -5.658664734051781
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "adc8_minus_clean": {
+          "first_macro_auroc": 0.8497096418396126,
+          "second_macro_auroc": 0.8495492211637561,
+          "paired_difference": -0.00016042067585653186,
+          "paired_difference_pp": -0.016042067585653186,
+          "ci95": [
+            -0.0008903723644308025,
+            0.0005843738617542227
+          ],
+          "ci95_pp": [
+            -0.08903723644308026,
+            0.05843738617542227
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "adc8_minus_adc6": {
+          "first_macro_auroc": 0.7881334143256983,
+          "second_macro_auroc": 0.8495492211637561,
+          "paired_difference": 0.06141580683805781,
+          "paired_difference_pp": 6.141580683805781,
+          "ci95": [
+            0.05639196255469852,
+            0.06644901398359819
+          ],
+          "ci95_pp": [
+            5.639196255469852,
+            6.644901398359819
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "hp1_fixed_minus_clean": {
+          "first_macro_auroc": 0.8497096418396126,
+          "second_macro_auroc": 0.8376426623671194,
+          "paired_difference": -0.012066979472493244,
+          "paired_difference_pp": -1.2066979472493244,
+          "ci95": [
+            -0.015733061436406664,
+            -0.008532805203616578
+          ],
+          "ci95_pp": [
+            -1.5733061436406663,
+            -0.8532805203616578
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "hp1_retrained_minus_hp1_fixed": {
+          "first_macro_auroc": 0.8376426623671194,
+          "second_macro_auroc": 0.8496419369857456,
+          "paired_difference": 0.011999274618626266,
+          "paired_difference_pp": 1.1999274618626266,
+          "ci95": [
+            0.007965362073994401,
+            0.016248731868778885
+          ],
+          "ci95_pp": [
+            0.7965362073994401,
+            1.6248731868778885
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        }
+      },
+      "adc_relative_margin_absolute": 0.008497096418396126,
+      "adc8_within_margin": true,
+      "adc6_below_margin": true,
+      "adc8_better_than_adc6": true,
+      "positive_1hz_recovery": true
+    },
+    "2": {
+      "metrics": {
+        "clean": {
+          "macro_auroc": 0.8576744698851547,
+          "macro_f1": 0.4827523491644876,
+          "per_class_auroc": {
+            "NORM": 0.937813724956079,
+            "MI": 0.7876031400517022,
+            "STTC": 0.8654633442199086,
+            "CD": 0.8646944608783241,
+            "HYP": 0.8327976793197597
+          }
+        },
+        "adc6": {
+          "macro_auroc": 0.81032039991712,
+          "macro_f1": 0.39929581660131175,
+          "per_class_auroc": {
+            "NORM": 0.8769073871397468,
+            "MI": 0.739971122608591,
+            "STTC": 0.8140901397774962,
+            "CD": 0.798409704353928,
+            "HYP": 0.8222236457058381
+          }
+        },
+        "adc8": {
+          "macro_auroc": 0.8576340630135306,
+          "macro_f1": 0.4810483499244966,
+          "per_class_auroc": {
+            "NORM": 0.9366297569492953,
+            "MI": 0.7876503575035642,
+            "STTC": 0.8656780107702027,
+            "CD": 0.8628000610529056,
+            "HYP": 0.8354121287916854
+          }
+        },
+        "hp1_fixed": {
+          "macro_auroc": 0.848455730407384,
+          "macro_f1": 0.4771542901593008,
+          "per_class_auroc": {
+            "NORM": 0.9375280018857614,
+            "MI": 0.768145539135793,
+            "STTC": 0.8566888863906315,
+            "CD": 0.8551491878597364,
+            "HYP": 0.8247670367649976
+          }
+        },
+        "hp1_retrained": {
+          "macro_auroc": 0.8539589996040178,
+          "macro_f1": 0.47550922407615015,
+          "per_class_auroc": {
+            "NORM": 0.9349699524190448,
+            "MI": 0.7831180290451136,
+            "STTC": 0.8742330355059431,
+            "CD": 0.8538007854002128,
+            "HYP": 0.8236731956497747
+          }
+        }
+      },
+      "contrasts": {
+        "adc6_minus_clean": {
+          "first_macro_auroc": 0.8576744698851547,
+          "second_macro_auroc": 0.81032039991712,
+          "paired_difference": -0.04735406996803471,
+          "paired_difference_pp": -4.735406996803471,
+          "ci95": [
+            -0.05178280629068393,
+            -0.042904181617307864
+          ],
+          "ci95_pp": [
+            -5.178280629068393,
+            -4.290418161730787
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "adc8_minus_clean": {
+          "first_macro_auroc": 0.8576744698851547,
+          "second_macro_auroc": 0.8576340630135307,
+          "paired_difference": -4.040687162398804e-05,
+          "paired_difference_pp": -0.004040687162398804,
+          "ci95": [
+            -0.0010517668938315628,
+            0.0009318031796942515
+          ],
+          "ci95_pp": [
+            -0.10517668938315627,
+            0.09318031796942515
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "adc8_minus_adc6": {
+          "first_macro_auroc": 0.81032039991712,
+          "second_macro_auroc": 0.8576340630135307,
+          "paired_difference": 0.04731366309641072,
+          "paired_difference_pp": 4.731366309641071,
+          "ci95": [
+            0.043042453853212564,
+            0.05160077431368369
+          ],
+          "ci95_pp": [
+            4.304245385321257,
+            5.160077431368369
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "hp1_fixed_minus_clean": {
+          "first_macro_auroc": 0.8576744698851547,
+          "second_macro_auroc": 0.8484557304073841,
+          "paired_difference": -0.009218739477770632,
+          "paired_difference_pp": -0.9218739477770632,
+          "ci95": [
+            -0.012693465726593928,
+            -0.005763509296823471
+          ],
+          "ci95_pp": [
+            -1.2693465726593929,
+            -0.5763509296823471
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        },
+        "hp1_retrained_minus_hp1_fixed": {
+          "first_macro_auroc": 0.8484557304073841,
+          "second_macro_auroc": 0.853958999604018,
+          "paired_difference": 0.005503269196633909,
+          "paired_difference_pp": 0.5503269196633909,
+          "ci95": [
+            0.0014386639799574968,
+            0.009766522426568457
+          ],
+          "ci95_pp": [
+            0.14386639799574968,
+            0.9766522426568457
+          ],
+          "valid_bootstrap_replicates": 10000,
+          "patient_clusters": 16787
+        }
+      },
+      "adc_relative_margin_absolute": 0.008576744698851547,
+      "adc8_within_margin": true,
+      "adc6_below_margin": true,
+      "adc8_better_than_adc6": true,
+      "positive_1hz_recovery": true
+    }
+  }
+}

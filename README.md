@@ -53,7 +53,7 @@ CMRR with electrode mismatch, and ADC resolution:
 
 ~~~powershell
 python run.py sweep_highpass.yaml
-python run.py sweep_cmrr_mismatch.yaml
+python run.py sweep_cmrr_mismatch_100mv.yaml
 python run.py sweep_adc_bits.yaml
 ~~~
 
@@ -72,6 +72,11 @@ to override the default paths. `run.py` can read the prepared signal cache with
 `--data-cache`.
 It writes completed conditions to `progress.json`, so rerunning the same command
 with the same output directory resumes between conditions.
+
+The 1 mV CMRR and mismatch config is preserved as a pilot. The classifier result
+uses 100 mV common-mode mains to match the signal-level CMRR check. See the
+[H1 run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md) for the method,
+paired intervals, and limits.
 
 ## Train on corrupted signals and measure recovery
 
@@ -93,6 +98,15 @@ to the input signal scale, matching the fixed-model evaluation. Results, per-see
 checkpoints and histories go under `outputs/<sweep>_retrained/`; use --baseline-dir,
 --data-dir, --output-dir, or --device to override defaults. This is a separate
 training workload for every sweep condition and can take much longer than `run.py`.
+
+The 1 Hz high-pass condition also has a paired patient-cluster interval for the
+retrained model versus the fixed clean-trained model. That follow-up regenerated
+predictions from the saved checkpoints and cached signals without retraining. On
+official fold 10, the retrained model had a higher macro AUROC for all three seeds;
+the 95% intervals were entirely above zero. The intervals share the same patients,
+so the seeds are not independent test sets. See the
+[`patient-cluster run note`](notes/runs/2026-12-10-recovery-patient-bootstrap.md)
+and [aggregate JSON](analysis/patient_bootstrap_recovery.json).
 
 ## Train the DSP-only baseline
 
@@ -295,6 +309,8 @@ a sample-rate difference. The full output is in
 and the run details are in
 [`notes/runs/2026-12-08-patient-cluster-bootstrap.md`](notes/runs/2026-12-08-patient-cluster-bootstrap.md).
 
+![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
+
 ### Component-level cost reference
 
 The ADC cost curve above used a bit-depth energy proxy. This section adds a dated
@@ -346,8 +362,23 @@ are still open, so this shortlist does not identify the cheapest complete design
 
 ![Simulated fold-10 classifier results with representative ADC single-unit prices](figures/component_cost_frontier/ptbxl_adc_component_cost.png)
 
-![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
+## CMRR and electrode mismatch (H1)
 
+The fixed clean-trained classifiers were evaluated on the same 2,158 fold-10
+records for a 4 by 3 CMRR and electrode-impedance grid. The main run used 100 mV
+common-mode mains at 60 Hz. At 60 dB CMRR and 99 kΩ mismatch, macro AUROC fell
+5.38, 6.05, and 5.42 percentage points for the three model seeds. The mismatch
+added about 0.97 to 1.29 points of loss compared with matched electrodes at the
+same CMRR. At 80 dB CMRR or higher, the measured AUROC change was near zero.
+
+The most severe condition had a larger point-estimate loss than the 6-bit ADC
+condition for each seed, but only one of the three paired 95% intervals showed
+a clear difference. H1 is therefore not established across seeds. The earlier
+1 mV pilot, its limits, and the full 100 mV analysis are documented in the
+[run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md) and the
+[paired bootstrap output](analysis/cmrr_mismatch_patient_bootstrap_100mv.json).
+
+![Seed-specific macro-AUROC drops under common-mode mains](figures/ptbxl_cmrr_mismatch_100mv.png)
 
 ## Project plan
 
