@@ -26,7 +26,7 @@ spec:
               cd /data/AFE-Autopsy-research
               pip install -q -r infra/nrp/requirements.txt
               python -u /experiment/evaluate_ningbo.py \
-                --ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo \
+                --ningbo data/raw/ecg-arrhythmia-1.0.0-ningbo-archive \
                 --baseline-dir outputs/baseline_clean \
                 --recovery-dir outputs/sweep_highpass_retrained/condition_004 \
                 --output outputs/ningbo-external-validation --device cuda
