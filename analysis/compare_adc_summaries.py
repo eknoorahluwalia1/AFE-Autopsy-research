@@ -48,13 +48,23 @@ def main() -> None:
     args = parser.parse_args()
     recovery = json.loads((args.recovery_root / "summary.json").read_text(encoding="utf-8"))
     adc = json.loads((args.adc_root / "summary.json").read_text(encoding="utf-8"))
-    if recovery["data"]["record_ids"] != adc["data"]["record_ids"]:
+    recovery_data = recovery.get("data", recovery.get("test_data"))
+    adc_data = adc.get("data", adc.get("test_data"))
+    if not isinstance(recovery_data, dict) or not isinstance(adc_data, dict):
+        raise ValueError("recovery and ADC summaries must contain fold-10 data metadata")
+    if recovery_data["record_ids"] != adc_data["record_ids"]:
         raise ValueError("recovery and ADC results do not share ordered fold-10 record IDs")
     recovery_seeds = [int(seed) for seed in recovery["model_seeds"]]
     adc_seeds = [int(seed) for seed in adc["model_seeds"]]
     if recovery_seeds != adc_seeds:
         raise ValueError("recovery and ADC results do not share ordered model seeds")
-    if recovery["data"].get("patient_ids") != adc["data"].get("patient_ids"):
+    recovery_patient_ids = recovery_data.get("patient_ids")
+    adc_patient_ids = adc_data.get("patient_ids")
+    if (
+        recovery_patient_ids is not None
+        and adc_patient_ids is not None
+        and recovery_patient_ids != adc_patient_ids
+    ):
         raise ValueError("recovery and ADC results do not share ordered patient IDs")
 
     results: dict[str, Any] = {
@@ -90,11 +100,10 @@ def main() -> None:
         eight = _condition_prediction_path(args.adc_root, seed, adc_8_index)
         clean = _condition_prediction_path(args.adc_root, seed, adc_16_index)
         results["seed_pairs"][str(seed)] = {
-            "1hz_recovery_fixed_minus_retrained": compare(
+            "1hz_recovery_retrained_minus_fixed": compare(
                 recovered,
                 fixed,
                 args.replicates,
-                replicates=args.replicates,
                 seed=20261208 + seed,
                 compare_first_to_second=True,
             ),

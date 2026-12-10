@@ -156,9 +156,20 @@ def _paired_interval(
     }
 
 
-def compare(first_path: Path, second_path: Path, replicates: int, seed: int) -> dict[str, Any]:
+def compare(
+    first_path: Path,
+    second_path: Path,
+    replicates: int,
+    seed: int,
+    *,
+    compare_first_to_second: bool = False,
+) -> dict[str, Any]:
     return _paired_interval(
-        _load(first_path), _load(second_path), replicates=replicates, seed=seed
+        _load(first_path),
+        _load(second_path),
+        replicates=replicates,
+        seed=seed,
+        compare_first_to_second=compare_first_to_second,
     )
 
 
