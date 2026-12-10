@@ -58,7 +58,7 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
    [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and recorded-noise realism.
+   validation is component-specific cost data and classifier performance under recorded noise.
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
@@ -79,8 +79,10 @@ power, area, and price data remain open.
 - Mains tone at exactly 50/60 Hz in the PSD
 - SQNR about 6.02 N + 1.76 dB
 - Filter frequency responses match design (unit tests)
-- Simulated vs real noise: PSD and SNR vs MIT-BIH NST (not run; see the
-  follow-up run note for missing recordings and limits)
+- Simulated vs recorded noise: completed the waveform-level PSD comparison on
+  all three MIT-BIH NSTDB noise records. See the
+  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
+  limits and the next classifier stress test.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
