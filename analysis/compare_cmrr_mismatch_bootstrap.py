@@ -108,9 +108,11 @@ def compare(
     model_seeds = [int(value) for value in summary["model_seeds"]]
 
     condition_indices: dict[tuple[float, float], int] = {}
+    mains_amplitudes: set[float] = set()
     for index, condition in enumerate(summary["conditions"], start=1):
         afe = condition["afe"]
         key = (float(afe["cmrr_db"]), float(afe["z_b_ohm"]))
+        mains_amplitudes.add(float(afe["mains_amp_v"]))
         if key in condition_indices:
             raise ValueError(f"duplicate CMRR and mismatch setting {key}")
         condition_indices[key] = index
@@ -121,6 +123,9 @@ def compare(
     }
     if set(condition_indices) != expected:
         raise ValueError("summary does not contain the configured 4 by 3 CMRR sweep")
+    if len(mains_amplitudes) != 1:
+        raise ValueError("all CMRR conditions must use the same mains amplitude")
+    mains_amp_v = mains_amplitudes.pop()
 
     adc_summary = json.loads((adc_root / "summary.json").read_text(encoding="utf-8"))
     if adc_summary["data"]["record_ids"] != summary["data"]["record_ids"]:
@@ -228,7 +233,7 @@ def compare(
         "condition_grid": {
             "cmrr_db": [60, 80, 100, 120],
             "z_b_ohm": [1000, 10000, 100000],
-            "mains_amp_v": 0.001,
+            "mains_amp_v": mains_amp_v,
         },
         "interpretation": (
             "Seed intervals share fold-10 patients and are reported separately. "
