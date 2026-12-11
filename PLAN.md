@@ -15,7 +15,11 @@ Compute: AMD MI300X (ROCm, PyTorch).
   The initial pilot uses the 1 Hz high-pass condition, trains on paired waveforms from
   folds 1-8, selects by reconstruction error on fold 9, and evaluates classification
   recovery on fold 10. Treat recovering at least half of a positive macro-AUROC gap as
-  an initial signal, not confirmation across patients or test splits.
+  an initial signal, not confirmation across patients or test splits. The point
+  estimate recovered 56.0% of the gap, but a 10,000-draw paired patient bootstrap
+  gave a 95% interval of 32.8–74.7%; the half-recovery threshold is not established.
+  The denoiser raises macro AUROC over raw high-pass input, while macro F1 remains
+  below clean. These intervals are conditional on fold 10 and the trained models.
 
 ## Signal chain
 Clean ECG -> electrode/skin -> mains + common-mode -> instrumentation amp -> analog high-pass -> anti-alias low-pass -> sampling -> ADC quantizer -> (optional digital denoiser) -> classifier.
@@ -46,7 +50,11 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    initial condition: 1 Hz high-pass; compare clean, corrupted, and denoised signals
    through the same clean-trained classifier on official fold 10; results in
    [the run note](notes/runs/2026-12-07-digital-denoiser.md)). The macro-AUROC
-   pilot criterion passed, while macro F1 decreased vs the corrupted signal.
+   point criterion passed, while macro F1 decreased vs the corrupted signal. A
+   paired patient-cluster follow-up found the mean recovery fraction's 95% interval
+   crossed the 0.5 threshold, so H4 is not established beyond this pilot. See the
+   [bootstrap run note](notes/runs/2026-12-10-denoiser-patient-bootstrap.md) and
+   [aggregate output](analysis/denoiser_patient_bootstrap.json).
 6. ADC resolution and cost sensitivity (H3): evaluate the fixed clean-trained
    classifier at 6, 8, 10, 12, and 16 bits on fold 10. Use the documented bit-rate
    and relative conversion-energy proxies. The 100 Hz and 500 Hz runs are complete;
@@ -62,8 +70,10 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
    See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
-   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and classifier performance under recorded noise.
+   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The component
+   shortlist and repeated recorded-noise classifier comparison are tracked in
+   PRs #20 and #24; those results still need to be reviewed and integrated with
+   the final project summary.
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
