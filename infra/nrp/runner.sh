@@ -88,6 +88,15 @@ case "$phase" in
       --data-cache outputs/ptbxl_cache \
       --output-dir outputs/dsp_baseline)
     ;;
+  lowpass-classifier)
+    log_dir=results/lowpass_classifier_logs
+    command=(python -u run.py sweep_lowpass_classifier.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --output-dir outputs/lowpass_classifier \
+      --device cuda)
+    ;;
   cmrr-mismatch-classifier)
     log_dir=results/cmrr_mismatch_classifier_100mv_logs
     command=(/bin/bash -lc 'nvidia-smi --query-gpu=name --format=csv,noheader; exec python -u run.py sweep_cmrr_mismatch_100mv.yaml \
