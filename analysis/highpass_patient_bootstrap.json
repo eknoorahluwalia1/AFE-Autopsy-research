@@ -1,0 +1,2029 @@
+{
+  "experiment": "fixed clean-trained PTB-XL models under high-pass filtering",
+  "cohort": "PTB-XL 1.0.3 official fold 10",
+  "lead": "II",
+  "sampling_rate_hz": 500,
+  "records": 2158,
+  "patient_clusters": 1877,
+  "model_seeds": [
+    0,
+    1,
+    2
+  ],
+  "drop_direction": "clean AUROC minus filtered AUROC; positive values are losses",
+  "bootstrap_method": "paired percentile bootstrap sampling patient clusters with replacement",
+  "replicates": 10000,
+  "bootstrap_seed": 20261211,
+  "per_class_bootstrap_contrasts": "MI and STTC drop minus the mean drop across the other three classes; positive values mean a larger loss than the other-class average.",
+  "limitations": [
+    "Intervals are conditional on the official fold-10 patients and fixed checkpoints.",
+    "The three model seeds share the same patients and are not independent test sets.",
+    "Class-specific intervals are exploratory and are not multiplicity-adjusted.",
+    "Filtering is simulated and does not establish hardware or clinical performance."
+  ],
+  "class_names": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "conditions": [
+    {
+      "hp_cutoff_hz": 0.05,
+      "archived_metric_absolute_differences": {
+        "0": {
+          "clean": {
+            "macro_auroc": 1.8968991173373695e-06,
+            "macro_f1": 0.0001801341842578852,
+            "per_class_auroc_NORM": 1.7379440988563033e-06,
+            "per_class_auroc_MI": 6.7842605154799784e-06,
+            "per_class_auroc_STTC": 4.6900080550305034e-06,
+            "per_class_auroc_CD": 3.639222079909743e-06,
+            "per_class_auroc_HYP": 2.013076947804393e-06
+          },
+          "filtered": {
+            "macro_auroc": 5.12242829986409e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 4.344860247140758e-07,
+            "per_class_auroc_MI": 7.914970601485827e-06,
+            "per_class_auroc_STTC": 2.3450040275152517e-06,
+            "per_class_auroc_CD": 4.852296106472309e-06,
+            "per_class_auroc_HYP": 1.006538473924401e-05
+          }
+        },
+        "1": {
+          "clean": {
+            "macro_auroc": 2.7716395427646034e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 1.7379440989673256e-06,
+            "per_class_auroc_MI": 1.1307100856727814e-06,
+            "per_class_auroc_STTC": 1.172502013813137e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 1.2078461687048403e-05
+          },
+          "filtered": {
+            "macro_auroc": 3.2604644705225283e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 3.0414021732205754e-06,
+            "per_class_auroc_MI": 5.653550429585152e-06,
+            "per_class_auroc_STTC": 1.172502013813137e-06,
+            "per_class_auroc_CD": 8.491518186604097e-06,
+            "per_class_auroc_HYP": 4.026153895608786e-06
+          }
+        },
+        "2": {
+          "clean": {
+            "macro_auroc": 7.190566557735423e-07,
+            "macro_f1": 9.71199054399241e-05,
+            "per_class_auroc_NORM": 3.475888198156696e-06,
+            "per_class_auroc_MI": 1.130710085894826e-06,
+            "per_class_auroc_STTC": 5.276259061992583e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 4.026153895719808e-06
+          },
+          "filtered": {
+            "macro_auroc": 3.611082270316146e-06,
+            "macro_f1": 0.00021841241476017181,
+            "per_class_auroc_NORM": 3.910374222759749e-06,
+            "per_class_auroc_MI": 1.130710085894826e-06,
+            "per_class_auroc_STTC": 2.3450040274042294e-06,
+            "per_class_auroc_CD": 1.0917666239729229e-05,
+            "per_class_auroc_HYP": 2.013076947804393e-06
+          }
+        }
+      },
+      "bootstrap": {
+        "bootstrap_seed": 20261311,
+        "replicates_requested": 10000,
+        "patient_clusters": 1877,
+        "model_seed_results": {
+          "0": {
+            "macro_auroc": {
+              "point_drop": -0.00016110247054179627,
+              "point_drop_pp": -0.016110247054179627,
+              "ci95": [
+                -0.0009513669923505747,
+                0.0006368960348189802
+              ],
+              "ci95_pp": [
+                -0.09513669923505746,
+                0.06368960348189802
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.00010471113196641735,
+              "point_drop_pp": 0.010471113196641735,
+              "ci95": [
+                -0.0010771714520218495,
+                0.0012796467605809875
+              ],
+              "ci95_pp": [
+                -0.10771714520218495,
+                0.12796467605809875
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0006512890094978463,
+              "point_drop_pp": -0.06512890094978463,
+              "ci95": [
+                -0.0022713311285474072,
+                0.000981791886809555
+              ],
+              "ci95_pp": [
+                -0.22713311285474072,
+                0.09817918868095549
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": -0.0012053320701579384,
+              "point_drop_pp": -0.12053320701579384,
+              "ci95": [
+                -0.0026725666844755135,
+                0.00018283119502443776
+              ],
+              "ci95_pp": [
+                -0.26725666844755136,
+                0.018283119502443775
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0005956193470753046,
+              "point_drop_pp": -0.05956193470753046,
+              "ci95": [
+                -0.0017692169997498895,
+                0.0005431758616132181
+              ],
+              "ci95_pp": [
+                -0.17692169997498897,
+                0.054317586161321804
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.0015420169420556906,
+              "point_drop_pp": 0.15420169420556906,
+              "ci95": [
+                -0.0006450434955262485,
+                0.003712373353510336
+              ],
+              "ci95_pp": [
+                -0.06450434955262485,
+                0.3712373353510336
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.0006127331736950625,
+              "point_drop_pp": -0.06127331736950625,
+              "ci95": [
+                -0.0023199588467222357,
+                0.001139221905492081
+              ],
+              "ci95_pp": [
+                -0.23199588467222357,
+                0.1139221905492081
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.0013052869995201777,
+              "point_drop_pp": -0.13052869995201777,
+              "ci95": [
+                -0.0028945270777662566,
+                0.00026809115796734177
+              ],
+              "ci95_pp": [
+                -0.2894527077766257,
+                0.026809115796734177
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "1": {
+            "macro_auroc": {
+              "point_drop": -0.0006322072900287967,
+              "point_drop_pp": -0.06322072900287967,
+              "ci95": [
+                -0.0015506788147041383,
+                0.0002891279692879131
+              ],
+              "ci95_pp": [
+                -0.15506788147041384,
+                0.02891279692879131
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.0005613559439859861,
+              "point_drop_pp": 0.05613559439859861,
+              "ci95": [
+                -0.00045607340701325213,
+                0.0015911813758130748
+              ],
+              "ci95_pp": [
+                -0.045607340701325216,
+                0.15911813758130747
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0010922659430123716,
+              "point_drop_pp": -0.10922659430123716,
+              "ci95": [
+                -0.002600896783222351,
+                0.00037791348811879404
+              ],
+              "ci95_pp": [
+                -0.26008967832223506,
+                0.037791348811879406
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": -0.0005979760270237167,
+              "point_drop_pp": -0.059797602702371666,
+              "ci95": [
+                -0.0021471458143222156,
+                0.0009690052951533743
+              ],
+              "ci95_pp": [
+                -0.21471458143222155,
+                0.09690052951533742
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0014362796475294592,
+              "point_drop_pp": -0.14362796475294592,
+              "ci95": [
+                -0.0027248843351613122,
+                -0.00020874370793365913
+              ],
+              "ci95_pp": [
+                -0.2724884335161312,
+                -0.02087437079336591
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": -0.0005958707765644222,
+              "point_drop_pp": -0.05958707765644222,
+              "ci95": [
+                -0.003479673028269678,
+                0.002125838478777811
+              ],
+              "ci95_pp": [
+                -0.3479673028269678,
+                0.2125838478777811
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.0005750733162294686,
+              "point_drop_pp": -0.057507331622946856,
+              "ci95": [
+                -0.0023520347995069613,
+                0.0011859427700498118
+              ],
+              "ci95_pp": [
+                -0.23520347995069613,
+                0.11859427700498118
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 4.2789078756350074e-05,
+              "point_drop_pp": 0.004278907875635007,
+              "ci95": [
+                -0.0016686006843756505,
+                0.0018322680190489935
+              ],
+              "ci95_pp": [
+                -0.16686006843756504,
+                0.18322680190489934
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "2": {
+            "macro_auroc": {
+              "point_drop": -0.0006775059582216026,
+              "point_drop_pp": -0.06775059582216025,
+              "ci95": [
+                -0.0014354415432415689,
+                6.394999754301022e-05
+              ],
+              "ci95_pp": [
+                -0.1435441543241569,
+                0.006394999754301023
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.0002294086210717916,
+              "point_drop_pp": 0.02294086210717916,
+              "ci95": [
+                -0.0007663828460359873,
+                0.0012529488091641949
+              ],
+              "ci95_pp": [
+                -0.07663828460359873,
+                0.1252948809164195
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0009407507914971358,
+              "point_drop_pp": -0.09407507914971358,
+              "ci95": [
+                -0.002426017235012068,
+                0.0004935996333165581
+              ],
+              "ci95_pp": [
+                -0.2426017235012068,
+                0.049359963331655814
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": -0.0010177317479540537,
+              "point_drop_pp": -0.10177317479540537,
+              "ci95": [
+                -0.0022633416520719206,
+                0.00019317007758967397
+              ],
+              "ci95_pp": [
+                -0.22633416520719207,
+                0.019317007758967396
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0007666627848297303,
+              "point_drop_pp": -0.07666627848297303,
+              "ci95": [
+                -0.00199441229294216,
+                0.00045746128910897053
+              ],
+              "ci95_pp": [
+                -0.199441229294216,
+                0.045746128910897056
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": -0.0008917930878988845,
+              "point_drop_pp": -0.08917930878988845,
+              "ci95": [
+                -0.003182933408133187,
+                0.0012394305716694554
+              ],
+              "ci95_pp": [
+                -0.3182933408133187,
+                0.12394305716694554
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.0003290560415944166,
+              "point_drop_pp": -0.03290560415944166,
+              "ci95": [
+                -0.0019262262559929326,
+                0.0012247705355013605
+              ],
+              "ci95_pp": [
+                -0.19262262559929327,
+                0.12247705355013605
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.000425282237165564,
+              "point_drop_pp": -0.0425282237165564,
+              "ci95": [
+                -0.001852462010205482,
+                0.0010115104004413844
+              ],
+              "ci95_pp": [
+                -0.1852462010205482,
+                0.10115104004413844
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        },
+        "mean_of_fixed_model_seeds": {
+          "interpretation": "Patient-cluster interval for the mean effect across these fixed checkpoints; it does not estimate variation over model training.",
+          "metrics": {
+            "macro_auroc": {
+              "point_drop": -0.0004902719062640652,
+              "point_drop_pp": -0.04902719062640652,
+              "ci95": [
+                -0.0011909113558375257,
+                0.00019984840941663693
+              ],
+              "ci95_pp": [
+                -0.11909113558375257,
+                0.01998484094166369
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.000298491899008065,
+              "point_drop_pp": 0.0298491899008065,
+              "ci95": [
+                -0.0005635007928696709,
+                0.0011718608240850169
+              ],
+              "ci95_pp": [
+                -0.05635007928696709,
+                0.11718608240850169
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0008947685813357845,
+              "point_drop_pp": -0.08947685813357845,
+              "ci95": [
+                -0.0022110479929708703,
+                0.0004152522459829089
+              ],
+              "ci95_pp": [
+                -0.22110479929708704,
+                0.04152522459829089
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": -0.0009403466150452363,
+              "point_drop_pp": -0.09403466150452364,
+              "ci95": [
+                -0.002129496505329024,
+                0.00024007539237166914
+              ],
+              "ci95_pp": [
+                -0.2129496505329024,
+                0.024007539237166912
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0009328539264781647,
+              "point_drop_pp": -0.09328539264781646,
+              "ci95": [
+                -0.001946913419504979,
+                5.445977025251376e-05
+              ],
+              "ci95_pp": [
+                -0.1946913419504979,
+                0.005445977025251376
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 1.811769253079465e-05,
+              "point_drop_pp": 0.001811769253079465,
+              "ci95": [
+                -0.0020371933214699193,
+                0.002035459044749217
+              ],
+              "ci95_pp": [
+                -0.20371933214699192,
+                0.20354590447492169
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.0005056208438396492,
+              "point_drop_pp": -0.05056208438396492,
+              "ci95": [
+                -0.0019441644428261162,
+                0.0009123300686837337
+              ],
+              "ci95_pp": [
+                -0.19441644428261162,
+                0.09123300686837336
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.0005625933859764639,
+              "point_drop_pp": -0.05625933859764639,
+              "ci95": [
+                -0.0019042459754463816,
+                0.0007874222960403273
+              ],
+              "ci95_pp": [
+                -0.19042459754463817,
+                0.07874222960403274
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        }
+      }
+    },
+    {
+      "hp_cutoff_hz": 0.5,
+      "archived_metric_absolute_differences": {
+        "0": {
+          "clean": {
+            "macro_auroc": 1.8968991173373695e-06,
+            "macro_f1": 0.0001801341842578852,
+            "per_class_auroc_NORM": 1.7379440988563033e-06,
+            "per_class_auroc_MI": 6.7842605154799784e-06,
+            "per_class_auroc_STTC": 4.6900080550305034e-06,
+            "per_class_auroc_CD": 3.639222079909743e-06,
+            "per_class_auroc_HYP": 2.013076947804393e-06
+          },
+          "filtered": {
+            "macro_auroc": 2.4155685678373118e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 1.7379440991893702e-06,
+            "per_class_auroc_MI": 9.045680687380653e-06,
+            "per_class_auroc_STTC": 2.3450040275152517e-06,
+            "per_class_auroc_CD": 3.639222079909743e-06,
+            "per_class_auroc_HYP": 0.0
+          }
+        },
+        "1": {
+          "clean": {
+            "macro_auroc": 2.7716395427646034e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 1.7379440989673256e-06,
+            "per_class_auroc_MI": 1.1307100856727814e-06,
+            "per_class_auroc_STTC": 1.172502013813137e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 1.2078461687048403e-05
+          },
+          "filtered": {
+            "macro_auroc": 1.3742890649925954e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 3.910374222759749e-06,
+            "per_class_auroc_MI": 5.653550429585152e-06,
+            "per_class_auroc_STTC": 3.5175060413283887e-06,
+            "per_class_auroc_CD": 2.426148053347177e-06,
+            "per_class_auroc_HYP": 1.1071923213146206e-05
+          }
+        },
+        "2": {
+          "clean": {
+            "macro_auroc": 7.190566557735423e-07,
+            "macro_f1": 9.71199054399241e-05,
+            "per_class_auroc_NORM": 3.475888198156696e-06,
+            "per_class_auroc_MI": 1.130710085894826e-06,
+            "per_class_auroc_STTC": 5.276259061992583e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 4.026153895719808e-06
+          },
+          "filtered": {
+            "macro_auroc": 1.569263631040485e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 6.082804346441151e-06,
+            "per_class_auroc_MI": 1.1307100860058483e-06,
+            "per_class_auroc_STTC": 2.3450040278483186e-06,
+            "per_class_auroc_CD": 1.2130740267846107e-06,
+            "per_class_auroc_HYP": 4.026153895608786e-06
+          }
+        }
+      },
+      "bootstrap": {
+        "bootstrap_seed": 20261411,
+        "replicates_requested": 10000,
+        "patient_clusters": 1877,
+        "model_seed_results": {
+          "0": {
+            "macro_auroc": {
+              "point_drop": 0.004282720859118294,
+              "point_drop_pp": 0.4282720859118294,
+              "ci95": [
+                0.0011347758461758006,
+                0.007483392492028874
+              ],
+              "ci95_pp": [
+                0.11347758461758006,
+                0.7483392492028874
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.00539023362313551,
+              "point_drop_pp": 0.539023362313551,
+              "ci95": [
+                0.001016858986848093,
+                0.00972698099947921
+              ],
+              "ci95_pp": [
+                0.1016858986848093,
+                0.9726980999479211
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.004689054726368047,
+              "point_drop_pp": -0.4689054726368047,
+              "ci95": [
+                -0.009723735869149467,
+                0.0003467077048865686
+              ],
+              "ci95_pp": [
+                -0.9723735869149467,
+                0.034670770488656855
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.00296994760088487,
+              "point_drop_pp": 0.296994760088487,
+              "ci95": [
+                -0.003184313422519322,
+                0.008871344599531032
+              ],
+              "ci95_pp": [
+                -0.3184313422519322,
+                0.8871344599531032
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0025171286052562136,
+              "point_drop_pp": -0.25171286052562136,
+              "ci95": [
+                -0.006524853121018731,
+                0.0015691918399530348
+              ],
+              "ci95_pp": [
+                -0.6524853121018731,
+                0.15691918399530347
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.02025960640319535,
+              "point_drop_pp": 2.025960640319535,
+              "ci95": [
+                0.010743669499106412,
+                0.029892462663028703
+              ],
+              "ci95_pp": [
+                1.0743669499106412,
+                2.9892462663028705
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.011214719481857927,
+              "point_drop_pp": -1.1214719481857927,
+              "ci95": [
+                -0.017195651466162483,
+                -0.005184633676752149
+              ],
+              "ci95_pp": [
+                -1.7195651466162483,
+                -0.518463367675215
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.00164096657279178,
+              "point_drop_pp": -0.164096657279178,
+              "ci95": [
+                -0.007931564399937602,
+                0.00445506413317404
+              ],
+              "ci95_pp": [
+                -0.7931564399937603,
+                0.44550641331740404
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "1": {
+            "macro_auroc": {
+              "point_drop": 0.005664725047306374,
+              "point_drop_pp": 0.5664725047306374,
+              "ci95": [
+                0.00212734510094942,
+                0.009223575267834436
+              ],
+              "ci95_pp": [
+                0.212734510094942,
+                0.9223575267834436
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.008991253796321597,
+              "point_drop_pp": 0.8991253796321597,
+              "ci95": [
+                0.004380613422434995,
+                0.013708207812555153
+              ],
+              "ci95_pp": [
+                0.4380613422434995,
+                1.3708207812555153
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0029183627317957983,
+              "point_drop_pp": -0.29183627317957983,
+              "ci95": [
+                -0.008130869703347565,
+                0.0023157328355277894
+              ],
+              "ci95_pp": [
+                -0.8130869703347565,
+                0.23157328355277892
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.006223640689102972,
+              "point_drop_pp": 0.6223640689102972,
+              "ci95": [
+                -2.1039036908590347e-05,
+                0.012365415191096546
+              ],
+              "ci95_pp": [
+                -0.0021039036908590348,
+                1.2365415191096547
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.00649722448662704,
+              "point_drop_pp": -0.649722448662704,
+              "ci95": [
+                -0.010999643982007071,
+                -0.0020133561999644833
+              ],
+              "ci95_pp": [
+                -1.099964398200707,
+                -0.20133561999644833
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.02252431796953014,
+              "point_drop_pp": 2.252431796953014,
+              "ci95": [
+                0.01068405884730704,
+                0.03439430587411737
+              ],
+              "ci95_pp": [
+                1.068405884730704,
+                3.439430587411737
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.010728859723877715,
+              "point_drop_pp": -1.0728859723877715,
+              "ci95": [
+                -0.01704059660150504,
+                -0.004359071693959596
+              ],
+              "ci95_pp": [
+                -1.7040596601505038,
+                -0.43590716939595964
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.0006986445522457474,
+              "point_drop_pp": 0.06986445522457474,
+              "ci95": [
+                -0.0060794859985412635,
+                0.007300684117679505
+              ],
+              "ci95_pp": [
+                -0.6079485998541263,
+                0.7300684117679505
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "2": {
+            "macro_auroc": {
+              "point_drop": 0.0022667386295188497,
+              "point_drop_pp": 0.22667386295188496,
+              "ci95": [
+                -0.0007660003219956607,
+                0.005280538967593257
+              ],
+              "ci95_pp": [
+                -0.07660003219956607,
+                0.5280538967593257
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.006457331299938862,
+              "point_drop_pp": 0.6457331299938862,
+              "ci95": [
+                0.0022482611859582667,
+                0.010718139471103746
+              ],
+              "ci95_pp": [
+                0.22482611859582666,
+                1.0718139471103747
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.002573496155585775,
+              "point_drop_pp": -0.2573496155585775,
+              "ci95": [
+                -0.0074200098425882596,
+                0.0021821354613581465
+              ],
+              "ci95_pp": [
+                -0.742000984258826,
+                0.21821354613581465
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.002595919458491691,
+              "point_drop_pp": 0.2595919458491691,
+              "ci95": [
+                -0.0025686609924345295,
+                0.007740709686265883
+              ],
+              "ci95_pp": [
+                -0.25686609924345294,
+                0.7740709686265883
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0028943946275376,
+              "point_drop_pp": -0.28943946275376,
+              "ci95": [
+                -0.00710657181798158,
+                0.0013165296229535493
+              ],
+              "ci95_pp": [
+                -0.710657181798158,
+                0.13165296229535492
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.00774833317228707,
+              "point_drop_pp": 0.774833317228707,
+              "ci95": [
+                -0.0012294303339305229,
+                0.016465668927342823
+              ],
+              "ci95_pp": [
+                -0.12294303339305229,
+                1.6465668927342823
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.006050293481380781,
+              "point_drop_pp": -0.6050293481380781,
+              "ci95": [
+                -0.011571380937439871,
+                -0.0006046335063565994
+              ],
+              "ci95_pp": [
+                -1.1571380937439872,
+                -0.06046335063565994
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.0004114760362160519,
+              "point_drop_pp": 0.04114760362160519,
+              "ci95": [
+                -0.005010507955968712,
+                0.005887459422605254
+              ],
+              "ci95_pp": [
+                -0.5010507955968713,
+                0.5887459422605255
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        },
+        "mean_of_fixed_model_seeds": {
+          "interpretation": "Patient-cluster interval for the mean effect across these fixed checkpoints; it does not estimate variation over model training.",
+          "metrics": {
+            "macro_auroc": {
+              "point_drop": 0.004071394845314506,
+              "point_drop_pp": 0.4071394845314506,
+              "ci95": [
+                0.0011371011837431999,
+                0.007056805734229907
+              ],
+              "ci95_pp": [
+                0.11371011837431999,
+                0.7056805734229907
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.006946272906465323,
+              "point_drop_pp": 0.6946272906465323,
+              "ci95": [
+                0.0029282975994565246,
+                0.010986966529234043
+              ],
+              "ci95_pp": [
+                0.29282975994565247,
+                1.0986966529234043
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0033936378712498736,
+              "point_drop_pp": -0.3393637871249874,
+              "ci95": [
+                -0.007922380246469643,
+                0.0010961744053995417
+              ],
+              "ci95_pp": [
+                -0.7922380246469642,
+                0.10961744053995418
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.003929835916159845,
+              "point_drop_pp": 0.39298359161598445,
+              "ci95": [
+                -0.0015545881276660964,
+                0.009245349126216081
+              ],
+              "ci95_pp": [
+                -0.15545881276660964,
+                0.9245349126216081
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0039695825731402845,
+              "point_drop_pp": -0.39695825731402845,
+              "ci95": [
+                -0.007676703741602743,
+                -0.0002663050874579373
+              ],
+              "ci95_pp": [
+                -0.7676703741602743,
+                -0.026630508745793733
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.01684408584833752,
+              "point_drop_pp": 1.684408584833752,
+              "ci95": [
+                0.007646617990768331,
+                0.02591658257248133
+              ],
+              "ci95_pp": [
+                0.7646617990768331,
+                2.591658257248133
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.009331290895705474,
+              "point_drop_pp": -0.9331290895705474,
+              "ci95": [
+                -0.014728910635489194,
+                -0.003935884453145704
+              ],
+              "ci95_pp": [
+                -1.4728910635489194,
+                -0.3935884453145704
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.00017694866144332688,
+              "point_drop_pp": -0.017694866144332688,
+              "ci95": [
+                -0.005905300532941508,
+                0.005424538247528486
+              ],
+              "ci95_pp": [
+                -0.5905300532941509,
+                0.5424538247528486
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        }
+      }
+    },
+    {
+      "hp_cutoff_hz": 0.67,
+      "archived_metric_absolute_differences": {
+        "0": {
+          "clean": {
+            "macro_auroc": 1.8968991173373695e-06,
+            "macro_f1": 0.0001801341842578852,
+            "per_class_auroc_NORM": 1.7379440988563033e-06,
+            "per_class_auroc_MI": 6.7842605154799784e-06,
+            "per_class_auroc_STTC": 4.6900080550305034e-06,
+            "per_class_auroc_CD": 3.639222079909743e-06,
+            "per_class_auroc_HYP": 2.013076947804393e-06
+          },
+          "filtered": {
+            "macro_auroc": 6.158568577330215e-07,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 4.3448602475848475e-06,
+            "per_class_auroc_MI": 1.130710085939235e-05,
+            "per_class_auroc_STTC": 2.345004027626274e-06,
+            "per_class_auroc_CD": 4.852296106472309e-06,
+            "per_class_auroc_HYP": 1.0065384739355032e-05
+          }
+        },
+        "1": {
+          "clean": {
+            "macro_auroc": 2.7716395427646034e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 1.7379440989673256e-06,
+            "per_class_auroc_MI": 1.1307100856727814e-06,
+            "per_class_auroc_STTC": 1.172502013813137e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 1.2078461687048403e-05
+          },
+          "filtered": {
+            "macro_auroc": 3.639492759388574e-07,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 4.344860247473825e-06,
+            "per_class_auroc_MI": 3.3921302577955004e-06,
+            "per_class_auroc_STTC": 3.5175060412173664e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 6.039230843635224e-06
+          }
+        },
+        "2": {
+          "clean": {
+            "macro_auroc": 7.190566557735423e-07,
+            "macro_f1": 9.71199054399241e-05,
+            "per_class_auroc_NORM": 3.475888198156696e-06,
+            "per_class_auroc_MI": 1.130710085894826e-06,
+            "per_class_auroc_STTC": 5.276259061992583e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 4.026153895719808e-06
+          },
+          "filtered": {
+            "macro_auroc": 1.5742902043092144e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 5.213832297124021e-06,
+            "per_class_auroc_MI": 4.522840343690326e-06,
+            "per_class_auroc_STTC": 3.5175060413283887e-06,
+            "per_class_auroc_CD": 9.704592213166663e-06,
+            "per_class_auroc_HYP": 8.052307791439617e-06
+          }
+        }
+      },
+      "bootstrap": {
+        "bootstrap_seed": 20261511,
+        "replicates_requested": 10000,
+        "patient_clusters": 1877,
+        "model_seed_results": {
+          "0": {
+            "macro_auroc": {
+              "point_drop": 0.0071306783806624145,
+              "point_drop_pp": 0.7130678380662414,
+              "ci95": [
+                0.003220164992921106,
+                0.011008784946973018
+              ],
+              "ci95_pp": [
+                0.3220164992921106,
+                1.1008784946973018
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.00889914275907322,
+              "point_drop_pp": 0.889914275907322,
+              "ci95": [
+                0.0035718514314459853,
+                0.014450077966656608
+              ],
+              "ci95_pp": [
+                0.35718514314459854,
+                1.4450077966656607
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0032847127996380454,
+              "point_drop_pp": -0.32847127996380454,
+              "ci95": [
+                -0.009359466998429924,
+                0.0026522534220353414
+              ],
+              "ci95_pp": [
+                -0.9359466998429924,
+                0.26522534220353416
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.005416959303627511,
+              "point_drop_pp": 0.5416959303627511,
+              "ci95": [
+                -0.0019335843247276579,
+                0.012647594172475345
+              ],
+              "ci95_pp": [
+                -0.1933584324727658,
+                1.2647594172475345
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0012943499864136454,
+              "point_drop_pp": -0.12943499864136454,
+              "ci95": [
+                -0.006355000775332245,
+                0.003712159644061451
+              ],
+              "ci95_pp": [
+                -0.6355000775332245,
+                0.37121596440614507
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.02591635262666303,
+              "point_drop_pp": 2.591635262666303,
+              "ci95": [
+                0.014606511062344504,
+                0.03719992634899952
+              ],
+              "ci95_pp": [
+                1.4606511062344503,
+                3.7199926348999517
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.013019238975375574,
+              "point_drop_pp": -1.3019238975375576,
+              "ci95": [
+                -0.02008021056785474,
+                -0.006202637417793701
+              ],
+              "ci95_pp": [
+                -2.008021056785474,
+                -0.6202637417793702
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.002142148846293629,
+              "point_drop_pp": -0.2142148846293629,
+              "ci95": [
+                -0.009588782708510069,
+                0.005224170530275522
+              ],
+              "ci95_pp": [
+                -0.9588782708510069,
+                0.5224170530275521
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "1": {
+            "macro_auroc": {
+              "point_drop": 0.010324850364302618,
+              "point_drop_pp": 1.0324850364302618,
+              "ci95": [
+                0.005929955997496376,
+                0.014697506079742217
+              ],
+              "ci95_pp": [
+                0.5929955997496376,
+                1.4697506079742217
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.015746642509243736,
+              "point_drop_pp": 1.5746642509243736,
+              "ci95": [
+                0.0096853438020978,
+                0.022071289389106973
+              ],
+              "ci95_pp": [
+                0.96853438020978,
+                2.207128938910697
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0005981456354592352,
+              "point_drop_pp": -0.059814563545923516,
+              "ci95": [
+                -0.0068367369431272,
+                0.005644897830718105
+              ],
+              "ci95_pp": [
+                -0.68367369431272,
+                0.5644897830718105
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.012296028618429267,
+              "point_drop_pp": 1.2296028618429267,
+              "ci95": [
+                0.004697879213416417,
+                0.019912929469236902
+              ],
+              "ci95_pp": [
+                0.46978792134164166,
+                1.9912929469236902
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.007320901750708542,
+              "point_drop_pp": -0.7320901750708542,
+              "ci95": [
+                -0.01285507880570353,
+                -0.00203336087349697
+              ],
+              "ci95_pp": [
+                -1.285507880570353,
+                -0.20333608734969702
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.031500628080007864,
+              "point_drop_pp": 3.1500628080007864,
+              "ci95": [
+                0.017390726247640424,
+                0.045615036010646585
+              ],
+              "ci95_pp": [
+                1.7390726247640425,
+                4.561503601064659
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.013653744999702316,
+              "point_drop_pp": -1.3653744999702315,
+              "ci95": [
+                -0.021355087774545485,
+                -0.006320884439859045
+              ],
+              "ci95_pp": [
+                -2.1355087774545485,
+                -0.6320884439859045
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.002463972817658311,
+              "point_drop_pp": 0.2463972817658311,
+              "ci95": [
+                -0.005629517486103742,
+                0.010573325080404008
+              ],
+              "ci95_pp": [
+                -0.5629517486103742,
+                1.0573325080404008
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "2": {
+            "macro_auroc": {
+              "point_drop": 0.005253652119991736,
+              "point_drop_pp": 0.5253652119991736,
+              "ci95": [
+                0.0015250012951105326,
+                0.008926372011003906
+              ],
+              "ci95_pp": [
+                0.15250012951105327,
+                0.8926372011003906
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.010900385389104095,
+              "point_drop_pp": 1.0900385389104095,
+              "ci95": [
+                0.005543918639242351,
+                0.016408210564397657
+              ],
+              "ci95_pp": [
+                0.5543918639242351,
+                1.6408210564397656
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0013511985526911685,
+              "point_drop_pp": -0.13511985526911685,
+              "ci95": [
+                -0.007228959325144582,
+                0.004368597254189608
+              ],
+              "ci95_pp": [
+                -0.7228959325144583,
+                0.4368597254189608
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.006629326385868217,
+              "point_drop_pp": 0.6629326385868217,
+              "ci95": [
+                7.314255535864663e-05,
+                0.013183501173601809
+              ],
+              "ci95_pp": [
+                0.007314255535864663,
+                1.3183501173601808
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.0023812643142734347,
+              "point_drop_pp": -0.23812643142734347,
+              "ci95": [
+                -0.0076476480411744345,
+                0.0027678896356186852
+              ],
+              "ci95_pp": [
+                -0.7647648041174434,
+                0.27678896356186855
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.012471011691950973,
+              "point_drop_pp": 1.2471011691950973,
+              "ci95": [
+                0.001979308853787298,
+                0.02281828258155902
+              ],
+              "ci95_pp": [
+                0.19793088537872983,
+                2.281828258155902
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.008256063340853631,
+              "point_drop_pp": -0.8256063340853631,
+              "ci95": [
+                -0.015004371113551691,
+                -0.0015546562904237323
+              ],
+              "ci95_pp": [
+                -1.500437111355169,
+                -0.15546562904237324
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.0017195928323456011,
+              "point_drop_pp": 0.1719592832345601,
+              "ci95": [
+                -0.005024228444691658,
+                0.008514388873343014
+              ],
+              "ci95_pp": [
+                -0.5024228444691659,
+                0.8514388873343014
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        },
+        "mean_of_fixed_model_seeds": {
+          "interpretation": "Patient-cluster interval for the mean effect across these fixed checkpoints; it does not estimate variation over model training.",
+          "metrics": {
+            "macro_auroc": {
+              "point_drop": 0.0075697269549855895,
+              "point_drop_pp": 0.756972695498559,
+              "ci95": [
+                0.0038551950353388716,
+                0.01122089535299131
+              ],
+              "ci95_pp": [
+                0.38551950353388714,
+                1.122089535299131
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.011848723552473683,
+              "point_drop_pp": 1.1848723552473683,
+              "ci95": [
+                0.00669908485200869,
+                0.017202569127855595
+              ],
+              "ci95_pp": [
+                0.669908485200869,
+                1.7202569127855596
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -0.0017446856625961498,
+              "point_drop_pp": -0.174468566259615,
+              "ci95": [
+                -0.0072005393754421745,
+                0.0035954453661605256
+              ],
+              "ci95_pp": [
+                -0.7200539375442174,
+                0.35954453661605257
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.008114104769308331,
+              "point_drop_pp": 0.8114104769308331,
+              "ci95": [
+                0.0013320806387481815,
+                0.014698440803081364
+              ],
+              "ci95_pp": [
+                0.13320806387481815,
+                1.4698440803081363
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.003665505350465207,
+              "point_drop_pp": -0.3665505350465207,
+              "ci95": [
+                -0.008326754786035277,
+                0.000936112541181692
+              ],
+              "ci95_pp": [
+                -0.8326754786035278,
+                0.0936112541181692
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.02329599746620729,
+              "point_drop_pp": 2.329599746620729,
+              "ci95": [
+                0.012274343950137184,
+                0.034238349761322145
+              ],
+              "ci95_pp": [
+                1.2274343950137183,
+                3.4238349761322144
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.011643015771977175,
+              "point_drop_pp": -1.1643015771977174,
+              "ci95": [
+                -0.01818679886414225,
+                -0.005330961984764227
+              ],
+              "ci95_pp": [
+                -1.818679886414225,
+                -0.5330961984764228
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.0006804722679034277,
+              "point_drop_pp": 0.06804722679034278,
+              "ci95": [
+                -0.006207300540767719,
+                0.0074992047013839915
+              ],
+              "ci95_pp": [
+                -0.6207300540767718,
+                0.7499204701383991
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        }
+      }
+    },
+    {
+      "hp_cutoff_hz": 1.0,
+      "archived_metric_absolute_differences": {
+        "0": {
+          "clean": {
+            "macro_auroc": 1.8968991173373695e-06,
+            "macro_f1": 0.0001801341842578852,
+            "per_class_auroc_NORM": 1.7379440988563033e-06,
+            "per_class_auroc_MI": 6.7842605154799784e-06,
+            "per_class_auroc_STTC": 4.6900080550305034e-06,
+            "per_class_auroc_CD": 3.639222079909743e-06,
+            "per_class_auroc_HYP": 2.013076947804393e-06
+          },
+          "filtered": {
+            "macro_auroc": 4.785967666287583e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 8.68972049539174e-06,
+            "per_class_auroc_MI": 9.045680687380653e-06,
+            "per_class_auroc_STTC": 8.20751409624787e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 2.0130769479154154e-06
+          }
+        },
+        "1": {
+          "clean": {
+            "macro_auroc": 2.7716395427646034e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 1.7379440989673256e-06,
+            "per_class_auroc_MI": 1.1307100856727814e-06,
+            "per_class_auroc_STTC": 1.172502013813137e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 1.2078461687048403e-05
+          },
+          "filtered": {
+            "macro_auroc": 2.1588384387927206e-06,
+            "macro_f1": 0.0,
+            "per_class_auroc_NORM": 1.7379440989673256e-06,
+            "per_class_auroc_MI": 6.784260515702023e-06,
+            "per_class_auroc_STTC": 3.5175060413283887e-06,
+            "per_class_auroc_CD": 1.2130740266735884e-06,
+            "per_class_auroc_HYP": 8.052307791661661e-06
+          }
+        },
+        "2": {
+          "clean": {
+            "macro_auroc": 7.190566557735423e-07,
+            "macro_f1": 9.71199054399241e-05,
+            "per_class_auroc_NORM": 3.475888198156696e-06,
+            "per_class_auroc_MI": 1.130710085894826e-06,
+            "per_class_auroc_STTC": 5.276259061992583e-06,
+            "per_class_auroc_CD": 0.0,
+            "per_class_auroc_HYP": 4.026153895719808e-06
+          },
+          "filtered": {
+            "macro_auroc": 1.7791847244374992e-06,
+            "macro_f1": 0.00010691070817647752,
+            "per_class_auroc_NORM": 1.737944099078348e-06,
+            "per_class_auroc_MI": 5.653550429585152e-06,
+            "per_class_auroc_STTC": 3.5175060413283887e-06,
+            "per_class_auroc_CD": 1.1102230246251565e-16,
+            "per_class_auroc_HYP": 2.0130769479154154e-06
+          }
+        }
+      },
+      "bootstrap": {
+        "bootstrap_seed": 20261611,
+        "replicates_requested": 10000,
+        "patient_clusters": 1877,
+        "model_seed_results": {
+          "0": {
+            "macro_auroc": {
+              "point_drop": 0.013356227876606952,
+              "point_drop_pp": 1.3356227876606952,
+              "ci95": [
+                0.008412928588027072,
+                0.01832127132411102
+              ],
+              "ci95_pp": [
+                0.8412928588027071,
+                1.832127132411102
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.016591283341371277,
+              "point_drop_pp": 1.6591283341371277,
+              "ci95": [
+                0.00949810267496124,
+                0.02382969949451735
+              ],
+              "ci95_pp": [
+                0.949810267496124,
+                2.382969949451735
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": -9.045680687380653e-06,
+              "point_drop_pp": -0.0009045680687380653,
+              "ci95": [
+                -0.007610594604825346,
+                0.007512407151162078
+              ],
+              "ci95_pp": [
+                -0.7610594604825346,
+                0.7512407151162078
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.012046285689495728,
+              "point_drop_pp": 1.2046285689495728,
+              "ci95": [
+                0.002410877985035706,
+                0.021713952538790212
+              ],
+              "ci95_pp": [
+                0.2410877985035706,
+                2.1713952538790213
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": 0.00345119560576046,
+              "point_drop_pp": 0.345119560576046,
+              "ci95": [
+                -0.0034782437540672446,
+                0.010311751720487441
+              ],
+              "ci95_pp": [
+                -0.34782437540672445,
+                1.031175172048744
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.034701420427094676,
+              "point_drop_pp": 3.4701420427094676,
+              "ci95": [
+                0.020901226363802462,
+                0.04846392257212504
+              ],
+              "ci95_pp": [
+                2.0901226363802463,
+                4.846392257212504
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.016706591946617916,
+              "point_drop_pp": -1.6706591946617917,
+              "ci95": [
+                -0.02559698281726518,
+                -0.007793159715868916
+              ],
+              "ci95_pp": [
+                -2.559698281726518,
+                -0.7793159715868916
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": -0.0016374277338890297,
+              "point_drop_pp": -0.16374277338890297,
+              "ci95": [
+                -0.011359939791593705,
+                0.00814849487557625
+              ],
+              "ci95_pp": [
+                -1.1359939791593705,
+                0.814849487557625
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "1": {
+            "macro_auroc": {
+              "point_drop": 0.021140366701823066,
+              "point_drop_pp": 2.1140366701823066,
+              "ci95": [
+                0.015378794341342969,
+                0.026941029578730614
+              ],
+              "ci95_pp": [
+                1.537879434134297,
+                2.6941029578730613
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.03358837662986558,
+              "point_drop_pp": 3.358837662986558,
+              "ci95": [
+                0.02474317145730215,
+                0.04253952400431913
+              ],
+              "ci95_pp": [
+                2.4743171457302147,
+                4.253952400431913
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": 0.006096788783355733,
+              "point_drop_pp": 0.6096788783355733,
+              "ci95": [
+                -0.002085801902116618,
+                0.014637233705529017
+              ],
+              "ci95_pp": [
+                -0.2085801902116618,
+                1.4637233705529016
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.025913467006379642,
+              "point_drop_pp": 2.5913467006379642,
+              "ci95": [
+                0.01574503075845977,
+                0.03641160015006502
+              ],
+              "ci95_pp": [
+                1.574503075845977,
+                3.641160015006502
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.006658563332168854,
+              "point_drop_pp": -0.6658563332168854,
+              "ci95": [
+                -0.013798903549565238,
+                0.00030548070246661635
+              ],
+              "ci95_pp": [
+                -1.3798903549565238,
+                0.030548070246661636
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.04676176442168323,
+              "point_drop_pp": 4.676176442168323,
+              "ci95": [
+                0.029294062299598085,
+                0.06427049824977528
+              ],
+              "ci95_pp": [
+                2.9294062299598087,
+                6.427049824977528
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.018804472398084165,
+              "point_drop_pp": -1.8804472398084164,
+              "ci95": [
+                -0.02853215874059023,
+                -0.008829811691063566
+              ],
+              "ci95_pp": [
+                -2.853215874059023,
+                -0.8829811691063566
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.005966375380695721,
+              "point_drop_pp": 0.5966375380695721,
+              "ci95": [
+                -0.004783741567230233,
+                0.016858072817499677
+              ],
+              "ci95_pp": [
+                -0.47837415672302325,
+                1.6858072817499676
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          },
+          "2": {
+            "macro_auroc": {
+              "point_drop": 0.013336962038030609,
+              "point_drop_pp": 1.3336962038030609,
+              "ci95": [
+                0.008448373419908329,
+                0.018327616112274403
+              ],
+              "ci95_pp": [
+                0.8448373419908329,
+                1.8327616112274403
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.024763096495001413,
+              "point_drop_pp": 2.4763096495001413,
+              "ci95": [
+                0.01685104940880243,
+                0.03264370900333279
+              ],
+              "ci95_pp": [
+                1.685104940880243,
+                3.264370900333279
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": 0.0024886928991405544,
+              "point_drop_pp": 0.24886928991405544,
+              "ci95": [
+                -0.005059804591526012,
+                0.010094047425403607
+              ],
+              "ci95_pp": [
+                -0.5059804591526013,
+                1.0094047425403607
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.01745034747097185,
+              "point_drop_pp": 1.745034747097185,
+              "ci95": [
+                0.00816368049157203,
+                0.02727290703918843
+              ],
+              "ci95_pp": [
+                0.816368049157203,
+                2.7272907039188428
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": 0.0019324269244207493,
+              "point_drop_pp": 0.19324269244207493,
+              "ci95": [
+                -0.005687545409865863,
+                0.009459953938950877
+              ],
+              "ci95_pp": [
+                -0.5687545409865863,
+                0.9459953938950877
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.020050246400618477,
+              "point_drop_pp": 2.0050246400618477,
+              "ci95": [
+                0.007328062731880217,
+                0.03263419358956295
+              ],
+              "ci95_pp": [
+                0.7328062731880217,
+                3.263419358956295
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.013560336423612568,
+              "point_drop_pp": -1.3560336423612567,
+              "ci95": [
+                -0.022534013463532617,
+                -0.004586880047154117
+              ],
+              "ci95_pp": [
+                -2.253401346353262,
+                -0.4586880047154117
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.0051417317911765514,
+              "point_drop_pp": 0.5141731791176551,
+              "ci95": [
+                -0.004381208232082126,
+                0.01475291430330141
+              ],
+              "ci95_pp": [
+                -0.4381208232082126,
+                1.475291430330141
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        },
+        "mean_of_fixed_model_seeds": {
+          "interpretation": "Patient-cluster interval for the mean effect across these fixed checkpoints; it does not estimate variation over model training.",
+          "metrics": {
+            "macro_auroc": {
+              "point_drop": 0.01594451887215354,
+              "point_drop_pp": 1.5944518872153541,
+              "ci95": [
+                0.01113361235123352,
+                0.020834898980999803
+              ],
+              "ci95_pp": [
+                1.1133612351233522,
+                2.0834898980999803
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "NORM": {
+              "point_drop": 0.024980918822079423,
+              "point_drop_pp": 2.4980918822079423,
+              "ci95": [
+                0.01753111833507415,
+                0.03241222590213556
+              ],
+              "ci95_pp": [
+                1.7531118335074152,
+                3.241222590213556
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI": {
+              "point_drop": 0.002858812000602969,
+              "point_drop_pp": 0.28588120006029694,
+              "ci95": [
+                -0.004042420582367144,
+                0.009775404157202868
+              ],
+              "ci95_pp": [
+                -0.4042420582367144,
+                0.9775404157202868
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC": {
+              "point_drop": 0.018470033388949075,
+              "point_drop_pp": 1.8470033388949074,
+              "ci95": [
+                0.009205384559750878,
+                0.027810986857043016
+              ],
+              "ci95_pp": [
+                0.9205384559750878,
+                2.7810986857043014
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "CD": {
+              "point_drop": -0.00042498026732921507,
+              "point_drop_pp": -0.04249802673292151,
+              "ci95": [
+                -0.006873119215740373,
+                0.005950116723831498
+              ],
+              "ci95_pp": [
+                -0.6873119215740373,
+                0.5950116723831498
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "HYP": {
+              "point_drop": 0.03383781041646546,
+              "point_drop_pp": 3.383781041646546,
+              "ci95": [
+                0.020420287541674357,
+                0.04732840237009016
+              ],
+              "ci95_pp": [
+                2.042028754167436,
+                4.7328402370090155
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "MI_vs_other_class_mean": {
+              "point_drop": -0.016357133589438216,
+              "point_drop_pp": -1.6357133589438217,
+              "ci95": [
+                -0.024662289394632338,
+                -0.008019450588978603
+              ],
+              "ci95_pp": [
+                -2.466228939463234,
+                -0.8019450588978603
+              ],
+              "valid_bootstrap_replicates": 10000
+            },
+            "STTC_vs_other_class_mean": {
+              "point_drop": 0.003156893145994414,
+              "point_drop_pp": 0.3156893145994414,
+              "ci95": [
+                -0.006074174245340721,
+                0.012505739056121068
+              ],
+              "ci95_pp": [
+                -0.6074174245340721,
+                1.2505739056121068
+              ],
+              "valid_bootstrap_replicates": 10000
+            }
+          }
+        }
+      }
+    }
+  ]
+}
