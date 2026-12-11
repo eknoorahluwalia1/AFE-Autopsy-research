@@ -8,6 +8,16 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+
+def _condition_label(name: str) -> str:
+    condition = name.removeprefix("clean_").removeprefix("tone60_")
+    if condition == "raw_decimation":
+        return "Raw decimation"
+    cutoff, order = condition.split("_order")
+    return f"{cutoff.replace('hz', ' Hz')}, order {order}"
 
 
 def main() -> None:
@@ -29,9 +39,8 @@ def main() -> None:
     for axis, (scenario, title) in zip(axes, scenarios, strict=True):
         subset = [row for row in rows if row["scenario"] == scenario]
         names = list(dict.fromkeys(row["condition"] for row in subset))
-        reference_margins = [float(row["relative_1pct_margin_pp"]) for row in subset]
-        margin = float(np.mean(reference_margins))
-        axis.axvspan(-margin, margin, color="#e8e8e8", zorder=0, label="Approx. relative 1% margin")
+        margin = float(np.mean([float(row["relative_1pct_margin_pp"]) for row in subset]))
+        axis.axvspan(-margin, margin, color="#e8e8e8", zorder=0)
         axis.axvline(0, color="black", linewidth=1)
         for index, name in enumerate(names):
             for model_seed in (0, 1, 2):
@@ -51,25 +60,43 @@ def main() -> None:
                     marker=markers[model_seed],
                     color=colors[model_seed],
                     s=30,
-                    label=f"Seed {model_seed}" if index == 0 else None,
                     zorder=3,
                 )
-        axis.set_yticks(
-            range(len(names)), [name.replace("clean_", "").replace("tone60_", "") for name in names]
-        )
+        axis.set_yticks(range(len(names)), [_condition_label(name) for name in names])
         axis.invert_yaxis()
         axis.set_title(title)
         axis.axvline(margin, color="gray", linestyle="--", linewidth=0.8)
         axis.axvline(-margin, color="gray", linestyle="--", linewidth=0.8)
         axis.grid(axis="x", alpha=0.2)
-        axis.legend(loc="lower right", fontsize=8)
 
+    legend_handles = [
+        Patch(facecolor="#e8e8e8", label="Approx. relative 1% margin"),
+        *[
+            Line2D(
+                [],
+                [],
+                color=colors[seed],
+                marker=markers[seed],
+                linestyle="None",
+                label=f"Model seed {seed}",
+            )
+            for seed in (0, 1, 2)
+        ],
+    ]
+    fig.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.93),
+        ncol=4,
+        fontsize=9,
+        frameon=False,
+    )
     axes[0].set_ylabel("500 Hz condition decimated to 100 Hz")
     fig.supxlabel(
         "Paired macro-AUROC change vs matched native 100 Hz reference (percentage points)"
     )
-    fig.suptitle("Anti-alias filter comparison; paired patient-cluster 95% CIs")
-    fig.tight_layout(rect=(0, 0.03, 1, 0.9))
+    fig.suptitle("Anti-alias filter comparison on PTB-XL fold 10", y=0.985)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.86))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output, dpi=180, bbox_inches="tight")
     plt.close(fig)

@@ -338,8 +338,33 @@ result from this repository alone establishes device or clinical performance.
 
 ## Anti-alias filter comparison
 
-This run compares fixed clean-trained 100 Hz classifiers on native 100 Hz PTB-XL records with the matched 500 Hz fold-10 records after raw factor-5 decimation or causal Butterworth low-pass filtering. It sweeps 35, 40, and 45 Hz cutoffs and several filter orders. The second scenario adds a synthetic 100 µV peak, 60 Hz differential tone before filtering. That amplitude represents the input-equivalent residual of 100 mV common mode at 60 dB CMRR; it is not measured hardware output.
+This run used fixed clean-trained 100 Hz PTB-XL classifiers and the same 2,158 official fold-10 records (1,877 patient clusters) at 500 Hz and 100 Hz. Each 500 Hz record was either decimated by five directly or passed through a causal Butterworth filter before decimation. All 42 prediction files include the record IDs, patient IDs, labels, and class probabilities. The prediction SHA-256 hashes match between the PVC and the local copy.
 
-The runner checks that 500 Hz and 100 Hz records, patient IDs, and labels match in the official fold-10 order. Filtering uses the existing causal SOS implementation from a zero initial state, matching the simulator behavior and introducing a startup transient at each record boundary. It saves per-seed predictions with record IDs, patient IDs, labels, and probabilities. Paired patient-cluster bootstrap intervals compare each condition with its native-rate reference and raw-decimation control. Intervals are pointwise and are not adjusted for multiple comparisons.
+The second scenario adds a synthetic 100 µV peak, 60 Hz differential tone to the 500 Hz signals. A 100 µV input-equivalent residual corresponds to a synthetic 100 mV peak common-mode tone at 60 dB CMRR. It is not measured AFE output. At 100 Hz, the 60 Hz tone aliases to 40 Hz. The native 100 Hz plus tone run is a matched classifier reference; it does not make a claim about how PhysioNet generated its 100 Hz records.
 
-Run with `python -m analysis.run_antialias_classifier_sweep sweep_antialias_classifier.yaml`, then run `python -m analysis.compare_antialias_classifier_bootstrap --results-dir results/antialias_classifier` and `python figures/gen_fig_antialias_classifier.py --comparisons results/antialias_classifier/comparisons.csv --output figures/antialias_classifier.png`. The checked-in run note records the result and limits.
+### Results
+
+All 18 clean-condition comparisons with native 100 Hz had paired patient-cluster 95% confidence intervals inside the relative 1% macro-AUROC margin. The 15 clean filtered-versus-raw-decimation intervals also stayed inside that margin. Clean-condition AUROC changes were small across this tested grid.
+
+Adding the tone to raw decimation reduced macro AUROC by 3.35 to 4.73 percentage points across seeds, and all three paired intervals excluded zero. Each of the five filters improved macro AUROC over tone-plus-raw-decimation by 2.93 to 4.80 points. All 15 filtered-versus-raw-tone intervals were positive. Compared with the native 100 Hz tone reference, filtered-tone estimates improved by 2.93 to 4.78 points, with all 15 intervals above zero.
+
+| Filter before decimation | Gain at 60 Hz | Gain at 10 Hz |
+|---|---:|---:|
+| 35 Hz, order 4 | -19.91 dB | -0.0002 dB |
+| 40 Hz, order 2 | -8.23 dB | -0.0156 dB |
+| 40 Hz, order 4 | -15.18 dB | -0.0001 dB |
+| 40 Hz, order 8 | -30.10 dB | approximately 0 dB |
+| 45 Hz, order 4 | -11.10 dB | approximately 0 dB |
+
+Each model seed uses the same fold-10 patients, so seed-specific intervals are not independent test sets. The 69 patient-bootstrap comparisons use 10,000 draws each; intervals are pointwise and have no multiple-comparison adjustment. These results select no single hardware filter and do not establish analog-filter performance. They use the project's causal digital filter from a zero initial state, so each record has a startup transient.
+
+![Paired anti-alias filter AUROC changes](figures/antialias_classifier.png)
+
+The complete predictions, results, bootstrap tables, and NRP run metadata are in [`results/antialias_classifier/`](results/antialias_classifier/). The protocol, failed cluster attempts, run details, and limits are in the [run note](notes/runs/2026-12-11-antialias-classifier.md).
+
+Recreate the analysis from the saved predictions with:
+
+```powershell
+python -m analysis.compare_antialias_classifier_bootstrap --results-dir results/antialias_classifier --replicates 10000 --seed 20261211
+python figures/gen_fig_antialias_classifier.py --comparisons results/antialias_classifier/comparisons.csv --output figures/antialias_classifier.png
+```

@@ -38,6 +38,7 @@ def _row(
     replicates: int,
     bootstrap_seed: int,
 ) -> dict[str, Any]:
+    print(f"bootstrap {kind}: {name}, model seed {seed}", flush=True)
     result = compare(first_path, second_path, replicates, bootstrap_seed)
     margin_pp = 0.01 * reference_auroc * 100.0
     low, high = result["ci95_pp"]

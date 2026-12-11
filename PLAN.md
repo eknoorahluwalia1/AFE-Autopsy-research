@@ -74,6 +74,17 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    a pilot. See the [run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md),
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
+8. Anti-alias low-pass filtering before 100 Hz sampling (H3): evaluated fixed
+   clean-trained 100 Hz models on matched 500 Hz fold-10 records after raw
+   decimation and five causal filters, with and without a synthetic 100 µV peak,
+   60 Hz differential tone. All clean-condition paired 95% intervals stayed
+   within the relative 1% macro-AUROC margin. In the tone scenario, all 15
+   filtered-versus-raw intervals were positive, with gains of 2.93–4.80 points;
+   raw tone reduced AUROC by 3.35–4.73 points. This is a synthetic signal study,
+   not a measured analog response. Pointwise intervals are unadjusted. See the
+   [run note](notes/runs/2026-12-11-antialias-classifier.md),
+   [results](results/antialias_classifier/), and
+   [figure](figures/antialias_classifier.png).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
