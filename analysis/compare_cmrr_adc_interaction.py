@@ -17,7 +17,6 @@ from analysis.compare_cmrr_mismatch_bootstrap import (
     _validate_pair,
 )
 
-
 EXPECTED_CMRR_DB = (60.0, 80.0, 100.0, 120.0)
 EXPECTED_Z_B_OHM = (1_000.0, 10_000.0, 100_000.0)
 EXPECTED_ADC_BITS = (6, 8, 16)
@@ -101,8 +100,13 @@ def analyze(
                 prediction = _load_prediction(
                     prediction_dir / f"seed_{model_seed}_condition_{index:03d}.npz"
                 )
-                if prediction["record_ids"].astype(int).tolist() != summary["data"]["record_ids"]:
-                    raise ValueError(f"seed {model_seed}, {name}, {bits}-bit IDs disagree with summary")
+                if (
+                    prediction["record_ids"].astype(int).tolist()
+                    != summary["data"]["record_ids"]
+                ):
+                    raise ValueError(
+                        f"seed {model_seed}, {name}, {bits}-bit IDs disagree with summary"
+                    )
                 conditions[f"{name}_adc_{bits}"] = prediction
 
         reference_prediction = next(iter(conditions.values()))
@@ -194,7 +198,9 @@ def analyze(
             "A negative primary contrast means the 8-bit versus 16-bit AUROC gap "
             "is more unfavorable under the severe simulated CMRR and mismatch condition."
         ),
-        "interval_method": "paired patient-cluster percentile bootstrap, applied separately by model seed",
+        "interval_method": (
+            "paired patient-cluster percentile bootstrap, applied separately by model seed"
+        ),
         "confidence_level": 0.95,
         "replicates_requested": replicates,
         "multiple_comparison_note": (
