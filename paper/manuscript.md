@@ -1,0 +1,144 @@
+# Simulation-Based Robustness of an ECG Acquisition Front End for a Fixed Classifier
+
+**Authors and affiliations:** To be confirmed by the project team
+**Manuscript status:** Internal first draft. No journal or conference format has been selected.
+
+## Abstract
+
+Wearable ECG classifiers operate on signals shaped by electrode coupling, filtering, sampling, and quantization. We used a configurable analog-front-end (AFE) simulator to measure how selected acquisition constraints affect one fixed lead-II classifier, and whether selected findings hold on a second hospital cohort. This was a simulation study, not a hardware evaluation. The main analysis used PTB-XL v1.0.3: 2,158 labeled records from 1,877 patients in the official test fold, with three independently trained one-dimensional ResNet seeds. We report macro area under the receiver operating characteristic curve (AUROC), paired patient-cluster bootstrap intervals, and a relative 1% AUROC margin for selected comparisons.
+
+Several results depended on the failure mode. With a ±5 mV input-referred quantizer, 8-bit conversion stayed within the 1% margin at both 100 and 500 Hz, while 6-bit conversion fell outside it. A separate 7-bit analysis was inconclusive for several seed-specific intervals. A modeled 60 Hz common-mode input with 60 dB CMRR and a 99 kΩ electrode mismatch reduced macro AUROC by 5.38–6.05 percentage points, but the prediction that this condition consistently hurts more than 6-bit quantization was not established. Recorded noise effects varied by source and SNR: at 18 dB, intervals for all tested sources fit inside the margin; at 6 dB, electrode-motion noise exceeded it for every tested assignment and seed. When a synthetic 100 µV peak 60 Hz residual was added before factor-five downsampling, raw decimation lost 3.35–4.73 AUROC points; tested causal anti-alias filters improved the result while preserving clean-condition performance within the margin.
+
+On a mapped subset of 16,787 one-record Ningbo patients, the 8-bit and 6-bit margin results replicated with frozen PTB-XL models. The study identifies sensitivities of this simulated pipeline. It does not establish a cheapest complete AFE, measured device performance, or clinical validity.
+
+## 1. Introduction
+
+An ECG model receives a sampled voltage, not the signal that existed before the acquisition chain. Electrode mismatch can convert common-mode interference into differential voltage. High-pass filtering can change waveform shape. Downsampling can alias out-of-band energy, and quantization can remove small voltage differences. A classifier trained on clean benchmark recordings may respond differently to each of these changes.
+
+PTB-XL provides public 12-lead recordings at 500 Hz and a matched 100 Hz version, with patient-aware folds that are commonly used for training, validation, and held-out evaluation [1, 2]. Recent work has also studied sampling frequency across CNN and transformer models and adaptive ECG preprocessing [8, 9]. Those studies make it especially important to state which model, preprocessing choices, and signal conditions a result covers. The response of one classifier is not a general property of ECG hardware.
+
+This project asks three practical questions. Which selected simulated front-end conditions cause the largest changes in a fixed lead-II classifier? Which tested ADC settings remain close to its clean-signal score? Do selected results hold when recorded noise or a second cohort replaces the original PTB-XL test examples?
+
+We answer these questions with public recordings, a configurable signal-chain simulator, and paired comparisons on identical records. We use a relative 1% AUROC margin as an engineering comparison rule. It is not a clinical equivalence margin. The work models selected effects separately and tests a few interactions. It does not measure a physical device or estimate the cost of a complete AFE.
+
+## 2. Methods
+
+### 2.1. Data and classification task
+
+The primary dataset was PTB-XL v1.0.3 [1, 2]. The project loader retained 21,388 records with at least one usable diagnostic superclass label. The primary test analysis used the official fold 10: 2,158 records grouped into 1,877 patients. Inputs were 10-second lead-II signals. The 500 Hz analyses used the high-rate waveform files; the 100 Hz ADC analysis used the matched low-rate files and a separately trained model.
+
+The target was multilabel classification of five PTB-XL diagnostic superclasses: normal ECG (NORM), myocardial infarction (MI), ST/T change (STTC), conduction disturbance (CD), and hypertrophy (HYP). The official folds 1–8 were used for training, fold 9 for model selection, and fold 10 for final evaluation. No fold-10 examples were used for fitting or checkpoint selection.
+
+For the external-cohort analysis, we used lead II from the Ningbo First Hospital subset of PhysioNet ECG Arrhythmia v1.0.0 [4, 5]. Challenge annotation mappings were used to construct approximate superclass labels. We retained 16,787 records from 16,787 patients with at least one mapped target; 18,118 records had no mapped target. One source record corresponded to each retained patient. The models remained frozen from PTB-XL: no Ningbo examples were used for training, calibration, or threshold selection.
+
+Recorded-artifact tests used the three noise sources in the MIT-BIH Noise Stress Test Database (NSTDB): baseline wander, electrode motion, and muscle artifact [3]. Its three source recordings were divided into 10-second windows, resampled from 360 to 500 Hz, and assigned to ECGs in five shuffled passes. The five passes reuse and permute the same source recordings; they are not five independent artifact sessions.
+
+### 2.2. Classifier and metrics
+
+The classifier was a single-channel one-dimensional ResNet with a 32-channel convolutional stem, three residual stages with 32, 64, and 128 channels, global average pooling, dropout, and five independent output logits. Each seed was trained with weighted binary cross-entropy and AdamW (learning rate 0.001, weight decay 0.0001, batch size 32), for at most 20 epochs with patience 5. The checkpoint with the best fold-9 macro AUROC was evaluated on fold 10. Seeds were 0, 1, and 2. The 100 Hz baseline was trained separately with the same split and training configuration.
+
+Macro AUROC was the primary metric. Macro F1 used a fixed probability threshold of 0.5. AUROC losses are reported in percentage points (pp). For selected ADC comparisons, the engineering margin was 1% of the matching clean model AUROC, about 0.85 pp at these baselines. A result inside that margin does not imply equal clinical utility or safe device performance.
+
+Most robustness sweeps evaluated the matching clean-trained checkpoint on corrupted inputs. The high-pass recovery analysis trained new models on filtered folds 1–8 and selected them on filtered fold 9. The denoiser was also trained on folds 1–8, selected by waveform reconstruction error on fold 9, and evaluated through the corresponding fixed clean-trained classifier.
+
+### 2.3. Simulated acquisition conditions
+
+The configurable signal chain models selected acquisition effects in software. Unless specified otherwise, classifiers were fixed and received one lead. The following experiments are reported:
+
+- **High-pass filtering:** fixed-model evaluations used cutoffs of 0.05, 0.5, 0.67, and 1.0 Hz. The 1.0 Hz recovery and denoiser pilots used the project's first-order high-pass condition.
+- **CMRR and electrode mismatch:** a 100 mV, 60 Hz common-mode sinusoid was passed through a simplified electrode divider and amplifier model. The grid used CMRR values of 60, 80, 100, and 120 dB; one electrode impedance was fixed at 1 kΩ and the other at 1, 10, or 100 kΩ. The resulting maximum mismatch was 99 kΩ. The classifier test used a 16-bit ADC and no additional amplifier noise or analog filtering.
+- **ADC resolution:** uniform quantizers used 6, 8, 10, 12, or 16 bits with an input-referred range of ±5 mV. Separate 100 and 500 Hz models were used. A follow-up tested 7 bits. ADC cost analysis used bit rate and a conversion-energy index; the index assumes conversion energy doubles per added bit and is not a measured power result.
+- **Recorded noise:** NSTDB windows were mean-centered, then scaled by one factor per condition to reach a pooled 6, 12, or 18 dB SNR relative to mean-centered ECG power. Noise was added after resampling to the model input grid. Individual ECGs therefore did not all have the same SNR. This test does not include a filter, clipping, or ADC interaction unless specifically stated.
+- **Recorded-noise and ADC interaction:** an 8-bit, ±5 mV quantizer was applied in follow-up comparisons with recorded noise. The PTB-XL analysis used 12 dB conditions. The Ningbo analysis used the same selected recorded-noise and ADC comparison with frozen models.
+- **Downsampling and anti-alias filtering:** 500 Hz signals were reduced to 100 Hz by a factor of five. Raw decimation was compared with causal Butterworth filters at 35 Hz (order 4), 40 Hz (orders 2, 4, and 8), and 45 Hz (order 4). A synthetic 100 µV peak 60 Hz residual was used to test alias sensitivity. The tone is an equivalent input residual for a simulation, not a measured AFE output. Filters used zero initial state, so a record-start transient is part of the tested implementation.
+- **Digital low-pass sensitivity:** a separate sweep applied digital low-pass cutoffs of 40, 60, 80, 100, and 150 Hz while keeping the model input at 500 Hz. This tests classifier sensitivity to filtering; it does not test rejection of aliases during 100 Hz sampling.
+
+### 2.4. Uncertainty and comparisons
+
+For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction used 5,000 draws per contrast. The initial single-assignment recorded-noise run used 2,000 draws. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
+
+The reported 95% intervals are pointwise. No adjustment was made for the number of cutoffs, sources, assignments, SNRs, seeds, or other contrasts examined. Accordingly, isolated intervals that exclude zero should be treated as exploratory, especially in the larger grids.
+
+## 3. Results
+
+### 3.1. Clean reference and comparison model
+
+At 500 Hz, the clean ResNet achieved mean fold-10 macro AUROC 0.8533 (seed SD 0.0007) and macro F1 0.6309 (SD 0.0051). At 100 Hz, the separately trained clean models achieved macro AUROC 0.8518 (SD 0.0010) and macro F1 0.6236 (SD 0.0024). These standard deviations describe variation across three training seeds on the same test fold.
+
+A deterministic Pan–Tompkins-style feature and logistic-regression baseline scored 0.8009 macro AUROC and 0.5802 macro F1 on the same 500 Hz fold. This is a benchmark comparison, not evidence that the ResNet is preferable for every device or task.
+
+### 3.2. Filtering, quantization, and electrode mismatch
+
+The mean macro-AUROC losses for 0.5, 0.67, and 1.0 Hz high-pass cutoffs were 0.41, 0.76, and 1.59 pp, respectively. The 1 Hz condition scored 0.8373 macro AUROC and 0.6112 macro F1, compared with 0.8533 and 0.6309 for the clean model. A separate 500 Hz digital low-pass sweep had a maximum point-estimate loss of 0.305 pp at 40 Hz; all 15 seed-specific intervals were inside the relative 1% margin. These digital low-pass results do not establish anti-alias performance.
+
+For the ±5 mV quantizer, 8 bits was the lowest tested setting whose paired patient-bootstrap intervals stayed within the 1% AUROC margin at both 100 and 500 Hz. All tested 6-bit intervals fell below the margin. The 8-bit result also held on the Ningbo mapped subset: every seed-specific 8-bit interval was inside the margin, while every 6-bit interval was below it. The separate 7-bit point estimates were inside the margin, but intervals were inconclusive for one of three seeds at 100 Hz and two of three seeds at 500 Hz. Thus 8 bits is the coarsest tested setting with consistent interval support in these experiments, not a general minimum ADC specification.
+
+At 60 dB CMRR and 99 kΩ mismatch, the modeled 100 mV common-mode condition reduced macro AUROC by 5.38, 6.05, and 5.42 pp across the three seeds. At 80 dB CMRR or higher, drops were near zero across the tested mismatch values. At 60 dB, increasing mismatch from 0 to 99 kΩ added about 0.97–1.29 pp of loss. However, the claim that this severe CMRR condition consistently hurts more than 6-bit quantization was not established: only one seed's paired interval for that comparison excluded zero. The result depends on the simplified impedance model and the selected common-mode amplitude.
+
+### 3.3. Recorded noise and its interaction with ADC quantization
+
+Recorded-noise effects depended on source and SNR. At 18 dB pooled SNR, all tested patient-cluster intervals for baseline wander, electrode motion, and muscle artifact were inside the relative 1% margin across the five assignments. At 6 dB, all 15 electrode-motion intervals were beyond the margin; muscle artifact also reduced AUROC in all 15 comparisons, with five intervals beyond the margin. At 12 dB, electrode-motion intervals were below zero for all assignments and seeds, but 13 of 15 did not resolve whether the loss exceeded the 1% margin. The five assignments are alternative permutations of the same recordings, so they do not measure between-session variation.
+
+In the PTB-XL 12 dB recorded-noise × 8-bit analysis, 43 of 45 AUROC interaction intervals included zero. The two intervals excluding zero were both for muscle artifact and one model seed. All 45 macro-F1 intervals included zero. Point-estimate AUROC interactions ranged from −0.071 to +0.199 pp. These are pointwise findings from one test fold and one SNR.
+
+On Ningbo, the mean AUROC interaction was −0.070 pp for baseline wander, −0.030 pp for electrode motion, and −0.088 pp for muscle artifact. Seventeen of 45 seed-by-assignment intervals excluded zero, all with negative estimates, but all 45 remained inside the approximately 0.85 pp margin. The largest noise-only loss was 0.763 pp for electrode motion; the extra 8-bit quantization effect in that condition was 0.049 pp. The combination of frozen PTB-XL models and mapped Ningbo labels limits the interpretation of this external check.
+
+### 3.4. Downsampling and the synthetic residual-tone test
+
+Under clean conditions, all 18 comparisons of candidate anti-alias filters with native 100 Hz inputs stayed inside the 1% AUROC margin. All 15 filtered-versus-raw clean comparisons also stayed inside the margin.
+
+With the synthetic 100 µV peak 60 Hz residual present before factor-five downsampling, raw decimation reduced macro AUROC by 3.35–4.73 pp across seeds; all three paired intervals excluded zero. The tested causal filters improved the raw-tone result by 2.93–4.80 pp, and improved it by 2.93–4.78 pp relative to the native-100-Hz tone condition. Their measured 60 Hz attenuation in this simulation was 8.23–30.10 dB, while the gain change at 10 Hz was at most 0.016 dB. These results show a risk from unfiltered decimation under this synthetic residual. They do not identify an optimal analog filter or show the residual level produced by physical hardware.
+
+### 3.5. Retraining and denoising
+
+Retraining on 1 Hz high-pass signals improved macro AUROC relative to evaluating the clean-trained model on those same filtered inputs for all three seeds in the PTB-XL patient-cluster analysis. The seed-specific AUROC gains were 1.29–2.48 pp, and all three 95% intervals were above zero. The recovery signal was smaller on the Ningbo subset: the frozen PTB-XL retrained models exceeded the fixed clean-trained model by 0.57–1.20 pp across seeds, with all three intervals above zero. This comparison still uses a single lead and mapped labels.
+
+The denoiser's mean seed-specific recovery was 0.560 of the clean-to-corrupted AUROC gap. Its 95% patient-bootstrap interval was 0.328–0.747, so the interval includes the pilot threshold of 0.5. Mean AUROC improved by 0.882 pp over raw 1 Hz high-pass input, but denoised macro F1 was 2.345 pp below clean. This is a mixed pilot result, not confirmation that a small denoiser recovers most of the loss.
+
+## 4. Discussion
+
+The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
+
+The sampling result has a practical interpretation: reducing sample rate can be inexpensive in data rate, but decimation should be treated as a filtering operation. A digital low-pass sensitivity sweep at a fixed 500 Hz output does not answer whether out-of-band energy will alias into a 100 Hz stream. The separate anti-alias test addresses that mechanism, although its tone amplitude was synthetic.
+
+The ADC sweep supports 8-bit quantization under a ±5 mV input range for this one-lead task. The extra 7-bit test is useful because its point estimates alone would suggest a lower resolution might work, while its uncertainty intervals do not consistently meet the margin. Neither result includes front-end noise, drift, electrode offsets, clipping under a broader population, ADC nonlinearity, or device-specific power measurements. The modeled CMRR result also shows that a nominal resolution number does not summarize all acquisition risks.
+
+The external analysis is a useful check, but it is not a new-model validation study. The Ningbo cohort was filtered to records with one of five approximate mapped labels, and the PTB-XL models were frozen. In particular, only 165 retained records had an MI label. Macro-AUROC gives that class equal weight to classes with many more positives. The result should be read as transfer evidence for the tested subset and label mapping.
+
+The project question originally included the cheapest complete AFE that stayed close to clean performance. The experiments do not answer that question yet. The ADC analysis compares bit rate and a relative conversion-energy index. A separate price shortlist uses dated one-piece component prices. Neither includes a measured AFE, complete bill of materials, system power, area, or verified analog performance. The results therefore support design constraints to test in hardware, not a bill-of-materials recommendation.
+
+## 5. Limitations
+
+This study has several limits that affect how far the conclusions can be generalized.
+
+1. The principal classifier experiments use one ECG lead, one official PTB-XL test fold, and three model seeds. The patient bootstrap estimates uncertainty over patients represented by that fold, conditional on its model, labels, and input conditions. It does not replace new acquisition sites or test splits.
+2. The AFE is simulated. The electrode divider, CMRR response, filter behavior, and equivalent residual tone were not validated against built hardware. We did not measure power, area, price for a complete circuit, or performance on a wearable device.
+3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR, and the recorded-noise tests are not a complete analog-filter/ADC interaction study.
+4. Ningbo labels were constructed from public challenge mappings. The models were frozen from PTB-XL, and the retained cohort is an annotated subset rather than an unselected clinical population.
+5. The relative 1% AUROC margin is an engineering rule. It has not been tied to clinical outcomes or a user requirement. Most intervals are pointwise with no correction across the many exploratory contrasts.
+6. The denoiser, 7-bit ADC, and severe CMRR comparisons remain inconclusive or mixed. The study should report these results as such rather than selecting only favorable point estimates.
+
+## 6. Data, code, and declarations
+
+**Data availability:** PTB-XL v1.0.3, the ECG Arrhythmia/Ningbo dataset, and MIT-BIH NSTDB are available through PhysioNet under their dataset terms [2, 3, 5]. This study does not redistribute source recordings.
+
+**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). The corresponding experiment records are currently in draft pull requests #20–#30 and should be merged and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
+
+**Ethics and consent:** The analysis used existing public datasets and did not recruit participants or collect new signals. The team should confirm any institutional determination and the target venue's required ethics wording before submission.
+
+**Funding, conflicts of interest, and author contributions:** To be completed by the project team.
+
+## References
+
+1. Wagner P, Strodthoff N, Bousseljot RD, et al. PTB-XL, a large publicly available electrocardiography dataset. *Scientific Data*. 2020;7:154. [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6).
+2. Wagner P, Strodthoff N, Bousseljot RD, et al. PTB-XL, a large publicly available electrocardiography dataset, version 1.0.3. PhysioNet. [doi:10.13026/kfzx-aw45](https://doi.org/10.13026/kfzx-aw45).
+3. Moody GB, Muldrow WE, Mark RG. A noise stress test for arrhythmia detectors. *Computers in Cardiology*. 1984;11:381–384. See also the [MIT-BIH Noise Stress Test Database](https://physionet.org/content/nstdb/1.0.0/).
+4. Zheng J, Zhang J, Danioko S, Yao H, Guo H, Rakovski C. A 12-lead electrocardiogram database for arrhythmia research covering more than 10,000 patients. *Scientific Data*. 2020;7:48. [doi:10.1038/s41597-020-0386-x](https://doi.org/10.1038/s41597-020-0386-x).
+5. Zheng J, Guo H, Chu H. ECG Arrhythmia, version 1.0.0. PhysioNet. [doi:10.13026/wgex-er52](https://doi.org/10.13026/wgex-er52).
+6. Pan J, Tompkins WJ. A real-time QRS detection algorithm. *IEEE Transactions on Biomedical Engineering*. 1985;32(3):230–236. [doi:10.1109/TBME.1985.325532](https://doi.org/10.1109/TBME.1985.325532).
+7. Reyna MA, Kiarashi Y, Elola A, et al. Will Two Do? Varying Dimensions in Electrocardiography: The PhysioNet/Computing in Cardiology Challenge 2021. *Computing in Cardiology*. 2021;48. [doi:10.22489/CinC.2021.134](https://doi.org/10.22489/CinC.2021.134).
+8. Freedman C, Hassan SZ, Alvarez M, et al. Sampling frequency has architecture-dependent effects on electrocardiogram deep learning classification: convolutional neural networks are robust, whereas transformers benefit modestly. *Heart Rhythm*. 2026. [doi:10.1016/j.hrthm.2026.07.045](https://doi.org/10.1016/j.hrthm.2026.07.045).
+9. Yanık H. Homeostasis-inspired, quality-adaptive preprocessing for multi-label ECG diagnosis: a pre-registered multi-objective evolutionary study with negative findings and falsifiable design principles. *Biomimetics*. 2026;11(10):744. [doi:10.3390/biomimetics11100744](https://doi.org/10.3390/biomimetics11100744).
+
+---
+**Internal review note:** This first draft needs author and affiliation confirmation, a target venue, a final pass against the merged experiment artifacts, and a team decision about whether the paper will stay explicitly simulation-only or add hardware measurements.
