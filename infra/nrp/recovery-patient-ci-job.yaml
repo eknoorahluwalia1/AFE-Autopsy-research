@@ -25,6 +25,7 @@ spec:
                     operator: NotIn
                     values:
                       - no-known-faulty-node
+                      - ry-gpu-08.sdsc.optiputer.net
       initContainers:
         - name: install-sync-bundle
           image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
