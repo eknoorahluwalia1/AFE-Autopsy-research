@@ -63,7 +63,7 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
    [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and classifier performance under recorded noise.
+   validation is component-specific cost data.
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -74,6 +74,20 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    a pilot. See the [run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md),
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
+8. Recorded-noise classifier validation and ADC interaction: the fixed models
+   were evaluated with three MIT-BIH NSTDB sources across five window
+   assignments and 6, 12, and 18 dB pooled SNR. The follow-up at 12 dB adds an
+   8-bit, ±5 mV ADC and estimates the patient-cluster noise-by-ADC interaction
+   from four paired conditions. Of 45 macro-AUROC intervals, 43 included zero;
+   the two exclusions were within one model seed and one noise source. All 45
+   macro-F1 intervals included zero. Assignments reuse the same NSTDB windows,
+   and model seeds share the PTB-XL fold, so these are conditional patient
+   intervals rather than independent session or cohort replicates. See the
+   [interaction run note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+   [aggregate results](analysis/recorded_noise_adc_interaction.json), and
+   [figure](figures/recorded_noise_adc_interaction.png). The interaction is
+   small at this tested setting; the broader comparison remains limited to one
+   test fold, lead, classifier family, and three noise sources.
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
@@ -95,10 +109,14 @@ power, area, and price data remain open.
 - SQNR about 6.02 N + 1.76 dB
 - Filter frequency responses match design (unit tests)
 - Simulated vs recorded noise: completed the waveform-level PSD comparison on
-  all three MIT-BIH NSTDB noise records. See the
-  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits. The simulated CMRR and electrode-mismatch classifier stress test is
-  complete; the classifier stress test using recorded NSTDB noise remains open.
+  all three MIT-BIH NSTDB noise records. The matched-SNR classifier robustness
+  sweep and 12 dB noise-by-ADC follow-up are complete. See the
+  [waveform run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
+  calibration limits and the
+  [interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md)
+  for the conditional patient intervals. The simulated CMRR and
+  electrode-mismatch classifier stress test is also complete. Actual component
+  power, area, and price data remain open.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).

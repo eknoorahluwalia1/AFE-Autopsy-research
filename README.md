@@ -329,6 +329,35 @@ a clear difference. H1 is therefore not established across seeds. The earlier
 
 ![Seed-specific macro-AUROC drops under common-mode mains](figures/ptbxl_cmrr_mismatch_100mv.png)
 
+## Recorded noise × ADC interaction
+
+The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit
+quantization over ±5 mV and three recorded NSTDB noise sources at a pooled
+12 dB SNR. The analysis pairs clean, clean-plus-ADC, noise-only, and
+noise-plus-ADC predictions, then estimates the change in the ADC effect under
+noise. The quantizer step is 39.0625 µV, and none of the samples clipped.
+
+Across the five window assignments and three model seeds, the macro-AUROC
+interaction estimates were small (−0.071 to +0.199 percentage points). Of 45
+patient-cluster 95% intervals, 43 included zero. The other two were for muscle
+artifact and model seed 2 across two assignments. All 45 macro-F1 intervals
+included zero. There was no multiplicity adjustment, so the two exclusions are
+exploratory rather than confirmation of an interaction.
+
+| Noise source | Point-estimate range (pp) | Patient intervals excluding zero |
+|---|---:|---:|
+| Baseline wander (`bw`) | −0.071 to +0.176 | 0/15 |
+| Electrode motion (`em`) | −0.007 to +0.179 | 0/15 |
+| Muscle artifact (`ma`) | −0.025 to +0.199 | 2/15 |
+
+Each interval is conditional on one noise-window assignment and one model seed.
+The five assignments permute the same NSTDB recordings, and the three seeds
+share the same test patients. The interaction appears small at this specific
+12 dB setting; this does not establish behavior at other SNRs, ADC ranges,
+filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+[aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
+[patient-interval figure](figures/recorded_noise_adc_interaction.png).
+
 ## Project plan
 
 See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, and

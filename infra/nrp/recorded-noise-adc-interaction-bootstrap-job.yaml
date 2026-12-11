@@ -1,0 +1,80 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-recorded-noise-adc-interaction-corrected
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 14400
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [no-known-faulty-node]
+                  - key: topology.kubernetes.io/region
+                    operator: In
+                    values: [us-west, us-central, us-east, us-mountain]
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              cd /data/AFE-Autopsy-research
+              python -m pip install -q -r infra/nrp/requirements.txt
+              noise_root=outputs/recorded_noise_robustness_20261210
+              output_root=outputs/recorded_noise_adc_interaction_20261210
+              for seed in 20261209 20261210 20261211 20261212 20261213; do
+                run_dir="$noise_root/assignment_$seed"
+                test -s "$run_dir/results.json"
+                for model_seed in 0 1 2; do
+                  test -s "$run_dir/predictions/seed_${model_seed}_clean.npz"
+                  for source in bw em ma; do
+                    test -s "$run_dir/predictions/seed_${model_seed}_${source}_12.0db.npz"
+                  done
+                done
+              done
+              for model_seed in 0 1 2; do
+                test -s "$output_root/predictions/adc8_clean/seed_${model_seed}.npz"
+                for seed in 20261209 20261210 20261211 20261212 20261213; do
+                  for source in bw em ma; do
+                    test -s "$output_root/predictions/assignment_${seed}/seed_${model_seed}_${source}_12.0db_adc8.npz"
+                  done
+                done
+              done
+              python -u /experiment/recorded_noise_adc_interaction.py \
+                --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+                --nstdb /data/recorded-noise-classifier/nstdb \
+                --baseline-dir outputs/baseline_clean \
+                --data-cache outputs/ptbxl_cache \
+                --noise-results-root "$noise_root" \
+                --predictions-dir "$output_root/predictions" \
+                --output "$output_root/results_corrected.json" \
+                --assignment-seeds 20261209 20261210 20261211 20261212 20261213 \
+                --sources bw em ma --replicates 5000 --bootstrap-seed 20261216 \
+                --device cpu --batch-size 64 --reuse-predictions
+          env:
+            - {name: PYTHONPATH, value: /data/AFE-Autopsy-research}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: OPENBLAS_NUM_THREADS, value: "2"}
+            - {name: MKL_NUM_THREADS, value: "2"}
+          resources:
+            requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 12Gi}
+            limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 12Gi}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+            - {name: experiment, mountPath: /experiment, readOnly: true}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
+        - name: experiment
+          configMap:
+            name: afe-recorded-noise-adc-interaction
+            items:
+              - {key: recorded_noise_adc_interaction.py, path: recorded_noise_adc_interaction.py}
