@@ -412,3 +412,35 @@ See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, a
 validation limits. The paper is a simulation study. Simulated-noise realism and
 hardware cost estimates will need to be reported with their assumptions, and no
 result from this repository alone establishes device or clinical performance.
+
+## Recorded-noise assignment and SNR robustness
+
+The recorded-noise classifier follow-up covers five NSTDB window assignments,
+three pooled SNRs, and three fixed model seeds on the same 2,158 PTB-XL fold-10
+records. This tests sensitivity to the assigned windows and noise strength. It
+does not add independent NSTDB recording sessions.
+
+| Noise source | SNR (dB) | Observed Δ macro AUROC (pp) | Within / below margin / inconclusive |
+|---|---:|---:|---:|
+| Baseline wander | 6 | -0.38 to +0.13 | 15 / 0 / 0 |
+| Baseline wander | 12 | -0.16 to +0.09 | 15 / 0 / 0 |
+| Baseline wander | 18 | -0.08 to +0.04 | 15 / 0 / 0 |
+| Electrode motion | 6 | -3.15 to -1.91 | 0 / 15 / 0 |
+| Electrode motion | 12 | -0.97 to -0.47 | 2 / 0 / 13 |
+| Electrode motion | 18 | -0.27 to -0.06 | 15 / 0 / 0 |
+| Muscle artifact | 6 | -1.65 to -0.82 | 0 / 5 / 10 |
+| Muscle artifact | 12 | -0.39 to -0.02 | 15 / 0 / 0 |
+| Muscle artifact | 18 | -0.07 to +0.11 | 15 / 0 / 0 |
+
+At 12 dB, electrode motion lowered AUROC in all 15 assignment/model-seed
+comparisons, though 13 patient intervals were inconclusive against the relative
+1% margin. At 6 dB, all 15 electrode-motion intervals confirmed a loss beyond
+that margin. All 45 intervals at 18 dB stayed within it.
+
+![Recorded-noise AUROC changes across SNRs and window assignments](figures/recorded_noise_snr_assignment_robustness.png)
+
+The plotted bars show the min–max across five window assignments, not
+confidence intervals. The [aggregate patient-bootstrap results](analysis/recorded_noise_robustness_patient_bootstrap.json),
+[run note](notes/runs/2026-12-10-recorded-noise-robustness.md), and
+[vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
+the method and limits.
