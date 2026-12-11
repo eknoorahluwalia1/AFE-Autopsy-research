@@ -124,6 +124,16 @@ case "$phase" in
       --output-dir outputs/sweep_adc_bits_100hz \
       --device cuda)
     ;;
+  antialias-classifier)
+    log_dir=results/antialias_classifier_logs
+    command=(python -u analysis/run_antialias_classifier_sweep.py sweep_antialias_classifier.yaml \
+      --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache-500hz outputs/ptbxl_cache \
+      --data-cache-100hz outputs/ptbxl_cache_100hz \
+      --baseline-dir outputs/baseline_clean_100hz \
+      --output-dir outputs/antialias_classifier \
+      --device cuda)
+    ;;
   digital-denoiser)
     log_dir=results/digital_denoiser_logs
     command=(python -u train_denoiser.py digital_denoiser.yaml \

@@ -114,3 +114,4 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Honesty rules and risks
 Simulated noise may not match real noise (compare to NST, report weak spots). Official PTB-XL folds only. Disproved hypotheses are findings; report all four verdicts. Check literature before claiming novelty. Check Exea Labs terms before heavy MI300X runs. No hardware purchases.
+

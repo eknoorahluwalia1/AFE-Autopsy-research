@@ -1,0 +1,100 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-antialias-classifier
+  namespace: cms-ml
+  labels:
+    app: afe-antialias-classifier
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 86400
+  template:
+    metadata:
+      labels:
+        app: afe-antialias-classifier
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - no-known-faulty-node
+      containers:
+        - name: runner
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/bash", "-lc"]
+          args:
+            - |
+              set -euo pipefail
+              repo_dir=/data/AFE-Autopsy-research
+              if ! command -v git >/dev/null 2>&1; then
+                apt-get update
+                apt-get install -y --no-install-recommends git
+                rm -rf /var/lib/apt/lists/*
+              fi
+              git config --global --add safe.directory "$repo_dir"
+              sync_commit=$(tr -d '\r\n' < "${SYNC_COMMIT_FILE:?SYNC_COMMIT_FILE must be set}")
+              git -C "$repo_dir" fetch "${SYNC_BUNDLE:?SYNC_BUNDLE must be set}" HEAD
+              git -C "$repo_dir" update-ref HEAD "$sync_commit"
+              git -C "$repo_dir" reset --hard HEAD
+              printf '%s\n' "$sync_commit" > "$repo_dir/.synced_ref"
+              unset SYNC_BUNDLE SYNC_COMMIT SYNC_COMMIT_FILE
+              exec /bin/bash "$repo_dir/infra/nrp/runner.sh"
+          env:
+            - name: PHASE
+              value: antialias-classifier
+            - name: SYNC_BUNDLE
+              value: /data/AFE-Autopsy-research/.nrp-antialias-transfer/antialias-classifier.bundle
+            - name: SYNC_COMMIT_FILE
+              value: /data/AFE-Autopsy-research/.nrp-antialias-transfer/antialias-classifier.commit
+            - name: IMAGE_REF
+              value: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+            - name: OMP_NUM_THREADS
+              value: "2"
+            - name: MKL_NUM_THREADS
+              value: "2"
+            - name: OPENBLAS_NUM_THREADS
+              value: "2"
+            - name: NUMEXPR_NUM_THREADS
+              value: "2"
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          resources:
+            requests:
+              cpu: "2"
+              memory: 16Gi
+              ephemeral-storage: 20Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "2"
+              memory: 16Gi
+              ephemeral-storage: 20Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: project-data
+              mountPath: /data
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: project-data
+          persistentVolumeClaim:
+            claimName: afe-autopsy-data
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi

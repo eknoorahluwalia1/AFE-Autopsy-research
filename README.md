@@ -335,3 +335,11 @@ See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, a
 validation limits. The paper is a simulation study. Simulated-noise realism and
 hardware cost estimates will need to be reported with their assumptions, and no
 result from this repository alone establishes device or clinical performance.
+
+## Anti-alias filter comparison
+
+This run compares fixed clean-trained 100 Hz classifiers on native 100 Hz PTB-XL records with the matched 500 Hz fold-10 records after raw factor-5 decimation or causal Butterworth low-pass filtering. It sweeps 35, 40, and 45 Hz cutoffs and several filter orders. The second scenario adds a synthetic 100 µV peak, 60 Hz differential tone before filtering. That amplitude represents the input-equivalent residual of 100 mV common mode at 60 dB CMRR; it is not measured hardware output.
+
+The runner checks that 500 Hz and 100 Hz records, patient IDs, and labels match in the official fold-10 order. Filtering uses the existing causal SOS implementation from a zero initial state, matching the simulator behavior and introducing a startup transient at each record boundary. It saves per-seed predictions with record IDs, patient IDs, labels, and probabilities. Paired patient-cluster bootstrap intervals compare each condition with its native-rate reference and raw-decimation control. Intervals are pointwise and are not adjusted for multiple comparisons.
+
+Run with `python analysis/run_antialias_classifier_sweep.py sweep_antialias_classifier.yaml`, then run `python analysis/compare_antialias_classifier_bootstrap.py --results-dir results/antialias_classifier` and `python figures/gen_fig_antialias_classifier.py --comparisons results/antialias_classifier/comparisons.csv --output figures/antialias_classifier.png`. The checked-in run note records the result and limits.
