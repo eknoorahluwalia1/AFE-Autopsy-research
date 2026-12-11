@@ -311,6 +311,59 @@ and the run details are in
 
 ![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
 
+### Component-level cost reference
+
+The ADC cost curve above used a bit-depth energy proxy. This section adds a dated
+component snapshot for one ECG front end, one separate instrumentation amplifier,
+and three ADCs whose nominal resolutions match the existing 8-, 12-, and 16-bit
+simulation settings. Prices are DigiKey US one-piece listings checked on
+2026-12-10. They exclude shipping, tax, duties, and reel fees. The source data and
+reproduction script are in
+[analysis/component_cost_reference_points.json](analysis/component_cost_reference_points.json)
+and [analysis/plot_component_cost_frontier.py](analysis/plot_component_cost_frontier.py).
+
+| Function | Part | Datasheet reference | Typical power reference | Package body area | One-piece price |
+|---|---|---|---:|---:|---:|
+| ECG front end | [AD8232ACPZ-R7](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf) | 80 dB CMRR from DC to 60 Hz | 170 µA at 3 V, or 0.51 mW estimated | 16.0 mm² | [$5.49](https://www.digikey.com/en/products/detail/analog-devices-inc/AD8232ACPZ-R7/3758432) |
+| Instrumentation amplifier | [INA333AIDGKT](https://www.ti.com/product/INA333) | At least 100 dB CMRR at gain ≥ 10 | 50 µA at 3 V, or 0.15 mW estimated | 14.7 mm² | [$6.82*](https://www.digikey.com/en/products/detail/texas-instruments/INA333AIDGKT/1888785) |
+| 8-bit ADC | [ADS7830IPWR](https://www.ti.com/lit/ds/symlink/ads7830.pdf) | Up to 70 kSPS; up to 2.5 kSPS in standard I²C mode | 0.18 mW in standard I²C mode | 32.0 mm² | [$4.57](https://www.digikey.com/en/products/detail/texas-instruments/ADS7830IPWR/2254775) |
+| 12-bit ADC | [ADS1015IDGST](https://www.ti.com/lit/ds/symlink/ads1015.pdf) | Up to 3.3 kSPS | 150 µA continuous mode, or 0.45 mW estimated at 3 V | 14.7 mm² | [$4.10](https://www.digikey.com/en/products/detail/texas-instruments/ADS1015IDGST/2174980) |
+| 16-bit ADC | [ADS1115IDGST](https://www.ti.com/lit/ds/symlink/ads1115.pdf) | Up to 860 SPS | 150 µA continuous mode, or 0.45 mW estimated at 3 V | 14.7 mm² | [$7.06](https://www.digikey.com/en/products/detail/texas-instruments/ADS1115IDGST/2123284) |
+
+The amplifier power estimates multiply the listed typical supply current by 3.0 V.
+The ADS1015 and ADS1115 estimates use their continuous-conversion current times
+3.0 V; single-shot operation can draw less average power. The ADS7830 value is a
+datasheet figure for a different I²C operating mode. These power figures are
+therefore not a like-for-like system comparison. Package area is the package body
+only. It excludes PCB pads, spacing, filters, gain-setting resistors, references,
+protection, electrodes, the processor, memory, and the battery. The AD8232 is an
+ECG front end with integrated support circuitry; the INA333 is only an
+instrumentation amplifier, so their chip prices do not represent equivalent
+complete circuits. *DigiKey showed no INA333 stock at the time of lookup and listed
+expected receipts on December 14 and 16, 2026.
+
+The plot pairs the three ADC parts with the existing ideal-quantizer results at
+100 Hz and 500 Hz. On this one-piece price snapshot, the 12-bit ADC is $0.47
+cheaper than the 8-bit ADC and has a smaller package. The 16-bit ADC costs $2.96
+more than the 12-bit part. The simulated mean macro-AUROC for all three tested
+resolutions is within 1% of the matching clean mean at both rates. The 12-bit and
+16-bit means are almost identical on this fold. This does not show that a real
+ADC part reproduces those model results: the simulation does not include each
+part's input noise, nonlinearity, reference error, actual output-rate settings, or
+digital filter. The ADS1015 and ADS1115 data rates also do not exactly match both
+model input rates, so a real build would need a part-specific acquisition and
+filtering plan.
+
+The plotted error bars show standard deviation across the three model seeds, not
+patient-level confidence intervals. The earlier 8-bit patient-cluster intervals
+are reported in the ADC bootstrap table above. The 12-bit and 16-bit cost overlay
+uses mean results only. The model-to-source audit is in
+[datasheets.md](datasheets.md). A complete AFE bill of materials and measured
+board power are still open, so this shortlist does not identify the cheapest
+complete design.
+
+![Simulated fold-10 classifier results with representative ADC single-unit prices](figures/component_cost_frontier/ptbxl_adc_component_cost.png)
+
 ## CMRR and electrode mismatch (H1)
 
 The fixed clean-trained classifiers were evaluated on the same 2,158 fold-10

@@ -62,8 +62,14 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
    See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
-   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and classifier performance under recorded noise.
+   [README results](README.md#adc-bit-depth-and-cost-sensitivity). Representative
+   component prices, typical power, and package areas are recorded in
+   [the component cost note](notes/runs/2026-12-10-component-cost-reference.md).
+   The parameter-to-source audit is in [datasheets.md](datasheets.md). The cost
+   note is a reference snapshot, not a complete bill of materials or measured
+   board power. The fixed-model recorded-noise comparison is in
+   [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md), with
+   assignment/SNR sensitivity in [draft PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24).
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -86,8 +92,9 @@ split-level uncertainty. The paired bootstrap path is documented in
 (`bits × sample rate`) and a
 relative conversion-energy proxy normalized to 16 bits at 500 Hz, with energy per
 conversion assumed proportional to `2 ** bits`. This is not measured power. The
-matched 100 Hz and 500 Hz frontier is available in the README. Actual component
-power, area, and price data remain open.
+matched 100 Hz and 500 Hz frontier is available in the README. The component
+note gives representative price, typical power, and package-area references;
+a complete bill of materials and measured board-level power remain open.
 
 ## Validation of the simulator
 - Zero noise + 16 bits + high rate reproduces clean accuracy
@@ -97,8 +104,10 @@ power, area, and price data remain open.
 - Simulated vs recorded noise: completed the waveform-level PSD comparison on
   all three MIT-BIH NSTDB noise records. See the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits. The simulated CMRR and electrode-mismatch classifier stress test is
-  complete; the classifier stress test using recorded NSTDB noise remains open.
+  limits. The fixed-classifier comparison across three recorded sources is in
+  [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md); the
+  five-assignment/SNR follow-up is in [draft PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24).
+  The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
