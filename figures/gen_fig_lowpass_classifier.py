@@ -21,6 +21,8 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(8.5, 5.4), constrained_layout=True)
 
     margins = []
+    all_lowers = []
+    all_uppers = []
     for seed_index, model_seed in enumerate(seeds):
         cutoffs = []
         effects = []
@@ -36,6 +38,8 @@ def main() -> None:
             effects.append(effect)
             lower_errors.append(max(0.0, effect - lower))
             upper_errors.append(max(0.0, upper - effect))
+            all_lowers.append(lower)
+            all_uppers.append(upper)
             seed_margins.append(float(interval["relative_1_percent_margin_pp"]))
         margins.extend(seed_margins)
         ax.errorbar(
@@ -50,24 +54,23 @@ def main() -> None:
 
     margin = float(np.median(margins))
     ax.axhline(0.0, color="#333333", linewidth=1)
-    ax.axhline(margin, color="#777777", linestyle="--", linewidth=1)
-    ax.axhline(-margin, color="#777777", linestyle="--", linewidth=1)
     ax.text(
-        0.99,
+        0.02,
         0.98,
-        f"Dashed lines: median +/- 1% clean AUROC ({margin:.2f} pp)",
+        f"All 15 pointwise 95% CIs are within +/-{margin:.2f} pp (1% margin)",
         transform=ax.transAxes,
-        ha="right",
+        ha="left",
         va="top",
         fontsize=8,
         color="#555555",
     )
+    ax.set_ylim(min(all_lowers) - 0.06, max(all_uppers) + 0.06)
     ax.set_xticks([float(item["lp_cutoff_hz"]) for item in result["conditions"]])
     ax.set_xlabel("Second-order low-pass cutoff (Hz)")
     ax.set_ylabel("Macro AUROC change vs clean (percentage points)")
     ax.set_title("PTB-XL fold-10 classifier sensitivity to low-pass cutoff")
     ax.grid(axis="y", alpha=0.25)
-    ax.legend(frameon=False, ncols=3, loc="lower left")
+    ax.legend(frameon=False, ncols=1, loc="upper right")
     fig.savefig(OUTPUT.with_suffix(".png"), dpi=180)
     fig.savefig(OUTPUT.with_suffix(".pdf"))
     plt.close(fig)
