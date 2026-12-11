@@ -186,6 +186,23 @@ drop, but its macro F1 is slightly below the raw high-pass result. The final
 sample-rate-wide hardware-cost figure still needs matching models at other sample
 rates and component-specific cost data.
 
+## High-pass cutoff sensitivity (H2)
+
+The fixed clean-trained models show increasing mean macro-AUROC loss from 0.5 to 1.0 Hz on official fold 10, but the class pattern does not support H2 as written. MI was less affected than the other classes at those cutoffs. STTC's own loss was above zero at 0.67 and 1.0 Hz, but its loss was not shown to be larger than the other classes' loss.
+
+| Cutoff | Macro loss [95% patient CI] | MI minus other-class mean | STTC minus other-class mean |
+| ---: | ---: | ---: | ---: |
+| 0.05 Hz | -0.05 [-0.12, +0.02] pp | -0.05 [-0.19, +0.09] pp | -0.06 [-0.19, +0.08] pp |
+| 0.5 Hz | +0.41 [+0.11, +0.71] pp | -0.93 [-1.47, -0.39] pp | -0.02 [-0.59, +0.54] pp |
+| 0.67 Hz | +0.76 [+0.39, +1.12] pp | -1.16 [-1.82, -0.53] pp | +0.07 [-0.62, +0.75] pp |
+| 1.0 Hz | +1.59 [+1.11, +2.08] pp | -1.64 [-2.47, -0.80] pp | +0.32 [-0.61, +1.25] pp |
+
+Drops are clean minus filtered AUROC; positive values mean a loss. Class contrasts are that class's drop minus the mean drop of the other four classes, so a positive contrast means greater loss for that class. Intervals use 10,000 paired patient-cluster bootstrap resamples of the 2,158 official fold-10 records from 1,877 patients. Estimates average three fixed model seeds. The seeds share the same patients, and class contrasts are exploratory without multiplicity adjustment.
+
+![Per-class fold-10 AUROC loss by high-pass cutoff](figures/highpass_patient_ci.png)
+
+See the [run note](notes/runs/2026-12-10-highpass-patient-bootstrap.md), [aggregate JSON](analysis/highpass_patient_bootstrap.json), and [PDF figure](figures/highpass_patient_ci.pdf). The result is conditional on this fold, lead, cohort, and these fixed checkpoints. It evaluates a simulated filter and does not establish hardware or clinical performance.
+
 ## ADC bit-depth and cost sensitivity
 
 The ADC sweep evaluates the fixed clean-trained model with 6, 8, 10, 12, and 16-bit

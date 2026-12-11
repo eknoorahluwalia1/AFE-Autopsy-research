@@ -9,7 +9,7 @@ Compute: AMD MI300X (ROCm, PyTorch).
 
 ## Hypotheses
 - **H1** Electrode impedance mismatch plus finite CMRR (mains pickup) hurts more than ADC bit depth.
-- **H2** A high-pass cutoff at or above 0.5 Hz distorts the ST segment, so MI and STTC suffer most.
+- **H2 (not supported as stated on official fold 10)** A high-pass cutoff at or above 0.5 Hz distorts the ST segment, so MI and STTC suffer most.
 - **H3** Below some sampling rate and bit depth accuracy collapses; above it, extra hardware buys almost nothing.
 - **H4** A small digital denoiser recovers most of the loss from a low-cost analog chain.
   The initial pilot uses the 1 Hz high-pass condition, trains on paired waveforms from
@@ -74,6 +74,18 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    a pilot. See the [run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md),
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
+
+8. High-pass cutoff sensitivity (H2): the fixed clean-trained models were
+   evaluated at 0.05, 0.5, 0.67, and 1.0 Hz on official fold 10, then compared
+   using 10,000 paired patient-cluster bootstrap resamples. Mean macro-AUROC
+   loss increased from 0.41 pp at 0.5 Hz to 1.59 pp at 1.0 Hz. MI was less
+   affected than the other classes at those cutoffs; STTC's relative-loss
+   contrasts included zero. H2 is not supported as written. The class analysis
+   is exploratory, conditional on the fold and fixed checkpoints, and does not
+   generalize to other sites or establish hardware or clinical performance.
+   See the [run note](notes/runs/2026-12-10-highpass-patient-bootstrap.md),
+   [aggregate output](analysis/highpass_patient_bootstrap.json), and
+   [figure](figures/highpass_patient_ci.png).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The

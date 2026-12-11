@@ -10,12 +10,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
 from afe.chain import AFEConfig
 from data.ptbxl import CLASSES, load_ptbxl
+from figures.gen_fig_highpass_patient_ci import plot_results
 from run import ROOT, _evaluate, _load_models, expand, load_config
 from train_baseline import _device_for
 from train_recovery import _fold_indices, _load_or_create_corrupted_data
@@ -259,58 +259,6 @@ def _save_predictions(
     )
 
 
-def _plot_results(payload: dict[str, Any], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conditions = payload["conditions"]
-    class_names = payload["class_names"]
-    figure, axes = plt.subplots(2, 2, figsize=(11, 7), sharey=True)
-    for axis, condition in zip(axes.flat, conditions, strict=True):
-        metrics = condition["bootstrap"]["mean_of_fixed_model_seeds"]["metrics"]
-        points = [metrics[name]["point_drop_pp"] for name in class_names]
-        lower = [
-            metrics[name]["ci95_pp"][0]
-            for name in class_names
-        ]
-        upper = [
-            metrics[name]["ci95_pp"][1]
-            for name in class_names
-        ]
-        y_positions = np.arange(len(class_names))
-        for index, class_name in enumerate(class_names):
-            color = "#c43c39" if class_name in TARGET_CLASSES else "#276fbf"
-            axis.errorbar(
-                points[index],
-                y_positions[index],
-                xerr=[
-                    [points[index] - lower[index]],
-                    [upper[index] - points[index]],
-                ],
-                fmt="o",
-                color=color,
-                capsize=2.5,
-                markersize=5,
-            )
-        axis.axvline(0.0, color="#555555", linewidth=0.9, linestyle="--")
-        axis.set_title(f"{condition['hp_cutoff_hz']:g} Hz")
-        axis.set_yticks(y_positions, class_names)
-        axis.grid(axis="x", alpha=0.2)
-        axis.set_xlabel("Clean minus filtered AUROC (pp)")
-    figure.suptitle("High-pass filtering: per-class fold-10 AUROC loss")
-    figure.text(
-        0.5,
-        0.01,
-        "Points and 95% bars summarize the mean effect across three fixed checkpoints; "
-        "bars resample patients, not model training.",
-        ha="center",
-        fontsize=8,
-    )
-    figure.tight_layout(rect=(0, 0.04, 1, 0.94))
-    figure.savefig(path, dpi=180, bbox_inches="tight")
-    if path.suffix.lower() == ".png":
-        figure.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
-    plt.close(figure)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "sweep_highpass.yaml")
@@ -529,7 +477,7 @@ def main() -> None:
         json.dumps(result, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    _plot_results(result, args.figure_output)
+    plot_results(result, args.figure_output)
     print(f"Saved aggregate patient intervals to {args.summary_output}", flush=True)
     print(f"Saved figure to {args.figure_output}", flush=True)
 
