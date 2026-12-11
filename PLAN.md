@@ -62,8 +62,12 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
    See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
-   [README results](README.md#adc-bit-depth-and-cost-sensitivity). The next
-   validation is component-specific cost data and classifier performance under recorded noise.
+   [README results](README.md#adc-bit-depth-and-cost-sensitivity). Recorded-noise
+   classifier performance has now been evaluated on PTB-XL and independently on
+   Ningbo; the additional Ningbo ADC interaction is summarized in the
+   [run note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
+   The remaining cost gap is measured power, area, and price for a complete AFE,
+   since the existing conversion-energy curve is only a proxy.
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -96,9 +100,18 @@ power, area, and price data remain open.
 - Filter frequency responses match design (unit tests)
 - Simulated vs recorded noise: completed the waveform-level PSD comparison on
   all three MIT-BIH NSTDB noise records. See the
-  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits. The simulated CMRR and electrode-mismatch classifier stress test is
-  complete; the classifier stress test using recorded NSTDB noise remains open.
+  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
+  calibration limits. Fixed-model classifier stress tests are recorded in the
+  [PTB-XL run note](notes/runs/2026-12-09-recorded-noise-classifier.md). The
+  8-bit ADC interaction was also evaluated on 16,787 Ningbo patients. Its mean
+  interaction was between -0.030 and -0.088 macro-AUROC percentage points across
+  the three recorded sources, and all 45 patient-interval endpoints stayed
+  inside the 0.852-point 1% relative margin. These intervals are conditional on
+  each window assignment and frozen model seed; they do not estimate variation
+  across recording sessions. The Ningbo result uses frozen PTB-XL models and a
+  conservative SNOMED mapping, so it is an independent cohort evaluation rather
+  than a model trained or calibrated on Ningbo. See the
+  [Ningbo interaction run note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
