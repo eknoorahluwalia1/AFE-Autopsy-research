@@ -64,8 +64,9 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
    [README results](README.md#adc-bit-depth-and-cost-sensitivity). Representative
    component prices, typical power, and package areas are recorded in
-   [the component cost note](notes/runs/2026-12-10-component-cost-reference.md);
-   it is a reference snapshot, not a complete bill of materials or measured
+   [the component cost note](notes/runs/2026-12-10-component-cost-reference.md).
+   The parameter-to-source audit is in [datasheets.md](datasheets.md). The cost
+   note is a reference snapshot, not a complete bill of materials or measured
    board power. The fixed-model recorded-noise comparison is in
    [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md), with
    assignment/SNR sensitivity in [draft PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24).

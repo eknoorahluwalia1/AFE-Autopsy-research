@@ -47,6 +47,8 @@ linearity, microcontroller power, and full BOM cost have not been tested here.
 - ADS1015 [TI data sheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf) and [DigiKey listing](https://www.digikey.com/en/products/detail/texas-instruments/ADS1015IDGST/2174980)
 - ADS1115 [TI data sheet](https://www.ti.com/lit/ds/symlink/ads1115.pdf) and [DigiKey listing](https://www.digikey.com/en/products/detail/texas-instruments/ADS1115IDGST/2123284)
 
+The parameter-to-source audit and model limits are in [datasheets.md](../../datasheets.md).
+
 ## Reproducible output
 
 - Component specifications and price snapshot:

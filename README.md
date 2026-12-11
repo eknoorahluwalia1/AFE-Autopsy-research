@@ -357,8 +357,10 @@ filtering plan.
 The plotted error bars show standard deviation across the three model seeds, not
 patient-level confidence intervals. The earlier 8-bit patient-cluster intervals
 are reported in the ADC bootstrap table above. The 12-bit and 16-bit cost overlay
-uses mean results only. A complete AFE bill of materials and measured board power
-are still open, so this shortlist does not identify the cheapest complete design.
+uses mean results only. The model-to-source audit is in
+[datasheets.md](datasheets.md). A complete AFE bill of materials and measured
+board power are still open, so this shortlist does not identify the cheapest
+complete design.
 
 ![Simulated fold-10 classifier results with representative ADC single-unit prices](figures/component_cost_frontier/ptbxl_adc_component_cost.png)
 
