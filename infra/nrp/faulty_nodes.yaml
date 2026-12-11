@@ -1,2 +1,3 @@
 # Add a node here only after recording a CUDA or GPU failure in the run notes.
-FAULTY_NODES: []
+FAULTY_NODES:
+  - ry-gpu-08.sdsc.optiputer.net
