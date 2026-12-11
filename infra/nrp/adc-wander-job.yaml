@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-adc-wander
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 14400
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [no-known-faulty-node]
+                  - key: topology.kubernetes.io/region
+                    operator: In
+                    values: [us-west, us-central, us-east, us-mountain]
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              cd /data/AFE-Autopsy-research
+              pip install -q -r infra/nrp/requirements.txt
+              python -u /experiment/sweep_adc_wander.py \
+                --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache \
+                --nstdb /data/recorded-noise-classifier/nstdb \
+                --baseline-dir outputs/baseline_clean \
+                --output outputs/adc-wander-range --device cuda
+          env:
+            - {name: PYTHONPATH, value: /data/AFE-Autopsy-research}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: OPENBLAS_NUM_THREADS, value: "2"}
+            - {name: MKL_NUM_THREADS, value: "2"}
+          resources:
+            requests: {cpu: "2", memory: 8Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "2", memory: 8Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+            - {name: experiment, mountPath: /experiment, readOnly: true}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
+        - name: experiment
+          configMap: {name: afe-adc-wander}
