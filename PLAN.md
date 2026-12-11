@@ -60,7 +60,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    zero. The original 100 Hz jobs used an L40 and the original 500 Hz sweep used
    an A10; a new 500 Hz prediction run on an RTX 3090 reproduced the archived
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
-   See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
+   A 7-bit follow-up at a 5 mV input-referred half-range had no clipping, but its
+   patient-cluster intervals were inconclusive for 1/3 seeds at 100 Hz and 2/3 at
+   500 Hz. Thus 8 bits remains the lowest tested setting with unanimous
+   within-margin intervals. The seeds share patients and are not independent
+   test sets. See the [7-bit run note](notes/runs/2026-12-10-adc-7bit-classifier.md),
+   [7-bit output](analysis/patient_bootstrap_adc_7bit.json),
+   [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
    [README results](README.md#adc-bit-depth-and-cost-sensitivity). Representative
    component prices, typical power, and package areas are recorded in
@@ -104,7 +110,8 @@ a complete bill of materials and measured board-level power remain open.
 - Simulated vs recorded noise: completed the waveform-level PSD comparison on
   all three MIT-BIH NSTDB noise records. See the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits. The fixed-classifier comparison across three recorded sources is in
+  limits. The 500 Hz fixed-classifier comparison used one noise-window assignment at
+  a pooled 12 dB SNR. See
   [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md); the
   five-assignment/SNR follow-up is in [draft PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
