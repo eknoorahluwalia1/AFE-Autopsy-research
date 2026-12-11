@@ -49,9 +49,9 @@ spec:
             - name: PHASE
               value: antialias-classifier
             - name: SYNC_BUNDLE
-              value: /data/AFE-Autopsy-research/.nrp-antialias-transfer/antialias-classifier.bundle
+              value: /data/AFE-Autopsy-research/.nrp-antialias-transfer/antialias-classifier-r2.bundle
             - name: SYNC_COMMIT_FILE
-              value: /data/AFE-Autopsy-research/.nrp-antialias-transfer/antialias-classifier.commit
+              value: /data/AFE-Autopsy-research/.nrp-antialias-transfer/antialias-classifier-r2.commit
             - name: IMAGE_REF
               value: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
             - name: OMP_NUM_THREADS

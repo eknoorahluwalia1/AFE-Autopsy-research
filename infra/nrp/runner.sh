@@ -126,7 +126,7 @@ case "$phase" in
     ;;
   antialias-classifier)
     log_dir=results/antialias_classifier_logs
-    command=(python -u analysis/run_antialias_classifier_sweep.py sweep_antialias_classifier.yaml \
+    command=(python -u -m analysis.run_antialias_classifier_sweep sweep_antialias_classifier.yaml \
       --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
       --data-cache-500hz outputs/ptbxl_cache \
       --data-cache-100hz outputs/ptbxl_cache_100hz \
