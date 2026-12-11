@@ -60,7 +60,7 @@ def _sha256_file(path: Path) -> str:
 def _cache_manifest(
     database_file: Path,
     statements_file: Path,
-    records: list[tuple[str, int, str, np.ndarray]],
+    records: list[tuple[str, int, str, int, np.ndarray]],
     skipped_unlabeled: int,
     lead: str,
     sampling_rate: int,
@@ -160,7 +160,7 @@ def _read_record_signal(
 def _build_cached_signals(
     cache_dir: Path,
     root: Path,
-    records: list[tuple[str, int, str, np.ndarray]],
+    records: list[tuple[str, int, str, int, np.ndarray]],
     manifest: dict[str, Any],
     lead: str,
     sampling_rate: int,
@@ -225,7 +225,7 @@ def _build_cached_signals(
         _write_cache_progress(progress_path, manifest, 0)
 
     for index in range(start_index, len(records)):
-        relative_path, _, _, _ = records[index]
+        relative_path, _, _, _, _ = records[index]
         signals[index] = _read_record_signal(
             root, relative_path, lead, sampling_rate, num_samples
         )
@@ -236,6 +236,8 @@ def _build_cached_signals(
 
     signals.flush()
     _write_cache_progress(progress_path, manifest, len(records))
+    signals._mmap.close()
+    del signals
     os.replace(partial_path, signals_path)
     _atomic_json_write(manifest, manifest_path)
     return np.load(signals_path, mmap_mode="c")
