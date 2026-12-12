@@ -132,12 +132,18 @@ def make_figure(results_path: Path, output_stem: Path) -> tuple[Path, Path]:
         ncol=len(model_seeds),
         bbox_to_anchor=(0.5, 0.97),
     )
-    fig.suptitle("Recorded-noise interaction with filtering and quantization", y=1.04, fontsize=10)
+    fig.suptitle(
+        "Recorded-noise interaction with filtering and quantization",
+        y=1.04,
+        fontsize=10,
+    )
     fig.text(
         0.5,
         0.012,
-        "Bars: paired 95% patient-cluster intervals (5,000 draws). Shading: ±1% of mean clean AUROC.\n"
-        "Intervals condition on one assignment and model seed; assignments reuse the same NSTDB recordings.",
+        "Bars: paired 95% patient-cluster intervals (5,000 draws). "
+        "Shading: ±1% of mean clean AUROC.\n"
+        "Intervals condition on one assignment and model seed; assignments reuse "
+        "the same NSTDB recordings.",
         ha="center",
         va="bottom",
         fontsize=6.8,

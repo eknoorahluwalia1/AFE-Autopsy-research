@@ -17,7 +17,7 @@ from scipy import signal
 from afe.adc import quantize
 from afe.filters import design_butter_sos
 from analysis.evaluate_recorded_noise import FS, LEAD, match_pooled_snr, recorded_windows
-from analysis.patient_bootstrap import _WeightedBinaryAUC, _load, macro_auc
+from analysis.patient_bootstrap import _load, _WeightedBinaryAUC, macro_auc
 from data.ptbxl import CLASSES, _parse_scp_codes, _read_record_signal
 from run import _evaluate, _load_models
 from train_baseline import _atomic_json_write, _device_for
@@ -328,11 +328,6 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     if len(clean_mv) != 2_158 or len(np.unique(patient_ids)) != 1_877:
         raise ValueError("expected the 2,158-record, 1,877-patient PTB-XL fold-10 cohort")
 
-    clean_reference = {
-        "labels": labels,
-        "record_ids": record_ids,
-        "patient_ids": patient_ids,
-    }
     args.predictions_dir.mkdir(parents=True, exist_ok=True)
     raw_clean_by_seed: dict[int, dict[str, np.ndarray]] = {}
     chain_clean_by_seed: dict[int, dict[str, np.ndarray]] = {}
