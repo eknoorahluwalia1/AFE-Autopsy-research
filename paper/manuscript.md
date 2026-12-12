@@ -13,6 +13,8 @@ A separate 4 × 3 × 3 CMRR, mismatch, and ADC follow-up found no detectable int
 
 Applying 50 and 60 Hz notches to recorded PTB-XL references without adding a synthetic mains tone produced small, seed-variable AUROC changes. Five of six paired intervals included zero; the sixth was a small, unadjusted positive estimate. These references were not verified mains-free.
 
+A one-setting recorded-noise × filter/ADC follow-up found a mean AUROC interaction of +0.056 pp. All 45 paired patient-cluster intervals fit inside the approximate 1% margin, and 44 included zero. The five noise assignments reuse the same NSTDB recordings.
+
 On a mapped subset of 16,787 one-record Ningbo patients, the 8-bit and 6-bit margin results replicated with frozen PTB-XL models. The study identifies sensitivities of this simulated pipeline. It does not establish a cheapest complete AFE, measured device performance, or clinical validity.
 
 ## 1. Introduction
@@ -56,12 +58,13 @@ The configurable signal chain models selected acquisition effects in software. U
 - **ADC resolution:** uniform quantizers used 6, 8, 10, 12, or 16 bits with an input-referred range of ±5 mV. Separate 100 and 500 Hz models were used. A follow-up tested 7 bits. ADC cost analysis used bit rate and a conversion-energy index; the index assumes conversion energy doubles per added bit and is not a measured power result.
 - **Recorded noise:** NSTDB windows were mean-centered, then scaled by one factor per condition to reach a pooled 6, 12, or 18 dB SNR relative to mean-centered ECG power. Noise was added after resampling to the model input grid. Individual ECGs therefore did not all have the same SNR. This test does not include a filter, clipping, or ADC interaction unless specifically stated.
 - **Recorded-noise and ADC interaction:** an 8-bit, ±5 mV quantizer was applied in follow-up comparisons with recorded noise. The PTB-XL analysis used 12 dB conditions. The Ningbo analysis used the same selected recorded-noise and ADC comparison with frozen models.
+- **Recorded noise through the nominal filter/ADC chain:** PTB-XL 12 dB conditions were evaluated with and without linear interpolation to 1 kHz, causal zero-state first-order Butterworth high-pass filtering at 0.05 Hz, causal zero-state second-order Butterworth low-pass filtering at 150 Hz, resampling to 500 Hz, and 8-bit quantization over ±5 mV (39.0625 µV per step). The primary contrast was the chain effect with recorded noise minus the chain effect without noise. No additional front-end noise was added.
 - **Downsampling and anti-alias filtering:** 500 Hz signals were reduced to 100 Hz by a factor of five. Raw decimation was compared with causal Butterworth filters at 35 Hz (order 4), 40 Hz (orders 2, 4, and 8), and 45 Hz (order 4). A synthetic 100 µV peak 60 Hz residual was used to test alias sensitivity. The tone is an equivalent input residual for a simulation, not a measured AFE output. Filters used zero initial state, so a record-start transient is part of the tested implementation.
 - **Digital low-pass sensitivity:** a separate sweep applied digital low-pass cutoffs of 40, 60, 80, 100, and 150 Hz while keeping the model input at 500 Hz. This tests classifier sensitivity to filtering; it does not test rejection of aliases during 100 Hz sampling.
 
 ### 2.4. Uncertainty and comparisons
 
-For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction used 5,000 draws per contrast; the CMRR × mismatch × ADC primary contrast used 4,000 draws per model seed; and the analog CMRR versus digital notch comparisons, including the frequency-sensitivity and standalone-reference follow-ups, used 10,000 draws per seed and contrast. The initial single-assignment recorded-noise run used 2,000 draws. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
+For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction and the recorded-noise × nominal filter/ADC interaction each used 5,000 draws per contrast; the CMRR × mismatch × ADC primary contrast used 4,000 draws per model seed; and the analog CMRR versus digital notch comparisons, including the frequency-sensitivity and standalone-reference follow-ups, used 10,000 draws per seed and contrast. The initial single-assignment recorded-noise run used 2,000 draws. The new filter/ADC follow-up used 45 source × assignment × model-seed contrasts. Its intervals are conditional on each assignment and model seed; the five assignments reuse the same NSTDB recordings and do not provide independent session-level estimates. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
 
 The reported 95% intervals are pointwise. No adjustment was made for the number of cutoffs, sources, assignments, SNRs, seeds, or other contrasts examined. Accordingly, isolated intervals that exclude zero should be treated as exploratory, especially in the larger grids.
 
@@ -191,9 +194,23 @@ The mean per-record RMS waveform difference from the same-quantized control was 
 
 The run configuration, aggregate results, comparison table, and prediction hashes are recorded in [experiment PR #35](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/35).
 
+### 3.9. Recorded-noise interaction with the nominal AFE chain
+
+This follow-up evaluated 2,158 PTB-XL fold-10 records from 1,877 patients at a pooled 12 dB SNR. For each of the three NSTDB sources, five window assignments, and three model seeds, we compared the 0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ADC chain effect with recorded noise against its effect on clean inputs. The mean AUROC interaction across the 45 contrasts was +0.056 pp, with point estimates from −0.048 to +0.193 pp. One of 45 paired patient-cluster intervals excluded zero. The full interval endpoint range was −0.266 to +0.396 pp, inside the approximate ±0.853 pp engineering margin. This is not a test of equivalence. The intervals are pointwise and conditional on each assignment and seed.
+
+| Recorded-noise source | Mean interaction (pp) | Point-estimate range across assignments and seeds (pp) | Intervals excluding zero |
+|---|---:|---:|---:|
+| Baseline wander | +0.061 | −0.048 to +0.193 | 1/15 |
+| Electrode motion | +0.067 | −0.035 to +0.125 | 0/15 |
+| Muscle artifact | +0.039 | −0.030 to +0.178 | 0/15 |
+
+No ADC clipping occurred, and the largest pooled SNR deviation from 12 dB was 4.63 × 10⁻⁷ dB. Two of 45 secondary macro-F1 intervals excluded zero; these comparisons were unadjusted. Each source's five assignments reuse the same NSTDB recordings, so the assignment ranges are descriptive and do not represent independent noise sessions. The run configuration, aggregate results, and figure are in [experiment PR #36](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/36).
+
 ## 4. Discussion
 
 The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
+
+In one follow-up, adding the nominal 0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ADC chain did not produce a large AUROC interaction with the tested 12 dB recorded-noise conditions. The interval endpoints remained inside the project's engineering margin, and only one of 45 intervals excluded zero. This result is limited to that chain setting and the reused NSTDB recordings. It does not show that the chain has the same effect at other filter cutoffs, SNRs, or analog noise levels.
 
 At exact 50 and 60 Hz tones, the fixed post-ADC notch and 80 dB CMRR upgrade produced AUROC differences inside the project's 1% engineering margin. The 1 Hz offset follow-up found lower scores for the fixed notch at every tested detuned frequency and seed. This suggests sensitivity to frequency setting in this synthetic Q=30 case. It does not test frequency tracking, realistic mains drift, or effects on diagnostic waveform features. The comparison also lacks the hardware and processor costs needed to answer which choice is cheaper overall.
 
@@ -215,7 +232,7 @@ This study has several limits that affect how far the conclusions can be general
 
 1. The principal classifier experiments use one ECG lead, one official PTB-XL test fold, and three model seeds. The patient bootstrap estimates uncertainty over patients represented by that fold, conditional on its model, labels, and input conditions. It does not replace new acquisition sites or test splits.
 2. The AFE is simulated. The electrode divider, CMRR response, filter behavior, and equivalent residual tone were not validated against built hardware. We did not measure power, area, price for a complete circuit, or performance on a wearable device.
-3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR, and the recorded-noise tests are not a complete analog-filter/ADC interaction study.
+3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR. The filter/ADC interaction follow-up covers one setting (0.05 Hz high-pass, 150 Hz low-pass, 8-bit ADC, and 12 dB pooled SNR); it does not resolve other filter cutoffs, bit depths, SNRs, or analog noise conditions.
 4. Ningbo labels were constructed from public challenge mappings. The models were frozen from PTB-XL, and the retained cohort is an annotated subset rather than an unselected clinical population.
 5. The relative 1% AUROC margin is an engineering rule. It has not been tied to clinical outcomes or a user requirement. Most intervals are pointwise with no correction across the many exploratory contrasts.
 6. The denoiser, 7-bit ADC, and severe CMRR comparisons remain inconclusive or mixed. The primary 8-bit versus 16-bit CMRR interaction intervals include zero; the positive 6-bit interaction is secondary and unadjusted. The study should report these results as such rather than selecting only favorable point estimates.
@@ -225,7 +242,7 @@ This study has several limits that affect how far the conclusions can be general
 
 **Data availability:** PTB-XL v1.0.3, the ECG Arrhythmia/Ningbo dataset, and MIT-BIH NSTDB are available through PhysioNet under their dataset terms [2, 3, 5]. This study does not redistribute source recordings.
 
-**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #29–#30 and #32–#35 still need to be reviewed, merged, and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
+**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #29–#30 and #32–#36 still need to be reviewed, merged, and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
 
 **Ethics and consent:** The analysis used existing public datasets and did not recruit participants or collect new signals. The team should confirm any institutional determination and the target venue's required ethics wording before submission.
 
