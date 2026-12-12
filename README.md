@@ -529,3 +529,23 @@ confidence intervals. The [aggregate patient-bootstrap results](analysis/recorde
 [run note](notes/runs/2026-12-10-recorded-noise-robustness.md), and
 [vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
 the method and limits.
+
+## Anti-alias filter comparison
+
+This run used fixed clean-trained 100 Hz PTB-XL classifiers and the same 2,158 official fold-10 records (1,877 patient clusters) at 500 Hz and 100 Hz. Each 500 Hz record was either decimated by five directly or passed through a causal Butterworth filter before decimation. The 42 prediction files preserve record IDs, patient IDs, labels, and class probabilities; their SHA-256 hashes match between the PVC and the local copy.
+
+The second scenario adds a synthetic 100 µV peak, 60 Hz differential tone to the 500 Hz signals. It is not measured AFE output. At 100 Hz, the 60 Hz tone aliases to 40 Hz. The native 100 Hz plus tone run is a matched classifier reference, not a claim about how PhysioNet generated its 100 Hz records.
+
+All 18 clean-condition comparisons with native 100 Hz had paired patient-cluster 95% intervals inside the relative 1% macro-AUROC margin. The 15 clean filtered-versus-raw comparisons also stayed inside that margin. With the synthetic tone, raw decimation reduced macro AUROC by 3.35 to 4.73 percentage points across seeds, and all three paired intervals excluded zero. Each of the five filters improved macro AUROC over tone-plus-raw-decimation by 2.93 to 4.80 points. All 15 filtered-versus-raw-tone intervals were positive. These are pointwise intervals without a multiple-comparison adjustment.
+
+| Filter before decimation | Gain at 60 Hz | Gain at 10 Hz |
+|---|---:|---:|
+| 35 Hz, order 4 | -19.91 dB | -0.0002 dB |
+| 40 Hz, order 2 | -8.23 dB | -0.0156 dB |
+| 40 Hz, order 4 | -15.18 dB | -0.0001 dB |
+| 40 Hz, order 8 | -30.10 dB | approximately 0 dB |
+| 45 Hz, order 4 | -11.10 dB | approximately 0 dB |
+
+These results do not select a single hardware filter or establish analog-filter performance. The project uses a causal digital filter from a zero initial state, so the record-start transient is part of the tested implementation. The full results, prediction hashes, and run details are in [the saved artifacts](results/antialias_classifier/) and [the run note](notes/runs/2026-12-11-antialias-classifier.md).
+
+![Paired anti-alias filter AUROC changes](figures/antialias_classifier.png)
