@@ -163,8 +163,47 @@ The NRP Job requires that prepared cache, pins an A10, and writes checkpoints un
 `outputs/digital_denoiser_hp1/`. Its summary reports reconstruction error, macro
 AUROC/F1, per-class AUROC, and the fraction of a positive clean-to-corrupted
 macro-AUROC gap recovered. Recovering at least half is the pilot's predeclared signal
-for H4. This is one lead and one test fold, so it is not a patient-level uncertainty
-estimate or a hardware cost measurement.
+for H4.
+
+### Patient-level uncertainty for H4
+
+A paired follow-up bootstraps the 1,877 patients in fold 10 using the archived
+clean, raw high-pass, and denoised predictions for each of the three fixed model
+seeds. The mean seed-specific recovery fraction is 56.0%, but its 95% patient
+interval is 32.8–74.7%, which includes the 50% pilot threshold. H4 remains
+inconclusive under patient-level uncertainty.
+
+| Mean across fixed seeds | Δ (95% patient-bootstrap CI), pp |
+|---|---:|
+| Clean − raw 1 Hz high-pass macro AUROC | +1.595 [1.111, 2.076] |
+| Denoised − raw high-pass macro AUROC | +0.882 [0.438, 1.335] |
+| Denoised − clean macro AUROC | −0.713 [−1.012, −0.410] |
+| Denoised − halfway point macro AUROC | +0.084 [−0.209, +0.381] |
+| Denoised − raw high-pass macro F1 | −0.382 [−1.061, +0.303] |
+| Denoised − clean macro F1 | −2.345 [−2.959, −1.743] |
+
+The denoiser improves macro AUROC over the raw high-pass signal for each seed.
+However, the interval for recovery beyond half the clean-to-corrupted gap crosses
+zero, and macro F1 stays below clean. The three seeds share the same patients;
+these intervals are conditional on fold 10 and the trained models, not on new
+test splits or training variation.
+
+![Paired patient-bootstrap contrasts for the denoiser pilot](figures/denoiser_patient_ci.png)
+
+Reproduce the follow-up after running the denoiser inference command above:
+
+```powershell
+python -m analysis.denoiser_patient_bootstrap `
+  --predictions-csv outputs/digital_denoiser_hp1/test_predictions.csv `
+  --metadata-csv data/raw/ptbxl/ptb-xl-1.0.3/ptbxl_database.csv `
+  --replicates 10000 --seed 20261210 `
+  --output analysis/denoiser_patient_bootstrap.json
+python figures/gen_fig_denoiser_patient_ci.py
+```
+
+The run details and the full per-seed intervals are in the
+[H4 patient-bootstrap note](notes/runs/2026-12-10-denoiser-patient-bootstrap.md)
+and [aggregate JSON](analysis/denoiser_patient_bootstrap.json).
 
 ## Compare the fold-10 baselines
 
@@ -422,6 +461,35 @@ a clear difference. H1 is therefore not established across seeds. The earlier
 [paired bootstrap output](analysis/cmrr_mismatch_patient_bootstrap_100mv.json).
 
 ![Seed-specific macro-AUROC drops under common-mode mains](figures/ptbxl_cmrr_mismatch_100mv.png)
+
+## Recorded noise × ADC interaction
+
+The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit
+quantization over ±5 mV and three recorded NSTDB noise sources at a pooled
+12 dB SNR. The analysis pairs clean, clean-plus-ADC, noise-only, and
+noise-plus-ADC predictions, then estimates the change in the ADC effect under
+noise. The quantizer step is 39.0625 µV, and none of the samples clipped.
+
+Across the five window assignments and three model seeds, the macro-AUROC
+interaction estimates were small (−0.071 to +0.199 percentage points). Of 45
+patient-cluster 95% intervals, 43 included zero. The other two were for muscle
+artifact and model seed 2 across two assignments. All 45 macro-F1 intervals
+included zero. There was no multiplicity adjustment, so the two exclusions are
+exploratory rather than confirmation of an interaction.
+
+| Noise source | Point-estimate range (pp) | Patient intervals excluding zero |
+|---|---:|---:|
+| Baseline wander (`bw`) | −0.071 to +0.176 | 0/15 |
+| Electrode motion (`em`) | −0.007 to +0.179 | 0/15 |
+| Muscle artifact (`ma`) | −0.025 to +0.199 | 2/15 |
+
+Each interval is conditional on one noise-window assignment and one model seed.
+The five assignments permute the same NSTDB recordings, and the three seeds
+share the same test patients. The interaction appears small at this specific
+12 dB setting; this does not establish behavior at other SNRs, ADC ranges,
+filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+[aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
+[patient-interval figure](figures/recorded_noise_adc_interaction.png).
 
 ## Low-pass classifier sensitivity
 
