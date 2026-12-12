@@ -163,10 +163,11 @@ a complete bill of materials and measured board-level power remain open.
   and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
-The planned experiments and simulator checks above have been run. Completed
-follow-up analyses are recorded in open draft PRs #26–#30, #32, and #33. These still
-need review and integration before a submission release. The manuscript draft
-tracks the new CMRR × mismatch × ADC result and keeps the study simulation-only.
+The planned experiments and simulator checks above have been run. Results from
+experiment PRs #20, #24, #25, #26, #27, and #28 are on main. Open experiment PRs
+#29–#30, #32, and #33 still need review and integration before a submission
+release. The manuscript draft tracks the new CMRR × mismatch × ADC result and
+keeps the study simulation-only.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
