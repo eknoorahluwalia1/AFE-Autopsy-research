@@ -9,7 +9,7 @@ Compute: AMD MI300X (ROCm, PyTorch).
 
 ## Hypotheses
 - **H1** Electrode impedance mismatch plus finite CMRR (mains pickup) hurts more than ADC bit depth.
-- **H2** A high-pass cutoff at or above 0.5 Hz distorts the ST segment, so MI and STTC suffer most.
+- **H2 (not supported as stated on official fold 10)** A high-pass cutoff at or above 0.5 Hz distorts the ST segment, so MI and STTC suffer most.
 - **H3** Below some sampling rate and bit depth accuracy collapses; above it, extra hardware buys almost nothing.
 - **H4** A small digital denoiser recovers most of the loss from a low-cost analog chain.
   The initial pilot uses the 1 Hz high-pass condition, trains on paired waveforms from
@@ -60,14 +60,22 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    zero. The original 100 Hz jobs used an L40 and the original 500 Hz sweep used
    an A10; a new 500 Hz prediction run on an RTX 3090 reproduced the archived
    per-seed AUROCs exactly. The energy curve remains a proxy, not measured power.
-   See the [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
+   A 7-bit follow-up at a 5 mV input-referred half-range had no clipping, but its
+   patient-cluster intervals were inconclusive for 1/3 seeds at 100 Hz and 2/3 at
+   500 Hz. Thus 8 bits remains the lowest tested setting with unanimous
+   within-margin intervals. The seeds share patients and are not independent
+   test sets. See the [7-bit run note](notes/runs/2026-12-10-adc-7bit-classifier.md),
+   [7-bit output](analysis/patient_bootstrap_adc_7bit.json),
+   [bootstrap run note](notes/runs/2026-12-08-patient-cluster-bootstrap.md),
    [bootstrap output](analysis/patient_bootstrap_adc_sample_rates.json), and
-   [README results](README.md#adc-bit-depth-and-cost-sensitivity). Recorded-noise
-   classifier performance has now been evaluated on PTB-XL and independently on
-   Ningbo; the additional Ningbo ADC interaction is summarized in the
-   [run note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
-   The remaining cost gap is measured power, area, and price for a complete AFE,
-   since the existing conversion-energy curve is only a proxy.
+   [README results](README.md#adc-bit-depth-and-cost-sensitivity). Representative
+   component prices, typical power, and package areas are recorded in
+   [the component cost note](notes/runs/2026-12-10-component-cost-reference.md).
+   The parameter-to-source audit is in [datasheets.md](datasheets.md). The cost
+   note is a reference snapshot, not a complete bill of materials or measured
+   board power. The fixed-model recorded-noise comparison is in
+   [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md), with
+   assignment/SNR sensitivity in [PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24), which is merged into main. The 8-bit ADC interaction was also repeated on a mapped Ningbo subset of 16,787 one-record patients; all 45 intervals stayed within the 0.852 pp margin. See the [Ningbo run note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md). The models were frozen from PTB-XL and were not trained or calibrated on Ningbo.
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -78,6 +86,18 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    a pilot. See the [run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md),
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
+
+8. High-pass cutoff sensitivity (H2): the fixed clean-trained models were
+   evaluated at 0.05, 0.5, 0.67, and 1.0 Hz on official fold 10, then compared
+   using 10,000 paired patient-cluster bootstrap resamples. Mean macro-AUROC
+   loss increased from 0.41 pp at 0.5 Hz to 1.59 pp at 1.0 Hz. MI was less
+   affected than the other classes at those cutoffs; STTC's relative-loss
+   contrasts included zero. H2 is not supported as written. The class analysis
+   is exploratory, conditional on the fold and fixed checkpoints, and does not
+   generalize to other sites or establish hardware or clinical performance.
+   See the [run note](notes/runs/2026-12-10-highpass-patient-bootstrap.md),
+   [aggregate output](analysis/highpass_patient_bootstrap.json), and
+   [figure](figures/highpass_patient_ci.png).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
@@ -90,28 +110,27 @@ split-level uncertainty. The paired bootstrap path is documented in
 (`bits × sample rate`) and a
 relative conversion-energy proxy normalized to 16 bits at 500 Hz, with energy per
 conversion assumed proportional to `2 ** bits`. This is not measured power. The
-matched 100 Hz and 500 Hz frontier is available in the README. Actual component
-power, area, and price data remain open.
+matched 100 Hz and 500 Hz frontier is available in the README. The component
+note gives representative price, typical power, and package-area references;
+a complete bill of materials and measured board-level power remain open.
 
 ## Validation of the simulator
 - Zero noise + 16 bits + high rate reproduces clean accuracy
 - Mains tone at exactly 50/60 Hz in the PSD
 - SQNR about 6.02 N + 1.76 dB
 - Filter frequency responses match design (unit tests)
-- Simulated vs recorded noise: completed the waveform-level PSD comparison on
-  all three MIT-BIH NSTDB noise records. See the
-  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
-  calibration limits. Fixed-model classifier stress tests are recorded in the
-  [PTB-XL run note](notes/runs/2026-12-09-recorded-noise-classifier.md). The
-  8-bit ADC interaction was also evaluated on 16,787 Ningbo patients. Its mean
-  interaction was between -0.030 and -0.088 macro-AUROC percentage points across
-  the three recorded sources, and all 45 patient-interval endpoints stayed
-  inside the 0.852-point 1% relative margin. These intervals are conditional on
-  each window assignment and frozen model seed; they do not estimate variation
-  across recording sessions. The Ningbo result uses frozen PTB-XL models and a
-  conservative SNOMED mapping, so it is an independent cohort evaluation rather
-  than a model trained or calibrated on Ningbo. See the
-  [Ningbo interaction run note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
+- Simulated vs recorded noise: the waveform-level PSD comparison is complete on
+  all three MIT-BIH NSTDB noise records. The matched-SNR classifier sweep and
+  PTB-XL noise-by-ADC interaction are complete. The interaction was also run on
+  16,787 mapped Ningbo patients with frozen PTB-XL models. Mean AUROC interactions
+  ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
+  zero, all in the negative direction, but all 45 stayed inside the 0.852 pp
+  margin. These intervals reuse the same three NSTDB recordings and do not
+  measure recording-session variation. See the
+  [waveform note](notes/runs/2026-12-09-recorded-noise.md),
+  [PTB-XL interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+  and [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
+  The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
@@ -127,3 +146,21 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Honesty rules and risks
 Simulated noise may not match real noise (compare to NST, report weak spots). Official PTB-XL folds only. Disproved hypotheses are findings; report all four verdicts. Check literature before claiming novelty. Check Exea Labs terms before heavy MI300X runs. No hardware purchases.
+
+## Recorded-noise assignment/SNR follow-up
+
+The follow-up to the one-assignment, 12 dB classifier run is complete. It used
+five random NSTDB window assignments, three pooled SNRs (6, 12, and 18 dB), and
+the fixed clean classifiers at 500 Hz. At 6 dB, all 15 electrode-motion
+patient intervals were below the relative 1% AUROC margin. At 18 dB, all 45
+intervals across the three noise sources stayed within the margin. The full
+table and limitations are in the
+[run note](notes/runs/2026-12-10-recorded-noise-robustness.md), with the
+[aggregate intervals](analysis/recorded_noise_robustness_patient_bootstrap.json)
+and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
+
+The assignment spread comes from five permutations of the same three NSTDB
+recordings. It does not measure session-to-session variation. The experiment
+also adds noise before the AFE filters and ADC, so those interactions remain
+open. The component cost comparison remains a dated parts shortlist rather
+than measured power, area, or complete system cost.
