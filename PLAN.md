@@ -75,7 +75,7 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    note is a reference snapshot, not a complete bill of materials or measured
    board power. The fixed-model recorded-noise comparison is in
    [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md), with
-   assignment/SNR sensitivity in [draft PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24).
+   assignment/SNR sensitivity in [PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24), which is merged into main.
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -86,6 +86,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    a pilot. See the [run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md),
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
+
+   A follow-up tested 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch
+   grid using three fresh clean 500 Hz baselines. The primary 8-vs-16-bit
+   difference-in-differences intervals included zero for all three seeds, so
+   this run did not detect an interaction. The positive 6-vs-16-bit result is
+   exploratory and unadjusted. The run note, results, and figure are in
+   [draft PR #32](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/32).
 
 8. High-pass cutoff sensitivity (H2): the fixed clean-trained models were
    evaluated at 0.05, 0.5, 0.67, and 1.0 Hz on official fold 10, then compared
@@ -125,8 +132,13 @@ a complete bill of materials and measured board-level power remain open.
   limits. The 500 Hz fixed-classifier comparison used one noise-window assignment at
   a pooled 12 dB SNR. See
   [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md); the
-  five-assignment/SNR follow-up is in [draft PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24).
+  five-assignment/SNR follow-up is in [PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24), which is merged into main.
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
+
+The planned experiments and simulator checks above have been run. Completed
+follow-up analyses are recorded in open draft PRs #26–#30 and #32. These still
+need review and integration before a submission release. The manuscript draft
+tracks the new CMRR × mismatch × ADC result and keeps the study simulation-only.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
