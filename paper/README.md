@@ -8,7 +8,7 @@ Before submission, the team still needs to:
 
 - Confirm author order, formal names, affiliations, funding, and contribution statements.
 - Choose a venue and apply its format and reporting requirements.
-- Merge and freeze the remaining draft experiment PRs #26–#30 and #32, then reconcile the result tables and run commands against that release. Results from PRs #20, #24, and #25 are already in main.
+- Review, merge, and freeze the open experiment PRs #28–#30, #32, and #33, then reconcile the result tables and run commands against that release. Results from PRs #20, #24, #25, #26, and #27 are already in main.
 - Keep the paper explicitly simulation-only unless the project adds a separate hardware study. The current work does not measure system power, area, complete BOM cost, or the simulated analog response on hardware.
 - Review the engineering margin, exploratory multiplicity, mapped Ningbo labels, and hardware-model assumptions with a technical mentor or statistician.
 - Create a versioned code/data artifact and permanent repository archive for the submission.
