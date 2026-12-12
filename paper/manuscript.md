@@ -9,6 +9,8 @@ Wearable ECG classifiers operate on signals shaped by electrode coupling, filter
 
 Several results depended on the failure mode. With a ±5 mV input-referred quantizer, 8-bit conversion stayed within the 1% margin at both 100 and 500 Hz, while 6-bit conversion fell outside it. A separate 7-bit analysis was inconclusive for several seed-specific intervals. A modeled 60 Hz common-mode input with 60 dB CMRR and a 99 kΩ electrode mismatch reduced macro AUROC by 5.38–6.05 percentage points, but the prediction that this condition consistently hurts more than 6-bit quantization was not established. Recorded noise effects varied by source and SNR: at 18 dB, intervals for all tested sources fit inside the margin; at 6 dB, electrode-motion noise exceeded it for every tested assignment and seed. When a synthetic 100 µV peak 60 Hz residual was added before factor-five downsampling, raw decimation lost 3.35–4.73 AUROC points; tested causal anti-alias filters improved the result while preserving clean-condition performance within the margin.
 
+A separate 4 × 3 × 3 CMRR, mismatch, and ADC follow-up found no detectable interaction between the severe simulated analog condition and the 8-bit versus 16-bit contrast. All three paired patient-cluster intervals included zero. The exploratory 6-bit contrast was positive for all three seeds, without multiplicity adjustment.
+
 On a mapped subset of 16,787 one-record Ningbo patients, the 8-bit and 6-bit margin results replicated with frozen PTB-XL models. The study identifies sensitivities of this simulated pipeline. It does not establish a cheapest complete AFE, measured device performance, or clinical validity.
 
 ## 1. Introduction
@@ -46,7 +48,7 @@ Most robustness sweeps evaluated the matching clean-trained checkpoint on corrup
 The configurable signal chain models selected acquisition effects in software. Unless specified otherwise, classifiers were fixed and received one lead. The following experiments are reported:
 
 - **High-pass filtering:** fixed-model evaluations used cutoffs of 0.05, 0.5, 0.67, and 1.0 Hz. The 1.0 Hz recovery and denoiser pilots used the project's first-order high-pass condition.
-- **CMRR and electrode mismatch:** a 100 mV, 60 Hz common-mode sinusoid was passed through a simplified electrode divider and amplifier model. The grid used CMRR values of 60, 80, 100, and 120 dB; one electrode impedance was fixed at 1 kΩ and the other at 1, 10, or 100 kΩ. The resulting maximum mismatch was 99 kΩ. The classifier test used a 16-bit ADC and no additional amplifier noise or analog filtering.
+- **CMRR and electrode mismatch:** a 100 mV, 60 Hz common-mode sinusoid was passed through a simplified electrode divider and amplifier model. The grid used CMRR values of 60, 80, 100, and 120 dB; one electrode impedance was fixed at 1 kΩ and the other at 1, 10, or 100 kΩ. The resulting maximum mismatch was 99 kΩ. The original classifier test used a 16-bit ADC. A follow-up trained three fresh clean 500 Hz baselines and evaluated 6-, 8-, and 16-bit ADCs across this same grid, with no additional amplifier noise or analog filtering. Its primary contrast compared the 8-bit versus 16-bit AUROC difference at 60 dB/100 kΩ with that at 120 dB/1 kΩ.
 - **ADC resolution:** uniform quantizers used 6, 8, 10, 12, or 16 bits with an input-referred range of ±5 mV. Separate 100 and 500 Hz models were used. A follow-up tested 7 bits. ADC cost analysis used bit rate and a conversion-energy index; the index assumes conversion energy doubles per added bit and is not a measured power result.
 - **Recorded noise:** NSTDB windows were mean-centered, then scaled by one factor per condition to reach a pooled 6, 12, or 18 dB SNR relative to mean-centered ECG power. Noise was added after resampling to the model input grid. Individual ECGs therefore did not all have the same SNR. This test does not include a filter, clipping, or ADC interaction unless specifically stated.
 - **Recorded-noise and ADC interaction:** an 8-bit, ±5 mV quantizer was applied in follow-up comparisons with recorded noise. The PTB-XL analysis used 12 dB conditions. The Ningbo analysis used the same selected recorded-noise and ADC comparison with frozen models.
@@ -55,7 +57,7 @@ The configurable signal chain models selected acquisition effects in software. U
 
 ### 2.4. Uncertainty and comparisons
 
-For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction used 5,000 draws per contrast. The initial single-assignment recorded-noise run used 2,000 draws. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
+For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction used 5,000 draws per contrast; and the CMRR × mismatch × ADC primary contrast used 4,000 draws per model seed. The initial single-assignment recorded-noise run used 2,000 draws. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
 
 The reported 95% intervals are pointwise. No adjustment was made for the number of cutoffs, sources, assignments, SNRs, seeds, or other contrasts examined. Accordingly, isolated intervals that exclude zero should be treated as exploratory, especially in the larger grids.
 
@@ -74,6 +76,16 @@ The mean macro-AUROC losses for 0.5, 0.67, and 1.0 Hz high-pass cutoffs were 0.4
 For the ±5 mV quantizer, 8 bits was the lowest tested setting whose paired patient-bootstrap intervals stayed within the 1% AUROC margin at both 100 and 500 Hz. All tested 6-bit intervals fell below the margin. The 8-bit result also held on the Ningbo mapped subset: every seed-specific 8-bit interval was inside the margin, while every 6-bit interval was below it. The separate 7-bit point estimates were inside the margin, but intervals were inconclusive for one of three seeds at 100 Hz and two of three seeds at 500 Hz. Thus 8 bits is the coarsest tested setting with consistent interval support in these experiments, not a general minimum ADC specification.
 
 At 60 dB CMRR and 99 kΩ mismatch, the modeled 100 mV common-mode condition reduced macro AUROC by 5.38, 6.05, and 5.42 pp across the three seeds. At 80 dB CMRR or higher, drops were near zero across the tested mismatch values. At 60 dB, increasing mismatch from 0 to 99 kΩ added about 0.97–1.29 pp of loss. However, the claim that this severe CMRR condition consistently hurts more than 6-bit quantization was not established: only one seed's paired interval for that comparison excluded zero. The result depends on the simplified impedance model and the selected common-mode amplitude.
+
+A follow-up evaluated 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch grid using three fresh clean 500 Hz baselines. Their fold-10 macro AUROC averaged 0.85336 (SD 0.00049) and macro F1 averaged 0.63061 (SD 0.00190) across model seeds. The primary difference-in-differences compared the 8-bit minus 16-bit AUROC gap at 60 dB CMRR/100 kΩ mismatch with the same gap at 120 dB/1 kΩ.
+
+| Model seed | Primary 8-vs-16 difference-in-differences, pp (95% CI) | Exploratory 6-vs-16 difference-in-differences, pp (95% CI) |
+|---:|---:|---:|
+| 0 | +0.052 (-0.114, +0.215) | +4.133 (+3.248, +5.007) |
+| 1 | +0.099 (-0.062, +0.261) | +4.473 (+3.621, +5.361) |
+| 2 | -0.050 (-0.204, +0.103) | +2.711 (+1.915, +3.503) |
+
+All three primary intervals include zero, so this experiment did not show that the 8-bit versus 16-bit gap becomes worse under the severe simulated analog condition. At 16 bits, the severe condition's AUROC was 4.98, 12.05, and 5.96 pp below the reference condition across seeds; those raw differences are descriptive and do not have separate intervals here. The exploratory 6-bit contrast was positive for all three seeds, which means the 6-bit penalty was larger at the reference condition. This secondary comparison had no multiplicity adjustment and may reflect a floor effect after the larger analog impairment.
 
 ### 3.3. Recorded noise and its interaction with ADC quantization
 
@@ -99,6 +111,8 @@ The denoiser's mean seed-specific recovery was 0.560 of the clean-to-corrupted A
 
 The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
 
+The CMRR-by-mismatch-by-ADC follow-up separates overall analog loss from the ADC interaction. At 16 bits, the severe simulated condition had several percentage points lower AUROC than the reference condition, but the predeclared 8-bit versus 16-bit difference-in-differences stayed near zero and all three intervals included zero. This does not establish equivalence or mean that severe analog settings are harmless. It means this run did not detect a change in the 8-bit penalty under the severe condition. The positive 6-bit contrast is exploratory and could reflect a floor effect.
+
 The sampling result has a practical interpretation: reducing sample rate can be inexpensive in data rate, but decimation should be treated as a filtering operation. A digital low-pass sensitivity sweep at a fixed 500 Hz output does not answer whether out-of-band energy will alias into a 100 Hz stream. The separate anti-alias test addresses that mechanism, although its tone amplitude was synthetic.
 
 The ADC sweep supports 8-bit quantization under a ±5 mV input range for this one-lead task. The extra 7-bit test is useful because its point estimates alone would suggest a lower resolution might work, while its uncertainty intervals do not consistently meet the margin. Neither result includes front-end noise, drift, electrode offsets, clipping under a broader population, ADC nonlinearity, or device-specific power measurements. The modeled CMRR result also shows that a nominal resolution number does not summarize all acquisition risks.
@@ -116,13 +130,13 @@ This study has several limits that affect how far the conclusions can be general
 3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR, and the recorded-noise tests are not a complete analog-filter/ADC interaction study.
 4. Ningbo labels were constructed from public challenge mappings. The models were frozen from PTB-XL, and the retained cohort is an annotated subset rather than an unselected clinical population.
 5. The relative 1% AUROC margin is an engineering rule. It has not been tied to clinical outcomes or a user requirement. Most intervals are pointwise with no correction across the many exploratory contrasts.
-6. The denoiser, 7-bit ADC, and severe CMRR comparisons remain inconclusive or mixed. The study should report these results as such rather than selecting only favorable point estimates.
+6. The denoiser, 7-bit ADC, and severe CMRR comparisons remain inconclusive or mixed. The primary 8-bit versus 16-bit CMRR interaction intervals include zero; the positive 6-bit interaction is secondary and unadjusted. The study should report these results as such rather than selecting only favorable point estimates.
 
 ## 6. Data, code, and declarations
 
 **Data availability:** PTB-XL v1.0.3, the ECG Arrhythmia/Ningbo dataset, and MIT-BIH NSTDB are available through PhysioNet under their dataset terms [2, 3, 5]. This study does not redistribute source recordings.
 
-**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). The corresponding experiment records are currently in draft pull requests #20–#30 and should be merged and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
+**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, and #25 are in the current main branch. Draft experiment PRs #26–#30 and #32 still need to be merged and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
 
 **Ethics and consent:** The analysis used existing public datasets and did not recruit participants or collect new signals. The team should confirm any institutional determination and the target venue's required ethics wording before submission.
 
@@ -141,4 +155,4 @@ This study has several limits that affect how far the conclusions can be general
 9. Yanık H. Homeostasis-inspired, quality-adaptive preprocessing for multi-label ECG diagnosis: a pre-registered multi-objective evolutionary study with negative findings and falsifiable design principles. *Biomimetics*. 2026;11(10):744. [doi:10.3390/biomimetics11100744](https://doi.org/10.3390/biomimetics11100744).
 
 ---
-**Internal review note:** This first draft needs author and affiliation confirmation, a target venue, a final pass against the merged experiment artifacts, and a team decision about whether the paper will stay explicitly simulation-only or add hardware measurements.
+**Internal review note:** This draft is scoped as simulation-only because the project has no physical AFE measurements. Before submission, the team still needs to confirm author names/order and affiliations, choose a venue, complete funding and contribution declarations, review the final merged experiment artifacts, and create a versioned code/data archive.

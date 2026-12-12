@@ -1,0 +1,7 @@
+# Isolated 7-bit point at the existing 5 mV ADC half-range.
+name: sweep_adc_7bit
+base: baseline_clean
+afe:
+  full_scale_v: 0.005
+sweep:
+  afe.adc_bits: [7]
