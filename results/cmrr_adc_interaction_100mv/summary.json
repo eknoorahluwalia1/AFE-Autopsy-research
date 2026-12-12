@@ -1,0 +1,520 @@
+{
+  "experiment": "simulated CMRR by electrode mismatch by ADC resolution interaction",
+  "metric": "macro AUROC",
+  "effect_scale": "percentage points",
+  "test_fold": 10,
+  "records": 2158,
+  "model_seeds": [
+    0,
+    1,
+    2
+  ],
+  "condition_grid": {
+    "cmrr_db": [
+      60.0,
+      80.0,
+      100.0,
+      120.0
+    ],
+    "z_a_ohm": 1000,
+    "z_b_ohm": [
+      1000.0,
+      10000.0,
+      100000.0
+    ],
+    "adc_bits": [
+      6,
+      8,
+      16
+    ],
+    "mains_amp_v": 0.1,
+    "full_scale_v": 0.005
+  },
+  "primary_contrast": "(AUROC_8bit - AUROC_16bit) at CMRR 60 dB and z_b 100 kOhm, minus the same ADC contrast at CMRR 120 dB and z_b 1 kOhm",
+  "sign_interpretation": "A negative primary contrast means the 8-bit versus 16-bit AUROC gap is more unfavorable under the severe simulated CMRR and mismatch condition.",
+  "interval_method": "paired patient-cluster percentile bootstrap, applied separately by model seed",
+  "confidence_level": 0.95,
+  "replicates_requested": 4000,
+  "multiple_comparison_note": "The 8-versus-16-bit contrast is the primary contrast. The 6-versus-16-bit contrast and 36-cell grid are exploratory; no multiplicity adjustment is applied.",
+  "results_by_model_seed": {
+    "0": {
+      "primary_8_vs_16_difference_in_differences": {
+        "difference": 0.0005153777621429434,
+        "difference_pp": 0.05153777621429434,
+        "ci95": [
+          -0.001137392358942549,
+          0.0021530900322499743
+        ],
+        "ci95_pp": [
+          -0.1137392358942549,
+          0.21530900322499744
+        ]
+      },
+      "secondary_6_vs_16_difference_in_differences": {
+        "difference": 0.041329788148432134,
+        "difference_pp": 4.132978814843213,
+        "ci95": [
+          0.03247571000972331,
+          0.050072709668345795
+        ],
+        "ci95_pp": [
+          3.247571000972331,
+          5.00727096683458
+        ]
+      },
+      "macro_auroc_at_severe_condition": {
+        "6": 0.7932190562637231,
+        "8": 0.8027697677274013,
+        "16": 0.8038999456626872
+      },
+      "macro_auroc_at_reference_condition": {
+        "6": 0.801725565747519,
+        "8": 0.8520906875974863,
+        "16": 0.8537362432949152
+      },
+      "valid_bootstrap_replicates": 4000,
+      "patient_clusters": 1877,
+      "bootstrap_seed": 20261211
+    },
+    "1": {
+      "primary_8_vs_16_difference_in_differences": {
+        "difference": 0.0009873726655472703,
+        "difference_pp": 0.09873726655472703,
+        "ci95": [
+          -0.0006203283460377684,
+          0.002609593756199255
+        ],
+        "ci95_pp": [
+          -0.062032834603776836,
+          0.2609593756199255
+        ]
+      },
+      "secondary_6_vs_16_difference_in_differences": {
+        "difference": 0.04473164062024804,
+        "difference_pp": 4.473164062024804,
+        "ci95": [
+          0.036206110397860064,
+          0.05361204216080355
+        ],
+        "ci95_pp": [
+          3.6206110397860063,
+          5.361204216080355
+        ]
+      },
+      "macro_auroc_at_severe_condition": {
+        "6": 0.7297285908704181,
+        "8": 0.7321349939759418,
+        "16": 0.7331925891622492
+      },
+      "macro_auroc_at_reference_condition": {
+        "6": 0.8054503042611026,
+        "8": 0.8516009753213272,
+        "16": 0.8536459431731818
+      },
+      "valid_bootstrap_replicates": 4000,
+      "patient_clusters": 1877,
+      "bootstrap_seed": 20261212
+    },
+    "2": {
+      "primary_8_vs_16_difference_in_differences": {
+        "difference": -0.0004965218464595411,
+        "difference_pp": -0.04965218464595411,
+        "ci95": [
+          -0.0020393384625826487,
+          0.001027460225564814
+        ],
+        "ci95_pp": [
+          -0.20393384625826488,
+          0.1027460225564814
+        ]
+      },
+      "secondary_6_vs_16_difference_in_differences": {
+        "difference": 0.02710590779086941,
+        "difference_pp": 2.710590779086941,
+        "ci95": [
+          0.01915130504457422,
+          0.035035002098344904
+        ],
+        "ci95_pp": [
+          1.915130504457422,
+          3.5035002098344905
+        ]
+      },
+      "macro_auroc_at_severe_condition": {
+        "6": 0.7749985656930138,
+        "8": 0.7914977874450697,
+        "16": 0.793081393523092
+      },
+      "macro_auroc_at_reference_condition": {
+        "6": 0.8074885299457172,
+        "8": 0.851590181335102,
+        "16": 0.8526772655666648
+      },
+      "valid_bootstrap_replicates": 4000,
+      "patient_clusters": 1877,
+      "bootstrap_seed": 20261213
+    }
+  },
+  "grid_descriptive": [
+    {
+      "condition": "cmrr_100_z_b_100000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8538731626578496,
+        "1": 0.8526915589949885,
+        "2": 0.852755952790966
+      },
+      "mean_macro_auroc": 0.8531068914812681,
+      "population_sd_across_model_seeds": 0.0005424729039530453
+    },
+    {
+      "condition": "cmrr_100_z_b_100000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8112714827556998,
+        "1": 0.81735651819131,
+        "2": 0.8187129569238815
+      },
+      "mean_macro_auroc": 0.8157803192902972,
+      "population_sd_across_model_seeds": 0.0032359631930945956
+    },
+    {
+      "condition": "cmrr_100_z_b_100000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.853323892144898,
+        "1": 0.8515554014193307,
+        "2": 0.8520879441255093
+      },
+      "mean_macro_auroc": 0.852322412563246,
+      "population_sd_across_model_seeds": 0.0007407750210985817
+    },
+    {
+      "condition": "cmrr_100_z_b_10000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8536930245171093,
+        "1": 0.8535212027103947,
+        "2": 0.8526766190012887
+      },
+      "mean_macro_auroc": 0.8532969487429308,
+      "population_sd_across_model_seeds": 0.0004442127302618872
+    },
+    {
+      "condition": "cmrr_100_z_b_10000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8014516291786604,
+        "1": 0.8062914043466735,
+        "2": 0.8080890883353317
+      },
+      "mean_macro_auroc": 0.8052773739535551,
+      "population_sd_across_model_seeds": 0.0028029935477087635
+    },
+    {
+      "condition": "cmrr_100_z_b_10000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8525788076850906,
+        "1": 0.8518271273548461,
+        "2": 0.8519497056077368
+      },
+      "mean_macro_auroc": 0.8521185468825578,
+      "population_sd_across_model_seeds": 0.0003292783642872584
+    },
+    {
+      "condition": "cmrr_100_z_b_1000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8536834587349708,
+        "1": 0.853615146764752,
+        "2": 0.8526700669783168
+      },
+      "mean_macro_auroc": 0.8533228908260132,
+      "population_sd_across_model_seeds": 0.00046245782756169446
+    },
+    {
+      "condition": "cmrr_100_z_b_1000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8012054639542949,
+        "1": 0.8052936750912894,
+        "2": 0.8072937912820023
+      },
+      "mean_macro_auroc": 0.8045976434425288,
+      "population_sd_across_model_seeds": 0.002533808392438053
+    },
+    {
+      "condition": "cmrr_100_z_b_1000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.852144410758739,
+        "1": 0.851689135719029,
+        "2": 0.8515792667884476
+      },
+      "mean_macro_auroc": 0.8518042710887386,
+      "population_sd_across_model_seeds": 0.00024466172811699586
+    },
+    {
+      "condition": "cmrr_120_z_b_100000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8538684194363814,
+        "1": 0.8527590168450118,
+        "2": 0.852757524504523
+      },
+      "mean_macro_auroc": 0.853128320261972,
+      "population_sd_across_model_seeds": 0.0005233294996087042
+    },
+    {
+      "condition": "cmrr_120_z_b_100000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8102164917390454,
+        "1": 0.8175368606591545,
+        "2": 0.8181540856543832
+      },
+      "mean_macro_auroc": 0.8153024793508611,
+      "population_sd_across_model_seeds": 0.0036051531788390814
+    },
+    {
+      "condition": "cmrr_120_z_b_100000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8534074636132769,
+        "1": 0.8514257356407362,
+        "2": 0.8522112784193758
+      },
+      "mean_macro_auroc": 0.8523481592244629,
+      "population_sd_across_model_seeds": 0.0008148061959298671
+    },
+    {
+      "condition": "cmrr_120_z_b_10000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8536834587349708,
+        "1": 0.8536149729703421,
+        "2": 0.8526705192623513
+      },
+      "mean_macro_auroc": 0.853322983655888,
+      "population_sd_across_model_seeds": 0.0004622084043763253
+    },
+    {
+      "condition": "cmrr_120_z_b_10000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8012054639542949,
+        "1": 0.8052936750912894,
+        "2": 0.8072937912820023
+      },
+      "mean_macro_auroc": 0.8045976434425288,
+      "population_sd_across_model_seeds": 0.002533808392438053
+    },
+    {
+      "condition": "cmrr_120_z_b_10000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.852144410758739,
+        "1": 0.851689135719029,
+        "2": 0.8515792667884476
+      },
+      "mean_macro_auroc": 0.8518042710887386,
+      "population_sd_across_model_seeds": 0.00024466172811699586
+    },
+    {
+      "condition": "cmrr_120_z_b_1000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8537362432949152,
+        "1": 0.8536459431731819,
+        "2": 0.8526772655666647
+      },
+      "mean_macro_auroc": 0.8533531506782539,
+      "population_sd_across_model_seeds": 0.0004793426339250075
+    },
+    {
+      "condition": "cmrr_120_z_b_1000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8017255657475189,
+        "1": 0.8054503042611026,
+        "2": 0.8074885299457173
+      },
+      "mean_macro_auroc": 0.8048881333181129,
+      "population_sd_across_model_seeds": 0.002386065969231321
+    },
+    {
+      "condition": "cmrr_120_z_b_1000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8520906875974862,
+        "1": 0.8516009753213272,
+        "2": 0.851590181335102
+      },
+      "mean_macro_auroc": 0.8517606147513052,
+      "population_sd_across_model_seeds": 0.00023343834357164402
+    },
+    {
+      "condition": "cmrr_60_z_b_100000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8038999456626872,
+        "1": 0.7331925891622492,
+        "2": 0.793081393523092
+      },
+      "mean_macro_auroc": 0.7767246427826762,
+      "population_sd_across_model_seeds": 0.0310970527746932
+    },
+    {
+      "condition": "cmrr_60_z_b_100000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.7932190562637231,
+        "1": 0.729728590870418,
+        "2": 0.7749985656930138
+      },
+      "mean_macro_auroc": 0.765982070942385,
+      "population_sd_across_model_seeds": 0.026692479367238862
+    },
+    {
+      "condition": "cmrr_60_z_b_100000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8027697677274012,
+        "1": 0.7321349939759418,
+        "2": 0.7914977874450697
+      },
+      "mean_macro_auroc": 0.7754675163828042,
+      "population_sd_across_model_seeds": 0.030984350979994628
+    },
+    {
+      "condition": "cmrr_60_z_b_10000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8109553829824622,
+        "1": 0.7548008346872663,
+        "2": 0.8038291678166773
+      },
+      "mean_macro_auroc": 0.7898617951621353,
+      "population_sd_across_model_seeds": 0.024961957024139853
+    },
+    {
+      "condition": "cmrr_60_z_b_10000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.797230386054759,
+        "1": 0.7453401887800849,
+        "2": 0.7860646981163952
+      },
+      "mean_macro_auroc": 0.7762117576504131,
+      "population_sd_across_model_seeds": 0.02230035082191596
+    },
+    {
+      "condition": "cmrr_60_z_b_10000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8100967206429074,
+        "1": 0.7548128186518137,
+        "2": 0.8025886752331141
+      },
+      "mean_macro_auroc": 0.7891660715092784,
+      "population_sd_across_model_seeds": 0.024484037968787724
+    },
+    {
+      "condition": "cmrr_60_z_b_1000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.811659114903739,
+        "1": 0.7568629901361084,
+        "2": 0.8048142199157491
+      },
+      "mean_macro_auroc": 0.7911121083185322,
+      "population_sd_across_model_seeds": 0.024378470269951668
+    },
+    {
+      "condition": "cmrr_60_z_b_1000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.7976276611831783,
+        "1": 0.7463543195416211,
+        "2": 0.7868359624012875
+      },
+      "mean_macro_auroc": 0.7769393143753623,
+      "population_sd_across_model_seeds": 0.022071046227803322
+    },
+    {
+      "condition": "cmrr_60_z_b_1000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8107656778999873,
+        "1": 0.757008239621699,
+        "2": 0.8034526726485081
+      },
+      "mean_macro_auroc": 0.7904088633900648,
+      "population_sd_across_model_seeds": 0.02380575928270273
+    },
+    {
+      "condition": "cmrr_80_z_b_100000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8532310580546805,
+        "1": 0.8511474484556744,
+        "2": 0.8518381988122906
+      },
+      "mean_macro_auroc": 0.8520722351075485,
+      "population_sd_across_model_seeds": 0.0008665783214809534
+    },
+    {
+      "condition": "cmrr_80_z_b_100000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8201068126239368,
+        "1": 0.8202583910021414,
+        "2": 0.8239656270454655
+      },
+      "mean_macro_auroc": 0.8214436102238479,
+      "population_sd_across_model_seeds": 0.0017844085177963788
+    },
+    {
+      "condition": "cmrr_80_z_b_100000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8523745566977915,
+        "1": 0.8511345275454927,
+        "2": 0.8512862503603253
+      },
+      "mean_macro_auroc": 0.8515984448678698,
+      "population_sd_across_model_seeds": 0.0005522783914799021
+    },
+    {
+      "condition": "cmrr_80_z_b_10000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8538713451759213,
+        "1": 0.8526905744916612,
+        "2": 0.8527569209879731
+      },
+      "mean_macro_auroc": 0.8531062802185185,
+      "population_sd_across_model_seeds": 0.0005416602601739292
+    },
+    {
+      "condition": "cmrr_80_z_b_10000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8112714827556998,
+        "1": 0.81735651819131,
+        "2": 0.8187129569238815
+      },
+      "mean_macro_auroc": 0.8157803192902972,
+      "population_sd_across_model_seeds": 0.0032359631930945956
+    },
+    {
+      "condition": "cmrr_80_z_b_10000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.853325491117543,
+        "1": 0.8515550346360621,
+        "2": 0.8520903788395303
+      },
+      "mean_macro_auroc": 0.8523236348643785,
+      "population_sd_across_model_seeds": 0.0007413659996027094
+    },
+    {
+      "condition": "cmrr_80_z_b_1000_adc_16",
+      "macro_auroc_by_seed": {
+        "0": 0.8538716777082713,
+        "1": 0.8527592489816528,
+        "2": 0.8527551550225073
+      },
+      "mean_macro_auroc": 0.8531286939041438,
+      "population_sd_across_model_seeds": 0.0005253715447326897
+    },
+    {
+      "condition": "cmrr_80_z_b_1000_adc_6",
+      "macro_auroc_by_seed": {
+        "0": 0.8102164917390454,
+        "1": 0.8175368606591545,
+        "2": 0.8181540856543832
+      },
+      "mean_macro_auroc": 0.8153024793508611,
+      "population_sd_across_model_seeds": 0.0036051531788390814
+    },
+    {
+      "condition": "cmrr_80_z_b_1000_adc_8",
+      "macro_auroc_by_seed": {
+        "0": 0.8534074636132769,
+        "1": 0.8514257356407362,
+        "2": 0.8522112784193758
+      },
+      "mean_macro_auroc": 0.8523481592244629,
+      "population_sd_across_model_seeds": 0.0008148061959298671
+    }
+  ]
+}
