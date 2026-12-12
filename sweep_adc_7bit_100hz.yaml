@@ -1,0 +1,7 @@
+# Matched 7-bit point for the 100 Hz clean baseline.
+name: sweep_adc_7bit_100hz
+base: baseline_clean_100hz
+afe:
+  full_scale_v: 0.005
+sweep:
+  afe.adc_bits: [7]
