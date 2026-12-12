@@ -1,0 +1,2798 @@
+{
+  "experiment": "ningbo_recorded_noise_by_8bit_adc_interaction",
+  "dataset": "PhysioNet ECG Arrhythmia v1.0.0, Ningbo First Hospital",
+  "sampling_rate_hz": 500,
+  "lead": "II",
+  "records": 16787,
+  "patients": 16787,
+  "cohort_counts": {
+    "total_records": 34905,
+    "included_records": 16787,
+    "excluded_no_mapped_label": 18118,
+    "excluded_nonfinite_lead": 0,
+    "positive_counts": {
+      "NORM": 4542,
+      "MI": 165,
+      "STTC": 10299,
+      "CD": 3271,
+      "HYP": 748
+    }
+  },
+  "class_order": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "diagnosis_codes": {
+    "NORM": [
+      "426783006"
+    ],
+    "MI": [
+      "164865005",
+      "164867002",
+      "54329005",
+      "57054005"
+    ],
+    "STTC": [
+      "164930006",
+      "164931005",
+      "164934002",
+      "428750005",
+      "429622005",
+      "55930002",
+      "59931005"
+    ],
+    "CD": [
+      "164909002",
+      "195042002",
+      "233917008",
+      "251120003",
+      "270492004",
+      "27885002",
+      "426183003",
+      "445211001",
+      "54016002",
+      "59118001",
+      "698252002",
+      "713426002",
+      "713427006",
+      "733534002"
+    ],
+    "HYP": [
+      "164873001",
+      "446358003",
+      "446813000",
+      "89792004"
+    ]
+  },
+  "model_seeds": [
+    0,
+    1,
+    2
+  ],
+  "evaluator_sha256": "1009b3f6ffc7522c9722bfa75af4fca0ab4139f7de0960c994c4a182b7286af4",
+  "checkpoint_sha256": {
+    "0": "f178b24e0eb47577bff80b662fb1e4f2314189c5fec1fb1d5231d6ef2272f582",
+    "1": "84dcb559348fe8491d8cfeb4145b46054e4ac6b380545e79e697bac16d2873ab",
+    "2": "ea759ae28f4f4a08f1a974b3181e32ec338c27728af3ec4ce66c4ac5d64f0530"
+  },
+  "assignment_seeds": [
+    20261209,
+    20261210,
+    20261211,
+    20261212,
+    20261213
+  ],
+  "assignment_count": 5,
+  "sources": [
+    "bw",
+    "em",
+    "ma"
+  ],
+  "recorded_window_count": 360,
+  "nstdb_sha256": {
+    "bw.hea": "e3ea3b09fb8d65877cf6ae4dec213b9693243c435333a150c14f6b551f7b7d61",
+    "bw.dat": "15f68280aba8b006f5497c14da44b558e68caaabc2afc5c4b710eea779b7512c",
+    "em.hea": "0bdfa989de0dd06486159f2c36bd80abd684d951c3930daea2ee46572fd20d49",
+    "em.dat": "4f9416a04b2bed98081ee3118c1282f9e35321bfd5da96ce48056a3fe147358d",
+    "ma.hea": "c3751bb8d327b83158f3e4a81f821518a71d1ae8566189b098baa47fb89afaa7",
+    "ma.dat": "40bda613a3e65adb277df1b72f8a41d2c1c2e0131ea4ec1e03cf1e2cd68199c4"
+  },
+  "target_pooled_snr_db": 12.0,
+  "adc_bits": 8,
+  "adc_half_range_mv": 5.0,
+  "adc_lsb_uv": 39.0625,
+  "adc_clean_clipped_fraction": 1.882409006969679e-05,
+  "patient_bootstrap_replicates": 5000,
+  "patient_bootstrap_seed_policy": "The same patient resample is used for all four paired conditions within each source, assignment, and model seed.",
+  "assignment_interpretation": "The five assignments permute the same NSTDB recordings. Patient intervals are conditional on each assignment; assignment ranges are descriptive and are not independent session-level replicates.",
+  "primary_contrast": "(noise plus ADC minus noise only) minus (clean plus ADC minus clean), in macro-AUROC percentage points.",
+  "assignment_results": [
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000180104287,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8465194340213946,
+        "noise_adc": 0.8452863925927676
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8465194340213946,
+        "adc_noisy": 0.8452863925927676
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.47776787254498865,
+        "adc_noisy": 0.47620152539657357
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11553230908973393,
+        0.036784951572507364
+      ],
+      "adc_effect_with_noise_pp": -0.1233041428627013,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1975042687445694,
+        -0.051865362981761524
+      ],
+      "auroc_interaction_pp": -0.08586385497516558,
+      "auroc_interaction_ci95_pp": [
+        -0.16021014367240988,
+        -0.01598028417165583
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.15663471484150815,
+      "macro_f1_interaction_pp": -0.11345732266757613,
+      "macro_f1_interaction_ci95_pp": [
+        -0.24376467936919208,
+        0.017570959922275753
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522426
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000180104287,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8499804161843153,
+        "noise_adc": 0.8487804166067209
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8499804161843153,
+        "adc_noisy": 0.8487804166067209
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.48293413142221536,
+        "adc_noisy": 0.4827359473406096
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09163504787550542,
+        0.058336747119065724
+      ],
+      "adc_effect_with_noise_pp": -0.11999995775944239,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.18111411484190376,
+        -0.05666740779376486
+      ],
+      "auroc_interaction_pp": -0.1039577405178127,
+      "auroc_interaction_ci95_pp": [
+        -0.1729571321978482,
+        -0.03173056405881366
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.019818408160576784,
+      "macro_f1_interaction_pp": 0.03601522557433179,
+      "macro_f1_interaction_ci95_pp": [
+        -0.09697902321145091,
+        0.1748870007508952
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523426
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000180104287,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8565345704283039,
+        "noise_adc": 0.8552566085704989
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8565345704283039,
+        "adc_noisy": 0.8552566085704989
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4808013783667276,
+        "adc_noisy": 0.4786554270692018
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10443763064774514,
+        0.09272156555289593
+      ],
+      "adc_effect_with_noise_pp": -0.12779618578050433,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.21213771140767165,
+        -0.04300260544062809
+      ],
+      "auroc_interaction_pp": -0.1237517492139073,
+      "auroc_interaction_ci95_pp": [
+        -0.20906555998944945,
+        -0.037417225868904336
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.21459512975258166,
+      "macro_f1_interaction_pp": -0.044195205753477795,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1948174785175609,
+        0.11076386760838963
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524426
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999846820007,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8391988653836038,
+        "noise_adc": 0.839228081837278
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8391988653836038,
+        "adc_noisy": 0.839228081837278
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.46927058828247,
+        "adc_noisy": 0.46917583106287397
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11588749926974812,
+        0.03930556823079796
+      ],
+      "adc_effect_with_noise_pp": 0.00292164536742634,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.06982930487689637,
+        0.0746166858353797
+      ],
+      "auroc_interaction_pp": 0.04036193325496207,
+      "auroc_interaction_ci95_pp": [
+        -0.03975463745087615,
+        0.11909398817073695
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.009475721959600891,
+      "macro_f1_interaction_pp": 0.033701670214331125,
+      "macro_f1_interaction_ci95_pp": [
+        -0.10779188774646202,
+        0.17433848259223778
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522526
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999846820007,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8434033308965102,
+        "noise_adc": 0.842697851824466
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8434033308965102,
+        "adc_noisy": 0.842697851824466
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4759250104246509,
+        "adc_noisy": 0.4761296289297451
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.08945981364976346,
+        0.059055559684678946
+      ],
+      "adc_effect_with_noise_pp": -0.07054790720442128,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.13300263907015442,
+        -0.011182166299568273
+      ],
+      "auroc_interaction_pp": -0.05450568996279159,
+      "auroc_interaction_ci95_pp": [
+        -0.12492806537810375,
+        0.015603191370811837
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": 0.020461850509417845,
+      "macro_f1_interaction_pp": 0.07629548424432642,
+      "macro_f1_interaction_ci95_pp": [
+        -0.06539210385672817,
+        0.2157408709168613
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523526
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999846820007,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8486187985166431,
+        "noise_adc": 0.8481383654430188
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8486187985166431,
+        "adc_noisy": 0.8481383654430188
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4733657085680679,
+        "adc_noisy": 0.4714008479165617
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10412280542869828,
+        0.09165469778268284
+      ],
+      "adc_effect_with_noise_pp": -0.04804330736243312,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.13990310559936964,
+        0.04232315248712922
+      ],
+      "auroc_interaction_pp": -0.04399887079583609,
+      "auroc_interaction_ci95_pp": [
+        -0.13682923819652,
+        0.05067889706893575
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.1964860651506195,
+      "macro_f1_interaction_pp": -0.02608614115151564,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1864648919002984,
+        0.14105639152759836
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524526
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999577597066,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8448215124784803,
+        "noise_adc": 0.8439766231371862
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8448215124784803,
+        "adc_noisy": 0.8439766231371862
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4765147703777964,
+        "adc_noisy": 0.4747986486525388
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11410470172331712,
+        0.03695192563193723
+      ],
+      "adc_effect_with_noise_pp": -0.08448893412940084,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.15839993174146832,
+        -0.015507639681814686
+      ],
+      "auroc_interaction_pp": -0.04704864624186511,
+      "auroc_interaction_ci95_pp": [
+        -0.13659824039138346,
+        0.04192405713450136
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.1716121725257591,
+      "macro_f1_interaction_pp": -0.1284347803518271,
+      "macro_f1_interaction_ci95_pp": [
+        -0.2839898485914852,
+        0.020256588350415515
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522626
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999577597066,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8476151456741482,
+        "noise_adc": 0.8468093680678093
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8476151456741482,
+        "adc_noisy": 0.8468093680678093
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4823828731029103,
+        "adc_noisy": 0.48178625038361655
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.08850488617409419,
+        0.062119599315994214
+      ],
+      "adc_effect_with_noise_pp": -0.0805777606338931,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.12997113662189141,
+        -0.030058491866387784
+      ],
+      "auroc_interaction_pp": -0.06453554339226342,
+      "auroc_interaction_ci95_pp": [
+        -0.14197761190594987,
+        0.012136357188645683
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.05966227192937268,
+      "macro_f1_interaction_pp": -0.003828638194464107,
+      "macro_f1_interaction_ci95_pp": [
+        -0.14154910417940383,
+        0.13669762079201894
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523626
+    },
+    {
+      "assignment_seed": 20261209,
+      "assignment_sha256": "93d4e13c4cb8e9ac90d984be83348c159a377ef3c58080d4aa2106e7c648ef5d",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999577597066,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8536913201254442,
+        "noise_adc": 0.8531173997495998
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8536913201254442,
+        "adc_noisy": 0.8531173997495998
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4766705750688394,
+        "adc_noisy": 0.47535750801879856
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09925161212656047,
+        0.08827514470462895
+      ],
+      "adc_effect_with_noise_pp": -0.05739203758444722,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1458115592227302,
+        0.033177270385057134
+      ],
+      "auroc_interaction_pp": -0.05334760101785019,
+      "auroc_interaction_ci95_pp": [
+        -0.14573554814117873,
+        0.03751288156170232
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.13130670500408614,
+      "macro_f1_interaction_pp": 0.03909321899501772,
+      "macro_f1_interaction_ci95_pp": [
+        -0.12305048790431568,
+        0.20572148671898716
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524626
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.99999984320489,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.88598320128671e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.846014348638899,
+        "noise_adc": 0.8453376389818656
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.846014348638899,
+        "adc_noisy": 0.8453376389818656
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4765764210591035,
+        "adc_noisy": 0.4760464202473603
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11330798965177245,
+        0.041190894623633324
+      ],
+      "adc_effect_with_noise_pp": -0.06767096570333697,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1345849738185559,
+        -0.0015212265820897456
+      ],
+      "auroc_interaction_pp": -0.030230677815801243,
+      "auroc_interaction_ci95_pp": [
+        -0.11052928328877885,
+        0.04461104933763209
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.05300008117432031,
+      "macro_f1_interaction_pp": -0.009822689000388296,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1435996871461115,
+        0.12224765734148407
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522427
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.99999984320489,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.88598320128671e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8496763668347107,
+        "noise_adc": 0.8489388845868362
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8496763668347107,
+        "adc_noisy": 0.8489388845868362
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.48318873832984677,
+        "adc_noisy": 0.4832573261274443
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09010516359726883,
+        0.056996397192783654
+      ],
+      "adc_effect_with_noise_pp": -0.07374822478745102,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.13574450120963005,
+        -0.013503619505483042
+      ],
+      "auroc_interaction_pp": -0.057706007545821336,
+      "auroc_interaction_ci95_pp": [
+        -0.12477960694683767,
+        0.005744208737895767
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": 0.00685877975975524,
+      "macro_f1_interaction_pp": 0.06269241349466381,
+      "macro_f1_interaction_ci95_pp": [
+        -0.07139781402852804,
+        0.19570597453678856
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523427
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.99999984320489,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.88598320128671e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8565242966354111,
+        "noise_adc": 0.8555534430339211
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8565242966354111,
+        "adc_noisy": 0.8555534430339211
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.48039997249724375,
+        "adc_noisy": 0.47789365698573966
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10251735351075042,
+        0.09681312062896405
+      ],
+      "adc_effect_with_noise_pp": -0.09708536014899627,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1794924599647546,
+        -0.012037544404709433
+      ],
+      "auroc_interaction_pp": -0.09304092358239924,
+      "auroc_interaction_ci95_pp": [
+        -0.16817900867654945,
+        -0.013220905568836483
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.2506315511504098,
+      "macro_f1_interaction_pp": -0.08023162715130594,
+      "macro_f1_interaction_ci95_pp": [
+        -0.24037670036228656,
+        0.06853600986510514
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524427
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000257084416,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.889557395603741e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8394503404324704,
+        "noise_adc": 0.8390692818884429
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8394503404324704,
+        "adc_noisy": 0.8390692818884429
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4707360938197568,
+        "adc_noisy": 0.47003438803547953
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11578940551280835,
+        0.0376224040009598
+      ],
+      "adc_effect_with_noise_pp": -0.03810585440274794,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.11684135613502511,
+        0.03924874428357593
+      ],
+      "auroc_interaction_pp": -0.0006655665152122126,
+      "auroc_interaction_ci95_pp": [
+        -0.07620696678580424,
+        0.07507629683563816
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.07017057842772512,
+      "macro_f1_interaction_pp": -0.0269931862537931,
+      "macro_f1_interaction_ci95_pp": [
+        -0.17111541636448763,
+        0.12033431912807874
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522527
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000257084416,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.889557395603741e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8434777094965453,
+        "noise_adc": 0.8428893298714423
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8434777094965453,
+        "adc_noisy": 0.8428893298714423
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4772425662465764,
+        "adc_noisy": 0.4764493109056896
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.08880250505987924,
+        0.05889808370950932
+      ],
+      "adc_effect_with_noise_pp": -0.058837962510305264,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1191385419231003,
+        0.00275312117327605
+      ],
+      "auroc_interaction_pp": -0.04279574526867558,
+      "auroc_interaction_ci95_pp": [
+        -0.11308956679153687,
+        0.023857654666825604
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.07932553408868115,
+      "macro_f1_interaction_pp": -0.023491900353772577,
+      "macro_f1_interaction_ci95_pp": [
+        -0.16204477655308813,
+        0.10940952327353304
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523527
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000257084416,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.889557395603741e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.847508408512823,
+        "noise_adc": 0.8464894892776431
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.847508408512823,
+        "adc_noisy": 0.8464894892776431
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4737254008035537,
+        "adc_noisy": 0.47167568740180094
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10593494905223515,
+        0.09450281956560724
+      ],
+      "adc_effect_with_noise_pp": -0.10189192351799381,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1952407504482076,
+        -0.004403271117695588
+      ],
+      "auroc_interaction_pp": -0.09784748695139678,
+      "auroc_interaction_ci95_pp": [
+        -0.1919047990266437,
+        -0.002484722904698148
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.20497134017527507,
+      "macro_f1_interaction_pp": -0.03457141617617121,
+      "macro_f1_interaction_ci95_pp": [
+        -0.18869977065684926,
+        0.12759209640255184
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524527
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.00000010683097,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.844956818098973,
+        "noise_adc": 0.8443667329953923
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.844956818098973,
+        "adc_noisy": 0.8443667329953923
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4756719564542428,
+        "adc_noisy": 0.4747399186163136
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11536809029408512,
+        0.03973143628059947
+      ],
+      "adc_effect_with_noise_pp": -0.05900851035807175,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.12288772614384215,
+        -3.656288853075169e-05
+      ],
+      "auroc_interaction_pp": -0.021568222470536025,
+      "auroc_interaction_ci95_pp": [
+        -0.09745569261599724,
+        0.05567392671106254
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.09320378379292227,
+      "macro_f1_interaction_pp": -0.05002639161899025,
+      "macro_f1_interaction_ci95_pp": [
+        -0.19394000022586885,
+        0.09885191346294224
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522627
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.00000010683097,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8475006982472367,
+        "noise_adc": 0.8467268478616173
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8475006982472367,
+        "adc_noisy": 0.8467268478616173
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4829136346238251,
+        "adc_noisy": 0.48242078112606873
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09195843542377347,
+        0.05806087372785316
+      ],
+      "adc_effect_with_noise_pp": -0.07738503856193901,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.13455471458205776,
+        -0.021704180047306697
+      ],
+      "auroc_interaction_pp": -0.061342821320309326,
+      "auroc_interaction_ci95_pp": [
+        -0.13662430123207808,
+        0.010435779860972426
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.049285349775635146,
+      "macro_f1_interaction_pp": 0.0065482839592734265,
+      "macro_f1_interaction_ci95_pp": [
+        -0.12994793010804362,
+        0.1422975996665557
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523627
+    },
+    {
+      "assignment_seed": 20261210,
+      "assignment_sha256": "b19952240ac5af0ab0fea38edb403507b30671d0863f1fd30dabc1f69d44559a",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.00000010683097,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.853227438798451,
+        "noise_adc": 0.851973914242223
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.853227438798451,
+        "adc_noisy": 0.851973914242223
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.47768387349886715,
+        "adc_noisy": 0.4763583194923326
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10327419762953954,
+        0.09148156433696622
+      ],
+      "adc_effect_with_noise_pp": -0.12535245562279584,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.209755791808435,
+        -0.04317977621666447
+      ],
+      "auroc_interaction_pp": -0.12130801905619881,
+      "auroc_interaction_ci95_pp": [
+        -0.21542325099705079,
+        -0.02335094230575654
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.13255540065345572,
+      "macro_f1_interaction_pp": 0.03784452334564814,
+      "macro_f1_interaction_ci95_pp": [
+        -0.12494598688786232,
+        0.20451322594481153
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524627
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000240782926,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.880026210758325e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8470211097604977,
+        "noise_adc": 0.84635262657666
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8470211097604977,
+        "adc_noisy": 0.84635262657666
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4768837043792128,
+        "adc_noisy": 0.47530919558913115
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11758804610550289,
+        0.03896143255184611
+      ],
+      "adc_effect_with_noise_pp": -0.06684831838377203,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1346905734395032,
+        -0.0013988455162575566
+      ],
+      "auroc_interaction_pp": -0.029408030496236304,
+      "auroc_interaction_ci95_pp": [
+        -0.10735675715980442,
+        0.04916751356471348
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.15745087900816412,
+      "macro_f1_interaction_pp": -0.11427348683423211,
+      "macro_f1_interaction_ci95_pp": [
+        -0.25426888658330205,
+        0.02616306198535963
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522428
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000240782926,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.880026210758325e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8497734337821148,
+        "noise_adc": 0.848934008257346
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8497734337821148,
+        "adc_noisy": 0.848934008257346
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4830783420486508,
+        "adc_noisy": 0.48306939943106497
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09105829236847329,
+        0.05688847606314405
+      ],
+      "adc_effect_with_noise_pp": -0.08394255247687887,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.14520512539711372,
+        -0.024892505510603083
+      ],
+      "auroc_interaction_pp": -0.06790033523524919,
+      "auroc_interaction_ci95_pp": [
+        -0.12192843993926646,
+        -0.012053193813356176
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.0008942617585827595,
+      "macro_f1_interaction_pp": 0.05493937197632581,
+      "macro_f1_interaction_ci95_pp": [
+        -0.07631498699184655,
+        0.1805922013372739
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523428
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000240782926,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.880026210758325e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8569249659206679,
+        "noise_adc": 0.8557487522879521
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8569249659206679,
+        "adc_noisy": 0.8557487522879521
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.48071101015414247,
+        "adc_noisy": 0.47879585760171367
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10092275692524244,
+        0.0965852783972448
+      ],
+      "adc_effect_with_noise_pp": -0.11762136327158057,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.20739758936832942,
+        -0.026698048875044594
+      ],
+      "auroc_interaction_pp": -0.11357692670498354,
+      "auroc_interaction_ci95_pp": [
+        -0.20003919758221078,
+        -0.027809321808895962
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.19151525524288004,
+      "macro_f1_interaction_pp": -0.02111533124377618,
+      "macro_f1_interaction_ci95_pp": [
+        -0.16752024169625235,
+        0.13214265686432003
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524428
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000215591394,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.84014384678576,
+        "noise_adc": 0.8398128570909382
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.84014384678576,
+        "adc_noisy": 0.8398128570909382
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.47072522986741683,
+        "adc_noisy": 0.4702395231430426
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11485416580978512,
+        0.03709956344683207
+      ],
+      "adc_effect_with_noise_pp": -0.033098969482181495,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.10174321879535014,
+        0.03158831572983659
+      ],
+      "auroc_interaction_pp": 0.004341318405354233,
+      "auroc_interaction_ci95_pp": [
+        -0.060399867487195835,
+        0.06999585499907533
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.04857067243742019,
+      "macro_f1_interaction_pp": -0.005393280263488176,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1472547845160435,
+        0.13959517975909597
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522528
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000215591394,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8428949001651137,
+        "noise_adc": 0.84195659532202
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8428949001651137,
+        "adc_noisy": 0.84195659532202
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4772439330013725,
+        "adc_noisy": 0.4751315094389511
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09213315939950478,
+        0.0567190951481838
+      ],
+      "adc_effect_with_noise_pp": -0.09383048430936514,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1554597102278299,
+        -0.03202628568388328
+      ],
+      "auroc_interaction_pp": -0.07778826706773545,
+      "auroc_interaction_ci95_pp": [
+        -0.14510222311747256,
+        -0.011521985726044372
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.21124235624214172,
+      "macro_f1_interaction_pp": -0.15540872250723314,
+      "macro_f1_interaction_ci95_pp": [
+        -0.2986669773347658,
+        -0.011054351538603643
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523528
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000215591394,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.882409006969679e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8476983128652863,
+        "noise_adc": 0.8473361752810055
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8476983128652863,
+        "adc_noisy": 0.8473361752810055
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4715956268541633,
+        "adc_noisy": 0.47036163957481636
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10144059805808821,
+        0.09257126668407879
+      ],
+      "adc_effect_with_noise_pp": -0.036213758428083054,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.12438522590061146,
+        0.05705758222703246
+      ],
+      "auroc_interaction_pp": -0.03216932186148602,
+      "auroc_interaction_ci95_pp": [
+        -0.12471806110055327,
+        0.060976418905927775
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.12339872793469264,
+      "macro_f1_interaction_pp": 0.04700119606441122,
+      "macro_f1_interaction_ci95_pp": [
+        -0.11419521977052578,
+        0.20149703322172877
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524528
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999809735336,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.888365997498064e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8447453618692855,
+        "noise_adc": 0.8435404638163331
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8447453618692855,
+        "adc_noisy": 0.8435404638163331
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.47591432211805385,
+        "adc_noisy": 0.4749789970732534
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11436239296763046,
+        0.03922614850351608
+      ],
+      "adc_effect_with_noise_pp": -0.120489805295243,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.18077916775756597,
+        -0.06044074441035222
+      ],
+      "auroc_interaction_pp": -0.08304951740770727,
+      "auroc_interaction_ci95_pp": [
+        -0.15656041377451774,
+        -0.010622557784873721
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.0935325044800428,
+      "macro_f1_interaction_pp": -0.05035511230611078,
+      "macro_f1_interaction_ci95_pp": [
+        -0.19575397125424346,
+        0.091968642059473
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522628
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999809735336,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.888365997498064e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.847383234847317,
+        "noise_adc": 0.8461247498929451
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.847383234847317,
+        "adc_noisy": 0.8461247498929451
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4824423240245469,
+        "adc_noisy": 0.4808941633676288
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.08964882843172622,
+        0.060001303113880966
+      ],
+      "adc_effect_with_noise_pp": -0.12584849543719745,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.18692241084384387,
+        -0.06951074222751513
+      ],
+      "auroc_interaction_pp": -0.10980627819556776,
+      "auroc_interaction_ci95_pp": [
+        -0.18218877931351796,
+        -0.039451955223179805
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.1548160656918096,
+      "macro_f1_interaction_pp": -0.09898243195690104,
+      "macro_f1_interaction_ci95_pp": [
+        -0.23593651574899355,
+        0.04251046115197777
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523628
+    },
+    {
+      "assignment_seed": 20261211,
+      "assignment_sha256": "e69ed8d5dc8759a57b5bae95b66da8f6cd27e41a5e198d32e20c0312b09e7433",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999809735336,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.888365997498064e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8533407484893798,
+        "noise_adc": 0.8523921158117875
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8533407484893798,
+        "adc_noisy": 0.8523921158117875
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4766590369301372,
+        "adc_noisy": 0.4762186357524197
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.1003858730896806,
+        0.09620513743508974
+      ],
+      "adc_effect_with_noise_pp": -0.09486326775922649,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.17467086320170716,
+        -0.01662178364333608
+      ],
+      "auroc_interaction_pp": -0.09081883119262946,
+      "auroc_interaction_ci95_pp": [
+        -0.20088694522239686,
+        0.012494032664751886
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.044040117771754206,
+      "macro_f1_interaction_pp": 0.12635980622734966,
+      "macro_f1_interaction_ci95_pp": [
+        -0.044597162386911526,
+        0.2864653531995244
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524628
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000125300447,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.8788348126526477e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8467981823070134,
+        "noise_adc": 0.8465064983557214
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8467981823070134,
+        "adc_noisy": 0.8465064983557214
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4765704125757769,
+        "adc_noisy": 0.4760123880129153
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11591491288685586,
+        0.037019393064684186
+      ],
+      "adc_effect_with_noise_pp": -0.029168395129197666,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.0974022778784095,
+        0.032563240459720644
+      ],
+      "auroc_interaction_pp": 0.008271892758338062,
+      "auroc_interaction_ci95_pp": [
+        -0.06530774775931225,
+        0.08271124950403823
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.05580245628616365,
+      "macro_f1_interaction_pp": -0.012625064112231632,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1562537023432349,
+        0.12927197121218625
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522429
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000125300447,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.8788348126526477e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8502278392543149,
+        "noise_adc": 0.8493088282522843
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8502278392543149,
+        "adc_noisy": 0.8493088282522843
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4832420655146351,
+        "adc_noisy": 0.48286325125709
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.08844800334902092,
+        0.06069040552581921
+      ],
+      "adc_effect_with_noise_pp": -0.0919011002030623,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.14844566013429122,
+        -0.03804743901899761
+      ],
+      "auroc_interaction_pp": -0.07585888296143262,
+      "auroc_interaction_ci95_pp": [
+        -0.14605514379329831,
+        -0.006689197127151608
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.037881425754510145,
+      "macro_f1_interaction_pp": 0.017952207980398427,
+      "macro_f1_interaction_ci95_pp": [
+        -0.11117616044242622,
+        0.14067477936559905
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523429
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000125300447,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.8788348126526477e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8568299023346316,
+        "noise_adc": 0.8559769754832276
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8568299023346316,
+        "adc_noisy": 0.8559769754832276
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4802946567062908,
+        "adc_noisy": 0.47861905879367017
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10197686603359707,
+        0.09319274779813978
+      ],
+      "adc_effect_with_noise_pp": -0.08529268514040345,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.16799394796423284,
+        -0.005039128898851946
+      ],
+      "auroc_interaction_pp": -0.08124824857380641,
+      "auroc_interaction_ci95_pp": [
+        -0.17104079453789917,
+        0.012437645350465935
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.16755979126206189,
+      "macro_f1_interaction_pp": 0.0028401327370419782,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1532269862180788,
+        0.15186616010650564
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524429
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999963377562,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8406683808937305,
+        "noise_adc": 0.8406310408393741
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8406683808937305,
+        "adc_noisy": 0.8406310408393741
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4699220131182472,
+        "adc_noisy": 0.46994602032761346
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.1144074593401123,
+        0.036759705727336354
+      ],
+      "adc_effect_with_noise_pp": -0.0037340054356405084,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.07210827354567517,
+        0.06369383383608067
+      ],
+      "auroc_interaction_pp": 0.03370628245189522,
+      "auroc_interaction_ci95_pp": [
+        -0.04286697621377705,
+        0.11181648360580017
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": 0.0024007209366239124,
+      "macro_f1_interaction_pp": 0.04557811311055593,
+      "macro_f1_interaction_ci95_pp": [
+        -0.0989536491033277,
+        0.19140331570531105
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522529
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999963377562,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8437437175880799,
+        "noise_adc": 0.843088739724616
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8437437175880799,
+        "adc_noisy": 0.843088739724616
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.477034932936186,
+        "adc_noisy": 0.4767610509237197
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09082464145339697,
+        0.05556339887614308
+      ],
+      "adc_effect_with_noise_pp": -0.06549778634639125,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.13041921264276862,
+        -0.0005956316065530956
+      ],
+      "auroc_interaction_pp": -0.049455569104761565,
+      "auroc_interaction_ci95_pp": [
+        -0.12459239103113195,
+        0.022181275559048363
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.027388201246630883,
+      "macro_f1_interaction_pp": 0.02844543248827769,
+      "macro_f1_interaction_ci95_pp": [
+        -0.10505318169332355,
+        0.16453292179749762
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523529
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999963377562,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8485731079292431,
+        "noise_adc": 0.8477393746868405
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8485731079292431,
+        "adc_noisy": 0.8477393746868405
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4736672589273751,
+        "adc_noisy": 0.4712553501778453
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10112045476105253,
+        0.09522639294726631
+      ],
+      "adc_effect_with_noise_pp": -0.08337332424026567,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.18511188255590533,
+        0.017400318716606834
+      ],
+      "auroc_interaction_pp": -0.07932888767366864,
+      "auroc_interaction_ci95_pp": [
+        -0.17960800893906143,
+        0.015390259075247725
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.24119087495297897,
+      "macro_f1_interaction_pp": -0.07079095095387511,
+      "macro_f1_interaction_ci95_pp": [
+        -0.23974847805782715,
+        0.09654451253194939
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524529
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999868211956,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.883600405075356e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8449703290618592,
+        "noise_adc": 0.8439012321826047
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8449703290618592,
+        "adc_noisy": 0.8439012321826047
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.4761407735055266,
+        "adc_noisy": 0.47518948244320247
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11339230382381688,
+        0.03915834138013352
+      ],
+      "adc_effect_with_noise_pp": -0.10690968792544941,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.18133813149383948,
+        -0.03999854396479324
+      ],
+      "auroc_interaction_pp": -0.06946940003791369,
+      "auroc_interaction_ci95_pp": [
+        -0.1604394519623975,
+        0.015896819589850647
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.09512910623241111,
+      "macro_f1_interaction_pp": -0.05195171405847909,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1962832747563437,
+        0.0990793283455507
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522629
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999868211956,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.883600405075356e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8471536273319771,
+        "noise_adc": 0.8461878627665786
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8471536273319771,
+        "adc_noisy": 0.8461878627665786
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.48349929875714687,
+        "adc_noisy": 0.48232047858781896
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09021627861254128,
+        0.055097992837784264
+      ],
+      "adc_effect_with_noise_pp": -0.09657645653984304,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1510564842164383,
+        -0.04310316622841038
+      ],
+      "auroc_interaction_pp": -0.08053423929821335,
+      "auroc_interaction_ci95_pp": [
+        -0.16134321741847701,
+        -0.002162224865030485
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.11788201693279099,
+      "macro_f1_interaction_pp": -0.06204838319788242,
+      "macro_f1_interaction_ci95_pp": [
+        -0.2090890055730682,
+        0.08351081477955168
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523629
+    },
+    {
+      "assignment_seed": 20261212,
+      "assignment_sha256": "8251b5feb26a381ac60646dd4872267512bc33d6b61469b59edd434e2e8491c0",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999868211956,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.883600405075356e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.854215108710578,
+        "noise_adc": 0.8529119557644446
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.854215108710578,
+        "adc_noisy": 0.8529119557644446
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4779903043985675,
+        "adc_noisy": 0.4766278440908217
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10479938125607768,
+        0.09155499524838599
+      ],
+      "adc_effect_with_noise_pp": -0.1303152946133479,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.2139068338746347,
+        -0.04572443117799659
+      ],
+      "auroc_interaction_pp": -0.12627085804675087,
+      "auroc_interaction_ci95_pp": [
+        -0.22562817286500753,
+        -0.021838306337697323
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.1362460307745783,
+      "macro_f1_interaction_pp": 0.034153893224525556,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1311577045721002,
+        0.19849025214941426
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524629
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000166745696,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8463982408810409,
+        "noise_adc": 0.8454223212039869
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8463982408810409,
+        "adc_noisy": 0.8454223212039869
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.47740180244452357,
+        "adc_noisy": 0.47598636352201373
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11621294716450457,
+        0.036569638370271135
+      ],
+      "adc_effect_with_noise_pp": -0.09759196770540157,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.16567935804206319,
+        -0.03214223058783912
+      ],
+      "auroc_interaction_pp": -0.060151679817865844,
+      "auroc_interaction_ci95_pp": [
+        -0.129218057110837,
+        0.011887331879762424
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.14154389225098374,
+      "macro_f1_interaction_pp": -0.09836650007705172,
+      "macro_f1_interaction_ci95_pp": [
+        -0.23447634104645218,
+        0.03573437146603144
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522430
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000166745696,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8492757432365462,
+        "noise_adc": 0.8483211116388741
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8492757432365462,
+        "adc_noisy": 0.8483211116388741
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4828916766201208,
+        "adc_noisy": 0.4822532309582683
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.0901450030013784,
+        0.05752989954072998
+      ],
+      "adc_effect_with_noise_pp": -0.09546315976720621,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.15524063141823335,
+        -0.03664230474078378
+      ],
+      "auroc_interaction_pp": -0.07942094252557652,
+      "auroc_interaction_ci95_pp": [
+        -0.15253155084937686,
+        -0.0035163136664026623
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.06384456618525047,
+      "macro_f1_interaction_pp": -0.008010932450341901,
+      "macro_f1_interaction_ci95_pp": [
+        -0.14653942182368818,
+        0.12809377593753085
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523430
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "bw",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000166745696,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.881217608864002e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8561269850812675,
+        "noise_adc": 0.8554605675752199
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8561269850812675,
+        "adc_noisy": 0.8554605675752199
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.48009083192821417,
+        "adc_noisy": 0.4779629028296224
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.1007683837101897,
+        0.09393539971069766
+      ],
+      "adc_effect_with_noise_pp": -0.06664175060475674,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.1505629167927519,
+        0.01717560769126318
+      ],
+      "auroc_interaction_pp": -0.06259731403815971,
+      "auroc_interaction_ci95_pp": [
+        -0.15031396629345467,
+        0.03262743688566576
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.21279290985917743,
+      "macro_f1_interaction_pp": -0.04239298586007356,
+      "macro_f1_interaction_ci95_pp": [
+        -0.19805877817848536,
+        0.1066983437901961
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524430
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000134373591,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.887174599392387e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8404492386321326,
+        "noise_adc": 0.8400412646983803
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8404492386321326,
+        "adc_noisy": 0.8400412646983803
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.46981629827291876,
+        "adc_noisy": 0.46887981266815276
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.11382679729025347,
+        0.035973568756105724
+      ],
+      "adc_effect_with_noise_pp": -0.04079739337523591,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.10285448457824503,
+        0.020669016913005545
+      ],
+      "auroc_interaction_pp": -0.003357105487700185,
+      "auroc_interaction_ci95_pp": [
+        -0.08705301018651967,
+        0.08474498590768535
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.0936485604766002,
+      "macro_f1_interaction_pp": -0.05047116830266818,
+      "macro_f1_interaction_ci95_pp": [
+        -0.1961194932724132,
+        0.09643072951843658
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522530
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000134373591,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.887174599392387e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8440553715841324,
+        "noise_adc": 0.8437615209766417
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8440553715841324,
+        "adc_noisy": 0.8437615209766417
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4769020010823487,
+        "adc_noisy": 0.47578087641980343
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09042216256469948,
+        0.05904576118420351
+      ],
+      "adc_effect_with_noise_pp": -0.029385060749065328,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.09111744685072976,
+        0.03377906872273294
+      ],
+      "auroc_interaction_pp": -0.013342843507435642,
+      "auroc_interaction_ci95_pp": [
+        -0.08662450897318735,
+        0.06259413361058642
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.11211246625452698,
+      "macro_f1_interaction_pp": -0.056278832519618405,
+      "macro_f1_interaction_ci95_pp": [
+        -0.20146420387540273,
+        0.08536209067468115
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523530
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "em",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 12.000000134373591,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.887174599392387e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8487370276508927,
+        "noise_adc": 0.8483902131165596
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8487370276508927,
+        "adc_noisy": 0.8483902131165596
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.47315015820287665,
+        "adc_noisy": 0.4708386812944371
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10079698709535069,
+        0.09277598788655747
+      ],
+      "adc_effect_with_noise_pp": -0.03468145343330509,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.10807278130094383,
+        0.0421751417030075
+      ],
+      "auroc_interaction_pp": -0.030637016866708056,
+      "auroc_interaction_ci95_pp": [
+        -0.12491475825384152,
+        0.06730039109443332
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.23114769084395248,
+      "macro_f1_interaction_pp": -0.060747766844848616,
+      "macro_f1_interaction_ci95_pp": [
+        -0.21745382597188626,
+        0.0953937866610793
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524530
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999624209053,
+      "model_seed": 0,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.88598320128671e-05,
+      "archive_metrics": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noise_only": 0.8454195234052289,
+        "noise_adc": 0.8444499873731897
+      },
+      "macro_auroc": {
+        "clean": 0.84722136545888,
+        "adc_clean": 0.8468469625800047,
+        "noisy": 0.8454195234052289,
+        "adc_noisy": 0.8444499873731897
+      },
+      "macro_f1": {
+        "clean": 0.4774046132133165,
+        "adc_clean": 0.4769728392915772,
+        "noisy": 0.476312517865818,
+        "adc_noisy": 0.47504083721046886
+      },
+      "adc_effect_without_noise_pp": -0.03744028788753573,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.112767527947501,
+        0.04023410999879321
+      ],
+      "adc_effect_with_noise_pp": -0.09695360320391977,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.16653119839085434,
+        -0.034023706254489056
+      ],
+      "auroc_interaction_pp": -0.05951331531638404,
+      "auroc_interaction_ci95_pp": [
+        -0.16100340034195915,
+        0.032213115574876106
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.04317739217393202,
+      "macro_f1_adc_effect_with_noise_pp": -0.1271680655349161,
+      "macro_f1_interaction_pp": -0.08399067336098409,
+      "macro_f1_interaction_ci95_pp": [
+        -0.23217766301587398,
+        0.057929346816661384
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40522630
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999624209053,
+      "model_seed": 1,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.88598320128671e-05,
+      "archive_metrics": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noise_only": 0.8478890264967827,
+        "noise_adc": 0.8466016546489307
+      },
+      "macro_auroc": {
+        "clean": 0.8497096418396126,
+        "adc_clean": 0.8495492196671963,
+        "noisy": 0.8478890264967827,
+        "adc_noisy": 0.8466016546489307
+      },
+      "macro_f1": {
+        "clean": 0.48437519676216684,
+        "adc_clean": 0.48381686042481775,
+        "noisy": 0.4824726422378564,
+        "adc_noisy": 0.48111715739941097
+      },
+      "adc_effect_without_noise_pp": -0.016042217241629686,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.09066578989962241,
+        0.05942277000597737
+      ],
+      "adc_effect_with_noise_pp": -0.12873718478519924,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.18610127390547543,
+        -0.0750973635884808
+      ],
+      "auroc_interaction_pp": -0.11269496754356956,
+      "auroc_interaction_ci95_pp": [
+        -0.19451709595675437,
+        -0.035077611983307964
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.05583363373490857,
+      "macro_f1_adc_effect_with_noise_pp": -0.1355484838445442,
+      "macro_f1_interaction_pp": -0.07971485010963564,
+      "macro_f1_interaction_ci95_pp": [
+        -0.21168365942140058,
+        0.06119179648720106
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40523630
+    },
+    {
+      "assignment_seed": 20261213,
+      "assignment_sha256": "c3220af9df87d7b3f567fca5926a0ab004e7c7502fd01e4f04c544ea951e2d86",
+      "source": "ma",
+      "target_pooled_snr_db": 12.0,
+      "achieved_pooled_snr_db": 11.999999624209053,
+      "model_seed": 2,
+      "adc_bits": 8,
+      "adc_half_range_mv": 5.0,
+      "adc_lsb_uv": 39.0625,
+      "adc_clean_clipped_fraction": 1.882409006969679e-05,
+      "adc_noisy_clipped_fraction": 1.88598320128671e-05,
+      "archive_metrics": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noise_only": 0.8545823236948245,
+        "noise_adc": 0.8523826234498424
+      },
+      "macro_auroc": {
+        "clean": 0.8576744698851547,
+        "adc_clean": 0.8576340255194888,
+        "noisy": 0.8545823236948245,
+        "adc_noisy": 0.8523826234498424
+      },
+      "macro_f1": {
+        "clean": 0.4827523491644876,
+        "adc_clean": 0.4810483499244966,
+        "noisy": 0.4776550063304262,
+        "adc_noisy": 0.4770504579296264
+      },
+      "adc_effect_without_noise_pp": -0.004044436566597032,
+      "adc_effect_without_noise_ci95_pp": [
+        -0.10347336226797677,
+        0.09363073259349042
+      ],
+      "adc_effect_with_noise_pp": -0.21997002449820613,
+      "adc_effect_with_noise_ci95_pp": [
+        -0.31148830002542427,
+        -0.1294651274082547
+      ],
+      "auroc_interaction_pp": -0.2159255879316091,
+      "auroc_interaction_ci95_pp": [
+        -0.31684273944397295,
+        -0.11260922115654941
+      ],
+      "macro_f1_adc_effect_without_noise_pp": -0.17039992399910386,
+      "macro_f1_adc_effect_with_noise_pp": -0.06045484007997648,
+      "macro_f1_interaction_pp": 0.10994508391912738,
+      "macro_f1_interaction_ci95_pp": [
+        -0.05332369241797863,
+        0.2704302480247971
+      ],
+      "patient_clusters": 16787,
+      "valid_bootstrap_replicates": 5000,
+      "macro_f1_valid_bootstrap_replicates": 5000,
+      "bootstrap_seed": 40524630
+    }
+  ],
+  "summaries_by_source_and_model_seed": [
+    {
+      "source": "bw",
+      "model_seed": 0,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.03947647006934618,
+      "sd_across_assignments_pp": 0.03176796524520631,
+      "assignment_range_interaction_pp": [
+        -0.08586385497516558,
+        0.008271892758338062
+      ],
+      "patient_intervals_excluding_zero": 1,
+      "patient_intervals_including_zero": 4
+    },
+    {
+      "source": "bw",
+      "model_seed": 1,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.07696878175717847,
+      "sd_across_assignments_pp": 0.015420376489521263,
+      "assignment_range_interaction_pp": [
+        -0.1039577405178127,
+        -0.057706007545821336
+      ],
+      "patient_intervals_excluding_zero": 4,
+      "patient_intervals_including_zero": 1
+    },
+    {
+      "source": "bw",
+      "model_seed": 2,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.09484303242265124,
+      "sd_across_assignments_pp": 0.021975098633678594,
+      "assignment_range_interaction_pp": [
+        -0.1237517492139073,
+        -0.06259731403815971
+      ],
+      "patient_intervals_excluding_zero": 3,
+      "patient_intervals_including_zero": 2
+    },
+    {
+      "source": "em",
+      "model_seed": 0,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": 0.014877372421859825,
+      "sd_across_assignments_pp": 0.018379762041167792,
+      "assignment_range_interaction_pp": [
+        -0.003357105487700185,
+        0.04036193325496207
+      ],
+      "patient_intervals_excluding_zero": 0,
+      "patient_intervals_including_zero": 5
+    },
+    {
+      "source": "em",
+      "model_seed": 1,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.047577622982279966,
+      "sd_across_assignments_pp": 0.020780251634388618,
+      "assignment_range_interaction_pp": [
+        -0.07778826706773545,
+        -0.013342843507435642
+      ],
+      "patient_intervals_excluding_zero": 1,
+      "patient_intervals_including_zero": 4
+    },
+    {
+      "source": "em",
+      "model_seed": 2,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.056796316829819116,
+      "sd_across_assignments_pp": 0.0270092124946539,
+      "assignment_range_interaction_pp": [
+        -0.09784748695139678,
+        -0.030637016866708056
+      ],
+      "patient_intervals_excluding_zero": 1,
+      "patient_intervals_including_zero": 4
+    },
+    {
+      "source": "ma",
+      "model_seed": 0,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.05612982029488123,
+      "sd_across_assignments_pp": 0.020933390959328627,
+      "assignment_range_interaction_pp": [
+        -0.08304951740770727,
+        -0.021568222470536025
+      ],
+      "patient_intervals_excluding_zero": 1,
+      "patient_intervals_including_zero": 4
+    },
+    {
+      "source": "ma",
+      "model_seed": 1,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.08578276994998468,
+      "sd_across_assignments_pp": 0.021806871060106918,
+      "assignment_range_interaction_pp": [
+        -0.11269496754356956,
+        -0.061342821320309326
+      ],
+      "patient_intervals_excluding_zero": 3,
+      "patient_intervals_including_zero": 2
+    },
+    {
+      "source": "ma",
+      "model_seed": 2,
+      "assignment_count": 5,
+      "mean_assignment_interaction_pp": -0.12153417944900768,
+      "sd_across_assignments_pp": 0.05389817689801744,
+      "assignment_range_interaction_pp": [
+        -0.2159255879316091,
+        -0.05334760101785019
+      ],
+      "patient_intervals_excluding_zero": 3,
+      "patient_intervals_including_zero": 2
+    }
+  ]
+}
