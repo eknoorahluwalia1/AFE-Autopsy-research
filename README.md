@@ -522,6 +522,29 @@ and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
 
 ![Notch versus analog CMRR across line-frequency offsets](figures/cmrr_notch_frequency_sensitivity.png)
 
+## Standalone notch effects on recorded references
+
+This follow-up applies causal 50 and 60 Hz, Q=30 notches after 8-bit
+quantization to PTB-XL fold-10 references without adding a synthetic mains
+tone. The AUROC changes were small and varied by seed. All three 50 Hz
+pointwise patient-cluster 95% intervals included zero. Two of three 60 Hz
+intervals included zero; the remaining one was a small positive result for
+seed 2 (+0.058 pp, 95% CI +0.007 to +0.108 pp). Macro-F1 changes were also
+small and varied by seed. These intervals are exploratory and unadjusted, and
+the fixed model seeds share the same patients.
+
+The mean per-record RMS waveform difference from the same-quantized control
+was 4.14 µV with the 50 Hz notch and 3.26 µV with the 60 Hz notch. PTB-XL
+references are not certified mains-free, so this run cannot tell whether the
+notch removed recorded interference, attenuated ECG content, or both. The
+result does not establish diagnostic effects or hardware performance. See the
+[run note](notes/runs/2026-12-12-cmrr-notch-reference-filter-effect.md),
+[aggregate results](results/cmrr_notch_reference_filter_effect/summary.json),
+[paired comparisons](results/cmrr_notch_reference_filter_effect/comparisons.csv),
+and [figure](figures/cmrr_notch_reference_filter_effect.pdf).
+
+![Standalone notch effects on recorded PTB-XL references](figures/cmrr_notch_reference_filter_effect.png)
+
 ## Recorded noise × ADC interaction
 
 The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit
