@@ -70,6 +70,20 @@ case "$phase" in
       --baseline-dir outputs/baseline_clean \
       --output-dir outputs/sweep_highpass_retrained)
     ;;
+  highpass-patient-ci)
+    log_dir=results/highpass_patient_ci_logs
+    command=(python -u -m analysis.highpass_patient_ci \
+      --config sweep_highpass.yaml \
+      --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+      --data-cache outputs/ptbxl_cache \
+      --baseline-dir outputs/baseline_clean \
+      --recovery-root outputs/sweep_highpass_retrained \
+      --output-dir outputs/highpass_patient_ci \
+      --summary-output analysis/highpass_patient_bootstrap.json \
+      --figure-output figures/highpass_patient_ci.png \
+      --device auto \
+      --replicates 10000)
+    ;;
   recovery-patient-ci)
     log_dir=results/recovery_patient_ci_logs
     command=(python -u -m analysis.export_recovery_patient_predictions \

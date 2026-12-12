@@ -60,5 +60,7 @@ python -m analysis.compare_recorded_noise --nstdb data/raw/nstdb `
 ```
 
 The two channels and successive windows summarize each recording. They do not
-establish variability across recording sessions. This was a waveform-level
-check. Classifier performance with recorded noise remains open.
+establish variability across recording sessions. This waveform-level check
+informed the matched-SNR classifier test, now documented in the
+[recorded-noise classifier run note](2026-12-09-recorded-noise-classifier.md).
+That test uses one window assignment at one pooled SNR.
