@@ -491,6 +491,42 @@ filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-
 [aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
 [patient-interval figure](figures/recorded_noise_adc_interaction.png).
 
+## Low-pass classifier sensitivity
+
+I evaluated the signal chain's second-order Butterworth low-pass stage using the
+fixed clean-trained 500 Hz classifiers. The cutoffs were 40, 60, 80, 100, and
+150 Hz. Each condition used the same 2,158 PTB-XL fold-10 records (1,877
+patients) and changed only the low-pass cutoff.
+
+The table shows paired macro-AUROC change from the clean prediction, in
+percentage points. Intervals are 95% patient-cluster bootstrap intervals with
+10,000 draws for each model seed and cutoff.
+
+| Cutoff | Seed 0 delta (95% CI), pp | Seed 1 delta (95% CI), pp | Seed 2 delta (95% CI), pp |
+|---:|---:|---:|---:|
+| 40 Hz | -0.305 (-0.493, -0.112) | -0.085 (-0.264, 0.083) | -0.067 (-0.299, 0.167) |
+| 60 Hz | -0.164 (-0.302, -0.028) | -0.007 (-0.129, 0.109) | 0.088 (-0.079, 0.253) |
+| 80 Hz | -0.094 (-0.203, 0.012) | 0.023 (-0.066, 0.112) | 0.110 (-0.015, 0.240) |
+| 100 Hz | -0.063 (-0.147, 0.023) | 0.022 (-0.051, 0.094) | 0.099 (-0.001, 0.199) |
+| 150 Hz | -0.028 (-0.081, 0.026) | 0.011 (-0.037, 0.058) | 0.058 (-0.003, 0.122) |
+
+All 15 pointwise intervals stayed inside each seed's 1% relative clean-AUROC
+margin (about 0.853 to 0.854 percentage points). Two intervals excluded zero:
+the 40 and 60 Hz settings for seed 0. These are separate intervals over the
+same patients, not independent seed replications, and no multiple-comparison
+adjustment was applied.
+
+This run applies a low-pass filter to 500 Hz signals and keeps the output at
+500 Hz. It measures classifier sensitivity to the tested filter settings. It
+does not measure alias rejection during downsampling or a physical filter's
+response. Per-class AUROC and macro-F1 are in
+[the saved run results](results/lowpass_classifier/results.csv).
+
+![PTB-XL fold-10 low-pass cutoff results with patient-cluster intervals](figures/ptbxl_lowpass_classifier.png)
+
+The runner, bootstrap output, GPU environment, and full command are in the
+[run note](notes/runs/2026-12-11-lowpass-classifier.md).
+
 ## Project plan
 
 See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, and
