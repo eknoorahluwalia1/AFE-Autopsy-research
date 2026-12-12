@@ -491,6 +491,36 @@ filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-
 [aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
 [patient-interval figure](figures/recorded_noise_adc_interaction.png).
 
+## Recorded noise × nominal AFE chain interaction
+
+The follow-up adds a nominal filter chain before the 8-bit ±5 mV ADC. It uses
+lead II at 500 Hz, PTB-XL fold 10 (2,158 records from 1,877 patients), three
+fixed clean-trained models, three NSTDB noise sources, five window assignments,
+and a pooled 12 dB SNR. The chain uses a 0.05 Hz first-order high-pass and a
+150 Hz second-order low-pass on a 1 kHz analog grid, then samples back to 500 Hz.
+The ADC step is 39.0625 µV, and no samples clipped.
+
+Across the 45 source × assignment × model-seed comparisons, the paired
+macro-AUROC interaction averaged +0.056 pp and ranged from −0.048 to +0.193 pp.
+One patient-cluster 95% interval excluded zero. All 45 intervals stayed inside
+the ±0.853 pp band, equal to 1% of mean clean AUROC. Two macro-F1 intervals
+excluded zero; the pointwise intervals have no multiplicity adjustment.
+
+| Noise source | Mean interaction (pp) | Point range (pp) | AUROC intervals excluding zero |
+|---|---:|---:|---:|
+| Baseline wander | +0.061 | −0.048 to +0.193 | 1/15 |
+| Electrode motion | +0.067 | −0.035 to +0.125 | 0/15 |
+| Muscle artifact | +0.039 | −0.030 to +0.178 | 0/15 |
+
+This result is conditional on one filter pair, ADC range, SNR, cohort, and lead.
+The five assignments reuse the same NSTDB recordings. It does not measure
+recording-session variation or hardware power, area, and full-system cost. See
+the [run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_adc_interaction.json), and
+[patient-interval figure](figures/recorded_noise_afe_adc_interaction.png) ([PDF](figures/recorded_noise_afe_adc_interaction.pdf)).
+
+![Recorded-noise interaction with the nominal AFE filter and ADC chain](figures/recorded_noise_afe_adc_interaction.png)
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
