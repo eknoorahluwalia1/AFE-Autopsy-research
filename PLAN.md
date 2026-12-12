@@ -129,6 +129,15 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
     were not measured. See the [run note](notes/runs/2026-12-11-cmrr-digital-notch-comparison.md),
     [aggregate results](results/cmrr_digital_notch_comparison/summary.json), and
     [figure](figures/cmrr_digital_notch_comparison.pdf).
+    A frequency-sensitivity follow-up tested nominal 50 and 60 Hz notches at
+    the exact tone and at ±1 Hz. The exact-frequency contrasts again stayed
+    within the 1% relative AUROC margin, while all ±1 Hz contrasts fell outside
+    the margin on the negative side. This is a synthetic single-tone stress
+    test with exploratory, unadjusted intervals. It does not show how a real
+    adaptive or tracking filter performs. See the
+    [run note](notes/runs/2026-12-12-cmrr-notch-frequency-sensitivity.md),
+    [aggregate results](results/cmrr_notch_frequency_sensitivity_99k/summary.json),
+    and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The

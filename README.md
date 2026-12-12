@@ -496,6 +496,32 @@ seeds share the same patients. See the [run note](notes/runs/2026-12-11-cmrr-dig
 
 ![Paired patient-cluster AUROC comparisons for analog CMRR and digital notch](figures/cmrr_digital_notch_comparison.png)
 
+## CMRR notch frequency sensitivity
+
+The prior comparison used a 60 Hz tone and a notch set to exactly 60 Hz. This
+follow-up tests both 50 and 60 Hz notches at their nominal tone and at ±1 Hz,
+with the same simulated 99 kΩ electrode mismatch, 100 mV peak common-mode
+input, 8-bit ±5 mV ADC, three fixed models, and fold-10 records. The exact-tone
+results reproduce the prior 60 Hz comparison exactly for all three model seeds.
+
+At the nominal 50 and 60 Hz tones, all three notch-minus-80 dB analog AUROC
+intervals fit within the approximate ±0.85 percentage-point project margin.
+With a 1 Hz offset, every interval was below zero and outside that margin. The
+drop across seeds ranged from 2.25 to 3.64 points at 49/51 Hz with a 50 Hz
+notch, and from 2.69 to 5.01 points at 59/61 Hz with a 60 Hz notch. So the
+classification result is sensitive to a small frequency mismatch in this
+simulation. This does not test frequency tracking or real recorded mains.
+
+The frequency-specific intervals are exploratory and unadjusted, and the three
+seeds share the same patients. They are not a formal equivalence test. The
+experiment still does not measure complete AFE cost, area, or power. See the
+[run note](notes/runs/2026-12-12-cmrr-notch-frequency-sensitivity.md),
+[aggregate results](results/cmrr_notch_frequency_sensitivity_99k/summary.json),
+[paired comparisons](results/cmrr_notch_frequency_sensitivity_99k/comparisons.csv),
+and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
+
+![Notch versus analog CMRR across line-frequency offsets](figures/cmrr_notch_frequency_sensitivity.png)
+
 ## Recorded noise × ADC interaction
 
 The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit

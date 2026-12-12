@@ -84,7 +84,11 @@ def _atomic_npz(path: Path, **arrays: np.ndarray) -> None:
     temporary.replace(path)
 
 
-def _notch_sos(config: dict[str, Any], sampling_rate: int) -> tuple[np.ndarray, dict[str, float]]:
+def _notch_sos(
+    config: dict[str, Any],
+    sampling_rate: int,
+    line_frequency_hz: float | None = None,
+) -> tuple[np.ndarray, dict[str, float]]:
     frequency = float(config["frequency_hz"])
     quality = float(config["quality_factor"])
     if not 0 < frequency < sampling_rate / 2 or quality <= 0:
@@ -93,7 +97,10 @@ def _notch_sos(config: dict[str, Any], sampling_rate: int) -> tuple[np.ndarray, 
         )
     b, a = scipy_signal.iirnotch(frequency, quality, fs=sampling_rate)
     sos = scipy_signal.tf2sos(b, a)
-    probe_hz = np.asarray([10.0, 40.0, frequency, 100.0], dtype=float)
+    probe_values = [10.0, 40.0, frequency, 100.0]
+    if line_frequency_hz is not None:
+        probe_values.append(float(line_frequency_hz))
+    probe_hz = np.unique(np.asarray(probe_values, dtype=float))
     _, response = scipy_signal.sosfreqz(sos, worN=probe_hz, fs=sampling_rate)
     gains_db = 20.0 * np.log10(np.maximum(np.abs(response), 1e-15))
     response_db = {
@@ -106,8 +113,7 @@ def _notch_sos(config: dict[str, Any], sampling_rate: int) -> tuple[np.ndarray, 
 def _condition_waveforms(
     signals_v: np.ndarray,
     afe_values: dict[str, Any],
-    digital_notch: bool,
-    notch: np.ndarray,
+    notch: np.ndarray | None,
 ) -> tuple[np.ndarray, np.ndarray]:
     config = AFEConfig(**afe_values)
     waveforms = np.empty_like(signals_v, dtype=np.float32)
@@ -115,7 +121,7 @@ def _condition_waveforms(
     for index, ecg_v in enumerate(signals_v):
         result = run_chain_stages(ecg_v, config)
         output_v = result.output
-        if digital_notch:
+        if notch is not None:
             output_v = scipy_signal.sosfilt(notch, output_v)
         waveforms[index] = output_v.astype(np.float32, copy=False)
         clipped[index] = result.clipped_fraction
@@ -128,20 +134,37 @@ def _waveform_diagnostics(
     waveforms_v: np.ndarray,
     control_v: np.ndarray,
     sampling_rate: int,
+    line_frequency_hz: float = 60.0,
 ) -> dict[str, float]:
     delta = waveforms_v.astype(np.float64) - control_v.astype(np.float64)
     n_samples = delta.shape[1]
     time = np.arange(n_samples, dtype=np.float64) / sampling_rate
-    phase = 2.0 * np.pi * 60.0 * time
+    phase = 2.0 * np.pi * line_frequency_hz * time
     sin_projection = delta @ np.sin(phase)
     cos_projection = delta @ np.cos(phase)
     line_peak_v = (2.0 / n_samples) * np.hypot(sin_projection, cos_projection)
     rms_v = np.sqrt(np.mean(delta**2, axis=1))
-    return {
+    result = {
+        "line_frequency_hz": float(line_frequency_hz),
         "mean_difference_rms_uv": float(np.mean(rms_v) * 1e6),
-        "mean_60hz_difference_peak_uv": float(np.mean(line_peak_v) * 1e6),
-        "median_60hz_difference_peak_uv": float(np.median(line_peak_v) * 1e6),
+        "mean_line_frequency_difference_peak_uv": float(np.mean(line_peak_v) * 1e6),
+        "median_line_frequency_difference_peak_uv": float(np.median(line_peak_v) * 1e6),
     }
+    if np.isclose(line_frequency_hz, 60.0):
+        result["mean_60hz_difference_peak_uv"] = result[
+            "mean_line_frequency_difference_peak_uv"
+        ]
+        result["median_60hz_difference_peak_uv"] = result[
+            "median_line_frequency_difference_peak_uv"
+        ]
+    if np.isclose(line_frequency_hz, 50.0):
+        result["mean_50hz_difference_peak_uv"] = result[
+            "mean_line_frequency_difference_peak_uv"
+        ]
+        result["median_50hz_difference_peak_uv"] = result[
+            "median_line_frequency_difference_peak_uv"
+        ]
+    return result
 
 
 def _load_saved_predictions(path: Path) -> dict[str, np.ndarray]:
@@ -308,8 +331,12 @@ def run(
     data_identity = _sha256_arrays((patient_ids, record_ids, labels))
 
     models = _load_models(seeds, model_dir, device, lead, sampling_rate)
-    notch, notch_response = _notch_sos(config["digital_notch"], sampling_rate)
     base_afe = dict(config["afe_defaults"])
+    notch, notch_response = _notch_sos(
+        config["digital_notch"],
+        sampling_rate,
+        line_frequency_hz=float(base_afe.get("mains_hz", 60.0)),
+    )
     if base_afe.get("analog_fs") != sampling_rate or base_afe.get("fs_out") != sampling_rate:
         raise ValueError("this comparison requires analog_fs and fs_out to equal the model rate")
     if base_afe.get("adc_bits") != 8:
@@ -352,14 +379,36 @@ def run(
 
     all_predictions: dict[int, dict[str, dict[str, np.ndarray]]] = {seed: {} for seed in seeds}
     waveform_results: dict[str, dict[str, float]] = {}
+    notch_results: dict[str, dict[str, Any]] = {}
     control_waveforms: np.ndarray | None = None
     clipping_results: dict[str, float] = {}
 
     for condition in conditions:
         name = str(condition["name"])
         afe_values = {**base_afe, **condition.get("afe", {})}
-        digital_filter = bool(condition.get("digital_notch", False))
-        waves, clipped = _condition_waveforms(signals_v, afe_values, digital_filter, notch)
+        notch_setting = condition.get("digital_notch", False)
+        condition_notch: np.ndarray | None = None
+        if notch_setting:
+            if isinstance(notch_setting, dict):
+                notch_config = {**config["digital_notch"], **notch_setting}
+            elif notch_setting is True:
+                notch_config = config["digital_notch"]
+            else:
+                raise ValueError(f"{name} digital_notch must be a mapping or true")
+            condition_notch, condition_notch_response = _notch_sos(
+                notch_config,
+                sampling_rate,
+                line_frequency_hz=float(afe_values.get("mains_hz", 60.0)),
+            )
+            notch_results[name] = {
+                "frequency_hz": float(notch_config["frequency_hz"]),
+                "quality_factor": float(notch_config["quality_factor"]),
+                "response_db": condition_notch_response,
+            }
+        else:
+            notch_results[name] = {"enabled": False}
+        line_frequency_hz = float(afe_values.get("mains_hz", 60.0))
+        waves, clipped = _condition_waveforms(signals_v, afe_values, condition_notch)
         clipping_results[name] = float(np.mean(clipped))
         if name == "clean_8bit_control":
             control_waveforms = waves
@@ -372,7 +421,10 @@ def run(
             if control_waveforms is None:
                 raise ValueError("clean_8bit_control must be the first condition")
             waveform_results[name] = _waveform_diagnostics(
-                waves, control_waveforms, sampling_rate
+                waves,
+                control_waveforms,
+                sampling_rate,
+                line_frequency_hz=line_frequency_hz,
             )
 
         print(f"Evaluating {name} on {device}", flush=True)
@@ -433,15 +485,22 @@ def run(
     summary = {
         "experiment": config["name"],
         "design": (
-            "Same 100 mV peak, 60 Hz common-mode input and 99 kΩ electrode mismatch; "
-            "compare 60 dB CMRR plus post-ADC digital notch with 80 dB analog CMRR."
+            config.get(
+                "design",
+                "Compare post-ADC digital notch filtering with analog CMRR under matched "
+                "simulated common-mode inputs.",
+            )
         ),
         "primary_comparison": config["primary_comparison"],
         "metric": "macro AUROC",
         "delta_direction": "candidate minus reference, in percentage points",
-        "confidence_interval": "paired patient-cluster percentile bootstrap, pointwise 95%",
-        "multiple_comparison_adjustment": (
-            "none; only the declared primary comparison is confirmatory"
+        "confidence_interval": config.get(
+            "confidence_interval",
+            "paired patient-cluster percentile bootstrap, pointwise 95%",
+        ),
+        "multiple_comparison_adjustment": config.get(
+            "multiple_comparison_adjustment",
+            "none; only the declared primary comparison is confirmatory",
         ),
         "data": {
             "lead": lead,
@@ -456,6 +515,12 @@ def run(
         "fixed_input_condition": {
             "common_mode_peak_v": float(base_afe["mains_amp_v"]),
             "common_mode_frequency_hz": float(base_afe["mains_hz"]),
+            "common_mode_frequency_by_condition_hz": {
+                str(condition["name"]): float(
+                    {**base_afe, **condition.get("afe", {})}.get("mains_hz", 60.0)
+                )
+                for condition in conditions
+            },
             "z_a_ohm": float(base_afe["z_a_ohm"]),
             "z_b_ohm": float(base_afe["z_b_ohm"]),
             "adc_bits": int(base_afe["adc_bits"]),
@@ -468,13 +533,14 @@ def run(
             "quality_factor": float(config["digital_notch"]["quality_factor"]),
             "initial_state": str(config["digital_notch"]["initialization"]),
             "response_db": notch_response,
+            "by_condition": notch_results,
         },
         "clipped_fraction_by_condition": clipping_results,
         "waveform_difference_from_clean_8bit_control": waveform_results,
         "checkpoint_sha256": checkpoint_hashes,
         "replicates_per_model_seed": replicate_count,
         "seeds": summary_by_seed,
-        "limitations": [
+        "limitations": config.get("limitations", [
             (
                 "This compares classification under one fixed synthetic mains input; it does not "
                 "measure component price, system power, board area, or digital compute energy."
@@ -492,7 +558,7 @@ def run(
                 "The digital notch starts from zero state for each isolated record, so its startup "
                 "transient is included."
             ),
-        ],
+        ]),
     }
     _atomic_json_write(summary, results_dir / "summary.json")
     with (results_dir / "comparisons.csv").open("w", newline="", encoding="utf-8") as stream:
