@@ -1,6 +1,7 @@
 data/raw/
 outputs/
 /results/cmrr_notch_frequency_sensitivity_99k/predictions/
+/results/cmrr_notch_reference_filter_effect/predictions/
 *.npy
 *.npz
 *.pt
