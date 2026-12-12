@@ -1,4 +1,4 @@
-"""Evaluate fixed PTB-XL classifiers with recorded and simulated noise at matched SNR."""
+"""Evaluate fixed PTB-XL classifiers under matched-SNR recorded noise."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ from train_baseline import _atomic_json_write, _device_for
 FS = 500
 LEAD = "II"
 SEEDS = [0, 1, 2]
+SOURCES = ("bw", "em", "ma", "white", "mains")
+RECORDED_SOURCES = frozenset(("bw", "em", "ma"))
 
 
 def recorded_windows(root: Path, name: str, target_samples: int) -> np.ndarray:
@@ -95,32 +97,38 @@ def evaluate(args: argparse.Namespace) -> dict:
     conditions = {"clean": score("clean", clean)}
     rng = np.random.default_rng(args.noise_seed)
     n_records, n_samples = clean.shape
-    # Use identical window assignments across recorded sources and model seeds.
+    # Keep one assignment across every recorded source and SNR in this run.
     assignments = None
-    n_windows = 0
+    n_windows = None
+    assignment_hash = None
     hashes = {}
-    for name in ("bw", "em", "ma", "white", "mains"):
-        if name in ("bw", "em", "ma"):
+    for name in args.sources:
+        if name in RECORDED_SOURCES:
             for ext in ("hea", "dat"):
                 path = args.nstdb / f"{name}.{ext}"
                 hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
             windows = recorded_windows(args.nstdb, name, n_samples)
             if assignments is None:
+                n_windows = len(windows)
                 assignments = np.concatenate(
                     [
-                        rng.permutation(len(windows))
-                        for _ in range((n_records + len(windows) - 1) // len(windows))
+                        rng.permutation(n_windows)
+                        for _ in range((n_records + n_windows - 1) // n_windows)
                     ]
                 )[:n_records]
+                assignment_hash = hashlib.sha256(
+                    np.asarray(assignments, dtype=np.int64).tobytes()
+                ).hexdigest()
             elif len(windows) != n_windows:
                 raise ValueError("NSTDB sources must have the same number of windows")
-            n_windows = len(windows)
             noise = windows[assignments]
         elif name == "white":
             noise = rng.standard_normal(clean.shape, dtype=np.float32)
         else:
             phase = rng.uniform(0, 2 * np.pi, size=(n_records, 1))
-            noise = np.sin(2 * np.pi * 60 * np.arange(n_samples) / FS + phase).astype(np.float32)
+            noise = np.sin(2 * np.pi * 60 * np.arange(n_samples) / FS + phase).astype(
+                np.float32
+            )
         for target_db in args.snr_db:
             key = f"{name}_{target_db}db"
             print(f"Evaluating {key}", flush=True)
@@ -138,6 +146,10 @@ def evaluate(args: argparse.Namespace) -> dict:
         "records": n_records,
         "patients": len(np.unique(data.patient_ids[test])),
         "noise_seed": args.noise_seed,
+        "sources": args.sources,
+        "snr_db": args.snr_db,
+        "recorded_window_count": n_windows,
+        "recorded_window_assignment_sha256": assignment_hash,
         "model_seeds": SEEDS,
         "device": str(device),
         "nstdb_sha256": hashes,
@@ -154,10 +166,13 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--device", default="auto")
+    parser.add_argument("--sources", choices=SOURCES, nargs="+", default=list(SOURCES))
     parser.add_argument("--snr-db", type=float, nargs="+", default=[12.0])
     parser.add_argument("--noise-seed", type=int, default=20261209)
     parser.add_argument("--batch-size", type=int, default=64)
     args = parser.parse_args()
+    if len(set(args.sources)) != len(args.sources):
+        parser.error("--sources must not contain duplicates")
     if not np.all(np.isfinite(args.snr_db)) or len(set(args.snr_db)) != len(args.snr_db):
         parser.error("--snr-db must contain distinct finite values")
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-ningbo-wander
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  completionMode: Indexed
+  completions: 2
+  parallelism: 2
+  activeDeadlineSeconds: 14400
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [no-known-faulty-node]
+                  - key: topology.kubernetes.io/region
+                    operator: In
+                    values: [us-west, us-central, us-east, us-mountain]
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              cd /data/AFE-Autopsy-research
+              pip install -q -r infra/nrp/requirements.txt
+              case "$JOB_COMPLETION_INDEX" in
+                0) snr=12 ;;
+                1) snr=0 ;;
+              esac
+              python -u /experiment/download_ningbo.py /tmp/ningbo/records
+              python -u /experiment/analysis/sweep_adc_wander.py \
+                --ningbo /tmp/ningbo/records --snr-db "$snr" --bootstrap-workers 3 \
+                --nstdb /data/recorded-noise-classifier/nstdb \
+                --baseline-dir outputs/baseline_clean \
+                --output "outputs/ningbo-wander-range-$snr" --device cuda
+          env:
+            - {name: PYTHONPATH, value: "/experiment:/data/AFE-Autopsy-research"}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: OPENBLAS_NUM_THREADS, value: "2"}
+            - {name: MKL_NUM_THREADS, value: "2"}
+          resources:
+            requests: {cpu: "4", memory: 10Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "4", memory: 10Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+            - {name: experiment, mountPath: /experiment, readOnly: true}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
+        - name: experiment
+          configMap:
+            name: afe-ningbo-wander
+            items:
+              - {key: download_ningbo.py, path: download_ningbo.py}
+              - {key: sweep_adc_wander.py, path: analysis/sweep_adc_wander.py}
+              - {key: evaluate_ningbo.py, path: analysis/evaluate_ningbo.py}

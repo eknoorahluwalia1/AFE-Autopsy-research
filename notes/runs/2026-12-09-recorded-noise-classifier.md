@@ -86,3 +86,7 @@ python -m analysis.patient_bootstrap `
   --second outputs/recorded_noise/predictions/seed_0_em_12.0db.npz `
   --replicates 2000 --seed 20261209
 ```
+
+The follow-up across five NSTDB window assignments and three pooled SNRs is
+documented in the
+[2026-12-10 robustness run note](2026-12-10-recorded-noise-robustness.md).

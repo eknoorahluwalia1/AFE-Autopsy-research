@@ -186,6 +186,23 @@ drop, but its macro F1 is slightly below the raw high-pass result. The final
 sample-rate-wide hardware-cost figure still needs matching models at other sample
 rates and component-specific cost data.
 
+## High-pass cutoff sensitivity (H2)
+
+The fixed clean-trained models show increasing mean macro-AUROC loss from 0.5 to 1.0 Hz on official fold 10, but the class pattern does not support H2 as written. MI was less affected than the other classes at those cutoffs. STTC's own loss was above zero at 0.67 and 1.0 Hz, but its loss was not shown to be larger than the other classes' loss.
+
+| Cutoff | Macro loss [95% patient CI] | MI minus other-class mean | STTC minus other-class mean |
+| ---: | ---: | ---: | ---: |
+| 0.05 Hz | -0.05 [-0.12, +0.02] pp | -0.05 [-0.19, +0.09] pp | -0.06 [-0.19, +0.08] pp |
+| 0.5 Hz | +0.41 [+0.11, +0.71] pp | -0.93 [-1.47, -0.39] pp | -0.02 [-0.59, +0.54] pp |
+| 0.67 Hz | +0.76 [+0.39, +1.12] pp | -1.16 [-1.82, -0.53] pp | +0.07 [-0.62, +0.75] pp |
+| 1.0 Hz | +1.59 [+1.11, +2.08] pp | -1.64 [-2.47, -0.80] pp | +0.32 [-0.61, +1.25] pp |
+
+Drops are clean minus filtered AUROC; positive values mean a loss. Class contrasts are that class's drop minus the mean drop of the other four classes, so a positive contrast means greater loss for that class. Intervals use 10,000 paired patient-cluster bootstrap resamples of the 2,158 official fold-10 records from 1,877 patients. Estimates average three fixed model seeds. The seeds share the same patients, and class contrasts are exploratory without multiplicity adjustment.
+
+![Per-class fold-10 AUROC loss by high-pass cutoff](figures/highpass_patient_ci.png)
+
+See the [run note](notes/runs/2026-12-10-highpass-patient-bootstrap.md), [aggregate JSON](analysis/highpass_patient_bootstrap.json), and [PDF figure](figures/highpass_patient_ci.pdf). The result is conditional on this fold, lead, cohort, and these fixed checkpoints. It evaluates a simulated filter and does not establish hardware or clinical performance.
+
 ## ADC bit-depth and cost sensitivity
 
 The ADC sweep evaluates the fixed clean-trained model with 6, 8, 10, 12, and 16-bit
@@ -255,10 +272,11 @@ Its mean macro AUROC is 0.851817 ± 0.001028 at 100 Hz and 0.853260 ± 0.000741 
 500 Hz. Mean macro F1 is 0.623630 ± 0.002374 and 0.630852 ± 0.005139, respectively.
 The 100 Hz jobs ran on an NVIDIA L40; the 500 Hz run used an NVIDIA A10.
 
-Eight bits was the lowest tested resolution within 1% of the clean mean macro AUROC
-at both sample rates. Six bits fell below that gate. The 100 Hz 6-bit scores also
-varied more across model seeds than the other settings (macro AUROC SD 0.008559;
-macro F1 SD 0.047402).
+In the original 6/8/10/12/16-bit sweep, eight bits was the lowest tested
+resolution within 1% of the clean mean macro AUROC at both sample rates. Six bits
+fell below that gate. A follow-up 7-bit comparison is reported below.
+The 100 Hz 6-bit scores also varied more across model seeds than the other
+settings (macro AUROC SD 0.008559; macro F1 SD 0.047402).
 
 | Sample rate | ADC bits | Macro AUROC (mean ± SD) | Macro F1 (mean ± SD) | Relative bit rate | Relative energy proxy | 99% AUROC gate |
 |---:|---:|---:|---:|---:|---:|:---:|
@@ -309,7 +327,83 @@ a sample-rate difference. The full output is in
 and the run details are in
 [`notes/runs/2026-12-08-patient-cluster-bootstrap.md`](notes/runs/2026-12-08-patient-cluster-bootstrap.md).
 
+### 7-bit follow-up
+
+A follow-up evaluated a 7-bit quantizer with a 5 mV input-referred half-range
+(unity gain, 78.125 µV step) on the same 2,158 fold-10 records at 100 Hz and
+500 Hz. It used 10,000 paired patient-cluster bootstrap draws per seed and rate.
+No samples or records clipped.
+
+| Sample rate | Seed 0 Δ (95% CI), pp | Seed 1 Δ (95% CI), pp | Seed 2 Δ (95% CI), pp | All seeds within margin? |
+|---:|---:|---:|---:|:---:|
+| 100 Hz | -0.350 (-0.631, -0.062) | -0.434 (-0.679, -0.192) | -0.757 (-1.140, -0.373) | No |
+| 500 Hz | -0.401 (-0.710, -0.092) | -0.807 (-1.145, -0.477) | -0.773 (-1.149, -0.389) | No |
+
+The relative 1% margin is about ±0.85 pp. The 7-bit point estimates are inside
+it, but one 100 Hz interval and two 500 Hz intervals cross its lower bound. None
+confirms a loss beyond the margin. The result is inconclusive, so 8 bits remains
+the lowest tested resolution with unanimous intervals inside the margin at both
+rates. All paired cross-rate intervals include zero, so this run does not resolve
+a rate effect. The three seeds share the same patients. The
+[aggregate output](analysis/patient_bootstrap_adc_7bit.json)
+and [run note](notes/runs/2026-12-10-adc-7bit-classifier.md) include the full
+method and results. The job ran inference on CUDA; cluster access did not expose
+the GPU model.
+
 ![ADC bit-depth performance and relative cost at 100 Hz and 500 Hz](figures/sample_rate_adc_cost/ptbxl_adc_bit_depth_cost_frontier.png)
+
+### Component-level cost reference
+
+The ADC cost curve above used a bit-depth energy proxy. This section adds a dated
+component snapshot for one ECG front end, one separate instrumentation amplifier,
+and three ADCs whose nominal resolutions match the existing 8-, 12-, and 16-bit
+simulation settings. Prices are DigiKey US one-piece listings checked on
+2026-12-10. They exclude shipping, tax, duties, and reel fees. The source data and
+reproduction script are in
+[analysis/component_cost_reference_points.json](analysis/component_cost_reference_points.json)
+and [analysis/plot_component_cost_frontier.py](analysis/plot_component_cost_frontier.py).
+
+| Function | Part | Datasheet reference | Typical power reference | Package body area | One-piece price |
+|---|---|---|---:|---:|---:|
+| ECG front end | [AD8232ACPZ-R7](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf) | 80 dB CMRR from DC to 60 Hz | 170 µA at 3 V, or 0.51 mW estimated | 16.0 mm² | [$5.49](https://www.digikey.com/en/products/detail/analog-devices-inc/AD8232ACPZ-R7/3758432) |
+| Instrumentation amplifier | [INA333AIDGKT](https://www.ti.com/product/INA333) | At least 100 dB CMRR at gain ≥ 10 | 50 µA at 3 V, or 0.15 mW estimated | 14.7 mm² | [$6.82*](https://www.digikey.com/en/products/detail/texas-instruments/INA333AIDGKT/1888785) |
+| 8-bit ADC | [ADS7830IPWR](https://www.ti.com/lit/ds/symlink/ads7830.pdf) | Up to 70 kSPS; up to 2.5 kSPS in standard I²C mode | 0.18 mW in standard I²C mode | 32.0 mm² | [$4.57](https://www.digikey.com/en/products/detail/texas-instruments/ADS7830IPWR/2254775) |
+| 12-bit ADC | [ADS1015IDGST](https://www.ti.com/lit/ds/symlink/ads1015.pdf) | Up to 3.3 kSPS | 150 µA continuous mode, or 0.45 mW estimated at 3 V | 14.7 mm² | [$4.10](https://www.digikey.com/en/products/detail/texas-instruments/ADS1015IDGST/2174980) |
+| 16-bit ADC | [ADS1115IDGST](https://www.ti.com/lit/ds/symlink/ads1115.pdf) | Up to 860 SPS | 150 µA continuous mode, or 0.45 mW estimated at 3 V | 14.7 mm² | [$7.06](https://www.digikey.com/en/products/detail/texas-instruments/ADS1115IDGST/2123284) |
+
+The amplifier power estimates multiply the listed typical supply current by 3.0 V.
+The ADS1015 and ADS1115 estimates use their continuous-conversion current times
+3.0 V; single-shot operation can draw less average power. The ADS7830 value is a
+datasheet figure for a different I²C operating mode. These power figures are
+therefore not a like-for-like system comparison. Package area is the package body
+only. It excludes PCB pads, spacing, filters, gain-setting resistors, references,
+protection, electrodes, the processor, memory, and the battery. The AD8232 is an
+ECG front end with integrated support circuitry; the INA333 is only an
+instrumentation amplifier, so their chip prices do not represent equivalent
+complete circuits. *DigiKey showed no INA333 stock at the time of lookup and listed
+expected receipts on December 14 and 16, 2026.
+
+The plot pairs the three ADC parts with the existing ideal-quantizer results at
+100 Hz and 500 Hz. On this one-piece price snapshot, the 12-bit ADC is $0.47
+cheaper than the 8-bit ADC and has a smaller package. The 16-bit ADC costs $2.96
+more than the 12-bit part. The simulated mean macro-AUROC for all three tested
+resolutions is within 1% of the matching clean mean at both rates. The 12-bit and
+16-bit means are almost identical on this fold. This does not show that a real
+ADC part reproduces those model results: the simulation does not include each
+part's input noise, nonlinearity, reference error, actual output-rate settings, or
+digital filter. The ADS1015 and ADS1115 data rates also do not exactly match both
+model input rates, so a real build would need a part-specific acquisition and
+filtering plan.
+
+The plotted error bars show standard deviation across the three model seeds, not
+patient-level confidence intervals. The earlier 8-bit patient-cluster intervals
+are reported in the ADC bootstrap table above. The 12-bit and 16-bit cost overlay
+uses mean results only. The model-to-source audit is in
+[datasheets.md](datasheets.md). A complete AFE bill of materials and measured
+board power are still open, so this shortlist does not identify the cheapest
+complete design.
+
+![Simulated fold-10 classifier results with representative ADC single-unit prices](figures/component_cost_frontier/ptbxl_adc_component_cost.png)
 
 ## CMRR and electrode mismatch (H1)
 
@@ -364,3 +458,35 @@ See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, a
 validation limits. The paper is a simulation study. Simulated-noise realism and
 hardware cost estimates will need to be reported with their assumptions, and no
 result from this repository alone establishes device or clinical performance.
+
+## Recorded-noise assignment and SNR robustness
+
+The recorded-noise classifier follow-up covers five NSTDB window assignments,
+three pooled SNRs, and three fixed model seeds on the same 2,158 PTB-XL fold-10
+records. This tests sensitivity to the assigned windows and noise strength. It
+does not add independent NSTDB recording sessions.
+
+| Noise source | SNR (dB) | Observed Δ macro AUROC (pp) | Within / below margin / inconclusive |
+|---|---:|---:|---:|
+| Baseline wander | 6 | -0.38 to +0.13 | 15 / 0 / 0 |
+| Baseline wander | 12 | -0.16 to +0.09 | 15 / 0 / 0 |
+| Baseline wander | 18 | -0.08 to +0.04 | 15 / 0 / 0 |
+| Electrode motion | 6 | -3.15 to -1.91 | 0 / 15 / 0 |
+| Electrode motion | 12 | -0.97 to -0.47 | 2 / 0 / 13 |
+| Electrode motion | 18 | -0.27 to -0.06 | 15 / 0 / 0 |
+| Muscle artifact | 6 | -1.65 to -0.82 | 0 / 5 / 10 |
+| Muscle artifact | 12 | -0.39 to -0.02 | 15 / 0 / 0 |
+| Muscle artifact | 18 | -0.07 to +0.11 | 15 / 0 / 0 |
+
+At 12 dB, electrode motion lowered AUROC in all 15 assignment/model-seed
+comparisons, though 13 patient intervals were inconclusive against the relative
+1% margin. At 6 dB, all 15 electrode-motion intervals confirmed a loss beyond
+that margin. All 45 intervals at 18 dB stayed within it.
+
+![Recorded-noise AUROC changes across SNRs and window assignments](figures/recorded_noise_snr_assignment_robustness.png)
+
+The plotted bars show the min–max across five window assignments, not
+confidence intervals. The [aggregate patient-bootstrap results](analysis/recorded_noise_robustness_patient_bootstrap.json),
+[run note](notes/runs/2026-12-10-recorded-noise-robustness.md), and
+[vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
+the method and limits.

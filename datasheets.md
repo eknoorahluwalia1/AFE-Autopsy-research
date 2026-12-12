@@ -1,15 +1,24 @@
 # Datasheet grounding
 
-Justify every parameter range from public datasheets (no purchase needed):
-AD8232, INA333, ADS1292R.
+This page records what published part specifications support and where the simulator differs. The classifier results are simulator results. None of the parts listed here was connected to the classifier.
 
-| Parameter | Range used | Source / page | Notes |
+## Parameter evidence
+
+| Model parameter | Values or status in code | Public reference | What the reference supports |
 |---|---|---|---|
-| CMRR | 60-120 dB | TODO | |
-| Input-referred noise | ~1-20 uVrms (0.5-150 Hz) | TODO | |
-| ADC resolution | 6-16 bits | TODO | |
-| Electrode impedance | 1 kOhm to ~100 kOhm | TODO | Dry electrodes are higher |
+| CMRR | 60, 80, 100, and 120 dB; the classifier sweep uses a scalar CMRR term | [AD8232 product page and datasheet](https://www.analog.com/en/products/ad8232.html), Features and Table 1; [INA333 datasheet](https://www.ti.com/lit/ds/symlink/ina333.pdf), Features; [ADS1292R datasheet](https://www.ti.com/lit/ds/symlink/ads1292r.pdf), Channel Performance | AD8232 lists 80 dB from DC to 60 Hz. INA333 specifies at least 100 dB for gain ≥ 10. ADS1292R specifies 105 dB minimum and 120 dB typical at 50/60 Hz. The 60 dB point is a stress level below these references. The model does not reproduce the parts’ frequency response or all system-level mismatch effects. |
+| Electrode source impedance | `z_a` is 1 kΩ; `z_b` is 1, 10, or 100 kΩ in the main mismatch grid | [Le et al., 2023 review of textile ECG electrodes](https://journals.sagepub.com/doi/full/10.1177/00405175221108208), skin–electrode impedance discussion | The review reports commercial gel electrodes below 10 kΩ and dry textile electrodes from about 10 kΩ to 5 MΩ over 5–100 Hz. The simulator uses two real-valued resistors in a simplified divider. Its 100 kΩ maximum covers a moderate mismatch, not the upper dry-electrode range or a frequency-dependent interface. |
+| Amplifier input noise | `noise_uvrms` adds white Gaussian input-referred noise. The completed classifier configurations use 0 µV RMS; the proposed 1–20 µV RMS range was not run. | [INA333 datasheet](https://www.ti.com/lit/ds/symlink/ina333.pdf), Features; [AD8232 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf), input-noise plots; [ADS1292R datasheet](https://www.ti.com/lit/ds/symlink/ads1292r.pdf), Channel Performance and Noise Measurements | INA333 lists 50 nV/√Hz at 1 kHz for gain ≥ 100. ADS1292R reports 8 µV peak-to-peak in a 150 Hz bandwidth at gain 6 under its stated measurement conditions. These metrics have different bandwidths and definitions. They do not directly establish a common 1–20 µV RMS model range. |
+| ADC resolution and sample rate | Ideal quantizer values are 6, 8, 10, 12, and 16 bits at 100 or 500 samples/s. | [ADS7830 datasheet](https://www.ti.com/lit/ds/symlink/ads7830.pdf), Features; [ADS1015 datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf), Device Comparison Table; [ADS1115 datasheet](https://www.ti.com/lit/ds/symlink/ads1115.pdf), Device Comparison Table | ADS7830 is 8-bit and specifies up to 70 kSPS; the 2.5 kSPS standard-mode I²C figure in the cost JSON is a throughput estimate. ADS1015 specifies 12 bits at up to 3.3 kSPS and ADS1115 specifies 16 bits at up to 860 SPS. The 6- and 10-bit settings are idealized sweep points, not named converter implementations. None of these parts’ ENOB, noise, linearity, reference, or timing behavior is in the classifier results. |
+| ADC range and amplifier gain | The simulator uses a ±5 mV input-referred full scale; the baseline gain defaults to 1. The chain scales the modeled ADC range by `gain`. | [`afe/chain.py`](afe/chain.py) and [`afe/adc.py`](afe/adc.py) | This normalization is not an ADC pin-level input range or an implemented gain stage. A hardware design needs a specific gain, output common-mode, reference, and headroom check. |
+| High-pass cutoff | 0.05, 0.5, 0.67, and 1.0 Hz; first-order Butterworth in the simulator | [AD8232 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf), High-Pass Filtering section and two-/three-pole examples | AD8232 supports adjustable high-pass networks using external RC components. The classifier sweep uses a first-order Butterworth response, not the AD8232 topology or an assembled RC network. The cutoff values are study points, not validated part configurations. |
+| Anti-alias low-pass | The low-pass parameter exists in the chain, but the completed classifier configurations do not enable a low-pass cutoff. No classifier low-pass sweep is reported. | [AD8232 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf), Low-Pass Filtering and Gain section | The device can implement an adjustable low-pass stage, but that circuit was not evaluated here. The current classification results do not establish anti-alias filter performance. |
+| Mains stress condition | 60 Hz common-mode signal at 100 mV in the main CMRR classifier sweep | [CMRR run note](notes/runs/2026-12-10-cmrr-mismatch-classifier.md) | The amplitude is a study stress condition, not a typical value specified by the amplifier datasheets. The simulator applies a simplified common-mode leakage model. |
 
-## Realism flags
-Write down every unrealistic assumption here and in the paper: ideal electrodes,
-perfect clock, white noise where real noise is not white.
+## Cost and publication limits
+
+The component table in the [README](README.md#component-level-cost-reference) and [`analysis/component_cost_reference_points.json`](analysis/component_cost_reference_points.json) is a dated reference snapshot. It combines ideal-quantizer classifier results with component listings; it is not a part-specific classifier test or a complete bill of materials.
+
+Typical current and datasheet power figures are reference values, not measured board power. Package body area is not PCB area. The table excludes passives, protection, reference and power circuits, electrodes, processor, memory, and battery. Do not describe the snapshot as a measured AFE or use it to claim the cheapest complete design.
+
+To make a complete hardware-cost claim, the project still needs a specific schematic and full bill of materials, plus a board-level area calculation and measured supply power. This repository currently supports a simulation study with clearly labeled component reference points.
