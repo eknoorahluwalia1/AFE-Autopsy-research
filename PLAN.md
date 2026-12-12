@@ -155,7 +155,7 @@ a complete bill of materials and measured board-level power remain open.
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 The planned experiments and simulator checks above have been run. Completed
-follow-up analyses are recorded in open draft PRs #26–#30 and #32. These still
+follow-up analyses are recorded in open draft PRs #26–#30, #32, and #33. These still
 need review and integration before a submission release. The manuscript draft
 tracks the new CMRR × mismatch × ADC result and keeps the study simulation-only.
 
