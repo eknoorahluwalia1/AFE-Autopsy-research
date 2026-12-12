@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-adc-7bit
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 14400
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [no-known-faulty-node]
+                  - key: topology.kubernetes.io/region
+                    operator: In
+                    values: [us-west, us-central, us-east, us-mountain]
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              cd /data/AFE-Autopsy-research
+              pip install -q -r infra/nrp/requirements.txt
+              python -u run.py /experiment/sweep_adc_7bit.yaml \
+                --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+                --data-cache outputs/ptbxl_cache \
+                --baseline-dir outputs/baseline_clean \
+                --output-dir outputs/adc_7bit_500hz --device cuda
+              python -u run.py /experiment/sweep_adc_7bit_100hz.yaml \
+                --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+                --data-cache outputs/ptbxl_cache_100hz \
+                --baseline-dir outputs/baseline_clean_100hz \
+                --output-dir outputs/adc_7bit_100hz --device cuda
+              python -u /experiment/compare_adc_7bit.py \
+                --root-100hz outputs/adc_7bit_100hz \
+                --root-500hz outputs/adc_7bit_500hz \
+                --data-dir data/raw/ptbxl/ptb-xl-1.0.3 \
+                --cache-100hz outputs/ptbxl_cache_100hz \
+                --cache-500hz outputs/ptbxl_cache \
+                --output outputs/adc_7bit/patient_bootstrap.json
+          env:
+            - {name: PYTHONPATH, value: /data/AFE-Autopsy-research}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: OPENBLAS_NUM_THREADS, value: "2"}
+            - {name: MKL_NUM_THREADS, value: "2"}
+          resources:
+            requests: {cpu: "2", memory: 16Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "2", memory: 16Gi, ephemeral-storage: 20Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+            - {name: experiment, mountPath: /experiment, readOnly: true}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
+        - name: experiment
+          configMap:
+            name: afe-adc-7bit
+            items:
+              - {key: sweep_adc_7bit.yaml, path: sweep_adc_7bit.yaml}
+              - {key: sweep_adc_7bit_100hz.yaml, path: sweep_adc_7bit_100hz.yaml}
+              - {key: compare_adc_7bit.py, path: compare_adc_7bit.py}
