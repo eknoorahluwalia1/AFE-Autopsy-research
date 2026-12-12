@@ -15,7 +15,11 @@ Compute: AMD MI300X (ROCm, PyTorch).
   The initial pilot uses the 1 Hz high-pass condition, trains on paired waveforms from
   folds 1-8, selects by reconstruction error on fold 9, and evaluates classification
   recovery on fold 10. Treat recovering at least half of a positive macro-AUROC gap as
-  an initial signal, not confirmation across patients or test splits.
+  an initial signal, not confirmation across patients or test splits. The point
+  estimate recovered 56.0% of the gap, but a 10,000-draw paired patient bootstrap
+  gave a 95% interval of 32.8–74.7%; the half-recovery threshold is not established.
+  The denoiser raises macro AUROC over raw high-pass input, while macro F1 remains
+  below clean. These intervals are conditional on fold 10 and the trained models.
 
 ## Signal chain
 Clean ECG -> electrode/skin -> mains + common-mode -> instrumentation amp -> analog high-pass -> anti-alias low-pass -> sampling -> ADC quantizer -> (optional digital denoiser) -> classifier.
@@ -46,7 +50,11 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    initial condition: 1 Hz high-pass; compare clean, corrupted, and denoised signals
    through the same clean-trained classifier on official fold 10; results in
    [the run note](notes/runs/2026-12-07-digital-denoiser.md)). The macro-AUROC
-   pilot criterion passed, while macro F1 decreased vs the corrupted signal.
+   point criterion passed, while macro F1 decreased vs the corrupted signal. A
+   paired patient-cluster follow-up found the mean recovery fraction's 95% interval
+   crossed the 0.5 threshold, so H4 is not established beyond this pilot. See the
+   [bootstrap run note](notes/runs/2026-12-10-denoiser-patient-bootstrap.md) and
+   [aggregate output](analysis/denoiser_patient_bootstrap.json).
 6. ADC resolution and cost sensitivity (H3): evaluate the fixed clean-trained
    classifier at 6, 8, 10, 12, and 16 bits on fold 10. Use the documented bit-rate
    and relative conversion-energy proxies. The 100 Hz and 500 Hz runs are complete;
@@ -100,7 +108,19 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [aggregate output](analysis/highpass_patient_bootstrap.json), and
    [figure](figures/highpass_patient_ci.png).
 
-9. CMRR, electrode mismatch, and ADC interaction (H1/H3 follow-up): three fresh
+9. Recorded-noise classifier and ADC interaction: the fixed 500 Hz models were
+   evaluated on PTB-XL fold 10 with three NSTDB sources, five window assignments,
+   a pooled 12 dB SNR, and an 8-bit ±5 mV quantizer. The paired noise-by-ADC
+   interaction estimates were small (−0.071 to +0.199 AUROC percentage points).
+   Of 45 pointwise patient-cluster AUROC intervals, 43 included zero; the two
+   exceptions were for one seed and muscle artifact. All 45 macro-F1 intervals
+   included zero. The exceptions are exploratory and unadjusted. The five
+   assignments reuse the same NSTDB recordings. See the
+   [interaction run note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+   [aggregate results](analysis/recorded_noise_adc_interaction.json), and
+   [figure](figures/recorded_noise_adc_interaction.png).
+
+10. CMRR, electrode mismatch, and ADC interaction (H1/H3 follow-up): three fresh
    500 Hz clean-baseline model seeds were evaluated on the 4 by 3 by 3 fold-10
    grid with 100 mV common-mode mains and a ±5 mV ADC range. The predeclared
    8-bit versus 16-bit difference-in-differences compares 60 dB CMRR/100 kΩ
@@ -133,15 +153,12 @@ a complete bill of materials and measured board-level power remain open.
 - Mains tone at exactly 50/60 Hz in the PSD
 - SQNR about 6.02 N + 1.76 dB
 - Filter frequency responses match design (unit tests)
-- Simulated vs recorded noise: completed the waveform-level PSD comparison on
-  all three MIT-BIH NSTDB noise records. See the
-  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR calibration
-  limits. The 500 Hz fixed-classifier comparison used one noise-window assignment at
-  a pooled 12 dB SNR. See
-  [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md); the
-  the five-assignment/SNR follow-up is in the
-  [run note](notes/runs/2026-12-10-recorded-noise-robustness.md) and
-  [aggregate output](analysis/recorded_noise_robustness_patient_bootstrap.json).
+- Simulated vs recorded noise: the waveform-level PSD comparison is complete on
+  all three MIT-BIH NSTDB noise records. The matched-SNR robustness sweep and
+  12 dB noise-by-ADC analysis are also complete. See the
+  [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
+  calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
+  and the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 ## Roles
