@@ -137,8 +137,8 @@ def _paired_cutoff_bootstrap(
                 (f1_scores[f"chain_noisy_{slug}"] - f1_scores["noisy"])
                 - (f1_scores[f"chain_clean_{slug}"] - f1_scores["clean"])
             )
-            draw_interaction_f1[cutoff][draw] = 100.0 * interaction_f1
-            draw_delta_f1[cutoff][draw] = 100.0 * (interaction_f1 - nominal_f1)
+            draw_interaction_f1[cutoff][draw] = interaction_f1
+            draw_delta_f1[cutoff][draw] = interaction_f1 - nominal_f1
 
         auc_scores: dict[str, float]
         try:
@@ -159,8 +159,8 @@ def _paired_cutoff_bootstrap(
                 (auc_scores[f"chain_noisy_{slug}"] - auc_scores["noisy"])
                 - (auc_scores[f"chain_clean_{slug}"] - auc_scores["clean"])
             )
-            draw_interaction_auc[cutoff][draw] = 100.0 * interaction_auc
-            draw_delta_auc[cutoff][draw] = 100.0 * (interaction_auc - nominal_auc)
+            draw_interaction_auc[cutoff][draw] = interaction_auc
+            draw_delta_auc[cutoff][draw] = interaction_auc - nominal_auc
 
     results: dict[float, dict[str, Any]] = {}
     for cutoff in cutoffs:
@@ -447,7 +447,9 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
                         raise ValueError(
                             f"nominal PR #36 value {actual_key} changed for "
                             f"assignment={assignment_seed}, source={source}, "
-                            f"model_seed={model_seed}"
+                            f"model_seed={model_seed}: computed="
+                            f"{nominal[actual_key]!r}, "
+                            f"PR #36={base[expected_key]!r}"
                         )
                 for cutoff, result in cutoff_results.items():
                     assignment_rows.append(
