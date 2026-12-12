@@ -238,7 +238,7 @@ def _train_seed(
         model.train()
         total_loss = 0.0
         example_count = 0
-        for signals, targets in train_loader:
+        for batch_index, (signals, targets) in enumerate(train_loader, start=1):
             signals = signals.to(device)
             targets = targets.to(device)
             optimizer.zero_grad(set_to_none=True)
@@ -247,6 +247,12 @@ def _train_seed(
             optimizer.step()
             total_loss += float(loss.detach()) * len(targets)
             example_count += len(targets)
+            if batch_index % 100 == 0 or batch_index == len(train_loader):
+                print(
+                    f"seed={seed} epoch={epoch}/{epochs} "
+                    f"batch={batch_index}/{len(train_loader)}",
+                    flush=True,
+                )
 
         validation_targets, validation_probabilities = _predict(model, validation_loader, device)
         validation_metrics = _metrics(validation_targets, validation_probabilities)

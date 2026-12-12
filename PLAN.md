@@ -83,7 +83,8 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    note is a reference snapshot, not a complete bill of materials or measured
    board power. The fixed-model recorded-noise comparison is in
    [its run note](notes/runs/2026-12-09-recorded-noise-classifier.md), with
-   assignment/SNR sensitivity in [PR #24](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/24), which is merged into main.
+   assignment/SNR sensitivity in the [run note](notes/runs/2026-12-10-recorded-noise-robustness.md)
+   and [aggregate results](analysis/recorded_noise_robustness_patient_bootstrap.json).
 7. CMRR and electrode-impedance mismatch (H1): the fixed clean-trained models
    completed a 4 by 3 fold-10 sweep with 100 mV common-mode mains, plus 10,000
    paired patient-cluster bootstrap draws per model seed. A 99 kΩ mismatch added
@@ -118,6 +119,19 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [interaction run note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
    [aggregate results](analysis/recorded_noise_adc_interaction.json), and
    [figure](figures/recorded_noise_adc_interaction.png).
+
+10. CMRR, electrode mismatch, and ADC interaction (H1/H3 follow-up): three fresh
+   500 Hz clean-baseline model seeds were evaluated on the 4 by 3 by 3 fold-10
+   grid with 100 mV common-mode mains and a ±5 mV ADC range. The predeclared
+   8-bit versus 16-bit difference-in-differences compares 60 dB CMRR/100 kΩ
+   mismatch with 120 dB/1 kΩ. All three paired patient-cluster 95% intervals
+   include zero, so this run does not show that the 8-bit penalty changes under
+   the severe simulated condition. The exploratory 6-bit contrast is positive
+   for all three seeds; it was not the primary contrast and has no multiplicity
+   correction. The seeds share the same fold-10 patients. See the
+   [run note](notes/runs/2026-12-11-cmrr-adc-interaction.md),
+   [bootstrap output](results/cmrr_adc_interaction_100mv/summary.json), and
+   [figure](figures/ptbxl_cmrr_adc_interaction_100mv.png).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The

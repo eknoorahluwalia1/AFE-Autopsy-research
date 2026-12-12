@@ -491,6 +491,49 @@ filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-
 [aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
 [patient-interval figure](figures/recorded_noise_adc_interaction.png).
 
+## CMRR, mismatch, and ADC interaction (H1/H3 follow-up)
+
+I trained a fresh clean 500 Hz ResNet baseline for each of three model seeds,
+then evaluated the same 2,158 fold-10 records across 36 simulated conditions:
+four CMRR values, three electrode mismatches, and 6-, 8-, or 16-bit ADCs. The
+common-mode input was 100 mV at 60 Hz, the ADC range was ±5 mV, and the fixed
+electrode impedance was 1 kΩ. The baseline averaged 0.85336 macro AUROC and
+0.63061 macro F1 across seeds (the standard deviations, 0.00049 and 0.00190,
+are across model seeds, not patient samples).
+
+The primary contrast is the 8-bit minus 16-bit AUROC difference at 60 dB CMRR
+and 100 kΩ mismatch, minus the same ADC contrast at 120 dB and 1 kΩ. The paired
+patient-cluster bootstrap used 4,000 draws per seed and resampled all records
+from each of the 1,877 fold-10 patients together.
+
+| Model seed | Primary 8-vs-16 difference-in-differences (95% CI), pp | Exploratory 6-vs-16 difference-in-differences (95% CI), pp |
+|---:|---:|---:|
+| 0 | +0.052 (-0.114, +0.215) | +4.133 (+3.248, +5.007) |
+| 1 | +0.099 (-0.062, +0.261) | +4.473 (+3.621, +5.361) |
+| 2 | -0.050 (-0.204, +0.103) | +2.711 (+1.915, +3.503) |
+
+All primary intervals include zero. This run does not show that the 8-bit versus
+16-bit gap becomes worse under the severe simulated analog condition. The
+exploratory 6-bit intervals are positive, which means the 6-bit penalty was
+larger at the reference condition than at the severe condition. That secondary
+contrast was not predeclared and no multiplicity correction was applied. At
+16 bits, the severe condition's AUROC was 4.98 to 12.05 points below the
+reference condition across seeds, but those raw differences are descriptive in
+this analysis and do not have separate confidence intervals here.
+
+The model seeds use the same patients, so they are not independent test sets.
+The results cover one PTB-XL test fold and idealized simulated AFE effects. They
+do not validate a physical circuit or clinical performance. The full
+[bootstrap output](results/cmrr_adc_interaction_100mv/summary.json),
+[run note](notes/runs/2026-12-11-cmrr-adc-interaction.md), and
+[reproducible sweep configuration](sweep_cmrr_adc_interaction_100mv.yaml)
+include the details.
+
+![Patient-cluster intervals for the predeclared 8-bit versus 16-bit interaction](figures/ptbxl_cmrr_adc_interaction_100mv.png)
+
+The vector version is available as
+[PDF](figures/ptbxl_cmrr_adc_interaction_100mv.pdf).
+
 ## Project plan
 
 See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, and
