@@ -145,6 +145,15 @@ a complete bill of materials and measured board-level power remain open.
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
   calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
   and the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md).
+  The interaction was also evaluated on 16,787 mapped Ningbo patients with
+  frozen PTB-XL models. Mean AUROC interactions
+  ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
+  zero, all in the negative direction, but all 45 stayed inside the 0.852 pp
+  margin. These intervals reuse the same three NSTDB recordings and do not
+  measure recording-session variation. See the
+  [waveform note](notes/runs/2026-12-09-recorded-noise.md),
+  [PTB-XL interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+  and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 ## Roles

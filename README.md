@@ -491,6 +491,30 @@ filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-
 [aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
 [patient-interval figure](figures/recorded_noise_adc_interaction.png).
 
+## Ningbo recorded-noise and ADC replication
+
+The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
+12 dB pooled SNR. The PTB-XL fold-10 stress test and its limits are described
+in the [run note](notes/runs/2026-12-09-recorded-noise-classifier.md). The
+follow-up 8-bit ADC interaction analysis was run on PTB-XL and then repeated on
+16,787 Ningbo patients using the same checkpoints and noise files. On Ningbo,
+the mean macro-AUROC interaction was -0.070 percentage points for baseline
+wander, -0.030 for
+electrode motion, and -0.088 for muscle artifact. Seventeen of 45 paired
+patient intervals excluded zero, all in the negative direction, but every
+interval remained inside the 0.852-point 1% relative AUROC margin. The largest
+noise-only drop was 0.763 percentage points for electrode motion, while the
+additional ADC effect under electrode motion averaged 0.049 percentage points.
+
+These results use the same frozen PTB-XL models on one external hospital
+cohort; they do not establish performance for models trained on other
+institutions or variation across noise recording sessions. The protocol and
+full per-contrast intervals are in the
+[Ningbo run note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md)
+and [results JSON](results/ningbo-recorded-noise-adc-interaction/summary.json).
+The [PTB-XL interaction analysis](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/27)
+is the matching cohort comparison.
+
 ## Project plan
 
 See [PLAN.md](PLAN.md) for the research questions, hypotheses, planned sweeps, and
