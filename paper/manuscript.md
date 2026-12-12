@@ -70,13 +70,29 @@ At 500 Hz, the clean ResNet achieved mean fold-10 macro AUROC 0.8533 (seed SD 0.
 
 A deterministic Pan–Tompkins-style feature and logistic-regression baseline scored 0.8009 macro AUROC and 0.5802 macro F1 on the same 500 Hz fold. This is a benchmark comparison, not evidence that the ResNet is preferable for every device or task.
 
+![Fold-10 macro AUROC, macro F1, and per-class AUROC for the clean ResNet baselines and DSP comparison.](../figures/ptbxl_fold10_baseline_comparison.png)
+
+*Figure 1. Error bars show standard deviation across three model seeds; the DSP baseline is one deterministic run. This is not patient-level or test-split uncertainty.*
+
 ### 3.2. Filtering, quantization, and electrode mismatch
 
 The mean macro-AUROC losses for 0.5, 0.67, and 1.0 Hz high-pass cutoffs were 0.41, 0.76, and 1.59 pp, respectively. The 1 Hz condition scored 0.8373 macro AUROC and 0.6112 macro F1, compared with 0.8533 and 0.6309 for the clean model. A separate 500 Hz digital low-pass sweep had a maximum point-estimate loss of 0.305 pp at 40 Hz; all 15 seed-specific intervals were inside the relative 1% margin. These digital low-pass results do not establish anti-alias performance.
 
+![Per-class fold-10 AUROC loss under four high-pass cutoffs.](../figures/highpass_patient_ci.png)
+
+*Figure 2. Points and 95% intervals summarize effects across three fixed checkpoints and resample patients; they do not measure model-training variability.*
+
 For the ±5 mV quantizer, 8 bits was the lowest tested setting whose paired patient-bootstrap intervals stayed within the 1% AUROC margin at both 100 and 500 Hz. All tested 6-bit intervals fell below the margin. The 8-bit result also held on the Ningbo mapped subset: every seed-specific 8-bit interval was inside the margin, while every 6-bit interval was below it. The separate 7-bit point estimates were inside the margin, but intervals were inconclusive for one of three seeds at 100 Hz and two of three seeds at 500 Hz. Thus 8 bits is the coarsest tested setting with consistent interval support in these experiments, not a general minimum ADC specification.
 
+![Fold-10 ADC classification performance and relative conversion-cost proxies at 100 and 500 Hz.](../figures/ptbxl_adc_bit_depth_cost_frontier.png)
+
+*Figure 3. The energy and bit-rate axes are modeled proxies, not measured device power or a complete system cost.*
+
 At 60 dB CMRR and 99 kΩ mismatch, the modeled 100 mV common-mode condition reduced macro AUROC by 5.38, 6.05, and 5.42 pp across the three seeds. At 80 dB CMRR or higher, drops were near zero across the tested mismatch values. At 60 dB, increasing mismatch from 0 to 99 kΩ added about 0.97–1.29 pp of loss. However, the claim that this severe CMRR condition consistently hurts more than 6-bit quantization was not established: only one seed's paired interval for that comparison excluded zero. The result depends on the simplified impedance model and the selected common-mode amplitude.
+
+![Fold-10 macro-AUROC loss across the tested CMRR and electrode-mismatch grid.](../figures/ptbxl_cmrr_mismatch_100mv.png)
+
+*Figure 4. Each panel shows one fixed model seed; points and intervals are conditional on the simulated 100 mV common-mode input and the patient bootstrap.*
 
 A follow-up evaluated 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch grid using three fresh clean 500 Hz baselines. Their fold-10 macro AUROC averaged 0.85336 (SD 0.00049) and macro F1 averaged 0.63061 (SD 0.00190) across model seeds. The primary difference-in-differences compared the 8-bit minus 16-bit AUROC gap at 60 dB CMRR/100 kΩ mismatch with the same gap at 120 dB/1 kΩ.
 
@@ -96,6 +112,14 @@ In the PTB-XL 12 dB recorded-noise × 8-bit analysis, 43 of 45 AUROC interaction
 
 On Ningbo, the mean AUROC interaction was −0.070 pp for baseline wander, −0.030 pp for electrode motion, and −0.088 pp for muscle artifact. Seventeen of 45 seed-by-assignment intervals excluded zero, all with negative estimates, but all 45 remained inside the approximately 0.85 pp margin. The largest noise-only loss was 0.763 pp for electrode motion; the extra 8-bit quantization effect in that condition was 0.049 pp. The combination of frozen PTB-XL models and mapped Ningbo labels limits the interpretation of this external check.
 
+![Classifier AUROC response to three recorded-noise sources across pooled SNR levels.](../figures/recorded_noise_snr_assignment_robustness.png)
+
+*Figure 5. Points average five window assignments and bars show their minimum-to-maximum range, not confidence intervals. The same three NSTDB recordings are reused across assignments.*
+
+![Patient-bootstrap macro-AUROC interaction between recorded noise and 8-bit quantization on PTB-XL.](../figures/recorded_noise_adc_interaction.png)
+
+*Figure 6. Intervals are paired patient-bootstrap estimates across model seeds and five window assignments; the assignments reuse the same NSTDB recordings.*
+
 ### 3.4. Downsampling and the synthetic residual-tone test
 
 Under clean conditions, all 18 comparisons of candidate anti-alias filters with native 100 Hz inputs stayed inside the 1% AUROC margin. All 15 filtered-versus-raw clean comparisons also stayed inside the margin.
@@ -107,6 +131,10 @@ With the synthetic 100 µV peak 60 Hz residual present before factor-five downsa
 Retraining on 1 Hz high-pass signals improved macro AUROC relative to evaluating the clean-trained model on those same filtered inputs for all three seeds in the PTB-XL patient-cluster analysis. The seed-specific AUROC gains were 1.29–2.48 pp, and all three 95% intervals were above zero. The recovery signal was smaller on the Ningbo subset: the frozen PTB-XL retrained models exceeded the fixed clean-trained model by 0.57–1.20 pp across seeds, with all three intervals above zero. This comparison still uses a single lead and mapped labels.
 
 The denoiser's mean seed-specific recovery was 0.560 of the clean-to-corrupted AUROC gap. Its 95% patient-bootstrap interval was 0.328–0.747, so the interval includes the pilot threshold of 0.5. Mean AUROC improved by 0.882 pp over raw 1 Hz high-pass input, but denoised macro F1 was 2.345 pp below clean. This is a mixed pilot result, not confirmation that a small denoiser recovers most of the loss.
+
+![Patient-bootstrap intervals for the 1 Hz high-pass denoiser pilot.](../figures/denoiser_patient_ci.png)
+
+*Figure 7. Paired differences and 95% intervals use 10,000 patient-bootstrap draws over the 1,877 fold-10 patients. The right panel compares recovery with the 50% pilot threshold.*
 
 ### 3.6. Analog CMRR versus digital notch filtering
 
