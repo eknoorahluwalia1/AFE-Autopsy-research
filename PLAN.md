@@ -95,6 +95,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
 
+   A follow-up tested 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch
+   grid using three fresh clean 500 Hz baselines. The primary 8-vs-16-bit
+   difference-in-differences intervals included zero for all three seeds, so
+   this run did not detect an interaction. The positive 6-vs-16-bit result is
+   exploratory and unadjusted. The run note, results, and figure are in
+   [draft PR #32](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/32).
+
 8. High-pass cutoff sensitivity (H2): the fixed clean-trained models were
    evaluated at 0.05, 0.5, 0.67, and 1.0 Hz on official fold 10, then compared
    using 10,000 paired patient-cluster bootstrap resamples. Mean macro-AUROC
@@ -155,6 +162,12 @@ a complete bill of materials and measured board-level power remain open.
   [PTB-XL interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
   and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
+
+The planned experiments and simulator checks above have been run. Results from
+experiment PRs #20, #24, #25, #26, #27, and #28 are on main. Open experiment PRs
+#29–#30, #32, and #33 still need review and integration before a submission
+release. The manuscript draft tracks the new CMRR × mismatch × ADC result and
+keeps the study simulation-only.
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).

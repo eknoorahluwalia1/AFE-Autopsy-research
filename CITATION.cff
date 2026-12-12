@@ -8,7 +8,7 @@ authors:
 # TODO: replace with individual authors, e.g.
 #  - family-names: "Lastname"
 #    given-names: "Firstname"
-repository-code: "https://github.com/<your-username>/afe-autopsy"
+repository-code: "https://github.com/eknoorahluwalia1/AFE-Autopsy-research"
 keywords:
   - ecg
   - wearables
