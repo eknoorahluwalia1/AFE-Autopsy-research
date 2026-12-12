@@ -11,6 +11,8 @@ Several results depended on the failure mode. With a ±5 mV input-referred quant
 
 A separate 4 × 3 × 3 CMRR, mismatch, and ADC follow-up found no detectable interaction between the severe simulated analog condition and the 8-bit versus 16-bit contrast. All three paired patient-cluster intervals included zero. The exploratory 6-bit contrast was positive for all three seeds, without multiplicity adjustment.
 
+Applying 50 and 60 Hz notches to recorded PTB-XL references without adding a synthetic mains tone produced small, seed-variable AUROC changes. Five of six paired intervals included zero; the sixth was a small, unadjusted positive estimate. These references were not verified mains-free.
+
 On a mapped subset of 16,787 one-record Ningbo patients, the 8-bit and 6-bit margin results replicated with frozen PTB-XL models. The study identifies sensitivities of this simulated pipeline. It does not establish a cheapest complete AFE, measured device performance, or clinical validity.
 
 ## 1. Introduction
@@ -50,6 +52,7 @@ The configurable signal chain models selected acquisition effects in software. U
 - **High-pass filtering:** fixed-model evaluations used cutoffs of 0.05, 0.5, 0.67, and 1.0 Hz. The 1.0 Hz recovery and denoiser pilots used the project's first-order high-pass condition.
 - **CMRR and electrode mismatch:** a 100 mV, 60 Hz common-mode sinusoid was passed through a simplified electrode divider and amplifier model. The grid used CMRR values of 60, 80, 100, and 120 dB; one electrode impedance was fixed at 1 kΩ and the other at 1, 10, or 100 kΩ. The resulting maximum mismatch was 99 kΩ. The original classifier test used a 16-bit ADC. A follow-up trained three fresh clean 500 Hz baselines and evaluated 6-, 8-, and 16-bit ADCs across this same grid, with no additional amplifier noise or analog filtering. Its primary contrast compared the 8-bit versus 16-bit AUROC difference at 60 dB/100 kΩ with that at 120 dB/1 kΩ.
 - **Analog versus digital mains-noise handling:** under simulated 100 mV common-mode tones at 49, 50, 51, 59, 60, or 61 Hz and 99 kΩ electrode mismatch, a fixed clean-trained classifier was evaluated with 60 dB CMRR and no notch, with a causal second-order post-ADC IIR notch (Q=30) centered at nominal 50 or 60 Hz, and with 80 dB analog CMRR. The ADC was fixed at 8 bits over ±5 mV. The notch started from zero state for each 10-second record. This tests exact-tone and synthetic 1 Hz offset conditions; it does not estimate implementation cost or energy.
+- **Standalone notch effects on recorded references:** the same 500 Hz fold-10 lead-II records were quantized to 8 bits over ±5 mV, then evaluated with no notch or a causal second-order 50 or 60 Hz IIR notch (Q=30). No synthetic mains tone was added. Because the source recordings are not certified mains-free, this estimates the combined response to any recorded interference and ECG content near the notch frequency.
 - **ADC resolution:** uniform quantizers used 6, 8, 10, 12, or 16 bits with an input-referred range of ±5 mV. Separate 100 and 500 Hz models were used. A follow-up tested 7 bits. ADC cost analysis used bit rate and a conversion-energy index; the index assumes conversion energy doubles per added bit and is not a measured power result.
 - **Recorded noise:** NSTDB windows were mean-centered, then scaled by one factor per condition to reach a pooled 6, 12, or 18 dB SNR relative to mean-centered ECG power. Noise was added after resampling to the model input grid. Individual ECGs therefore did not all have the same SNR. This test does not include a filter, clipping, or ADC interaction unless specifically stated.
 - **Recorded-noise and ADC interaction:** an 8-bit, ±5 mV quantizer was applied in follow-up comparisons with recorded noise. The PTB-XL analysis used 12 dB conditions. The Ningbo analysis used the same selected recorded-noise and ADC comparison with frozen models.
@@ -58,7 +61,7 @@ The configurable signal chain models selected acquisition effects in software. U
 
 ### 2.4. Uncertainty and comparisons
 
-For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction used 5,000 draws per contrast; the CMRR × mismatch × ADC primary contrast used 4,000 draws per model seed; and the analog CMRR versus digital notch comparisons, including the frequency-sensitivity follow-up, used 10,000 draws per seed and contrast. The initial single-assignment recorded-noise run used 2,000 draws. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
+For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction used 5,000 draws per contrast; the CMRR × mismatch × ADC primary contrast used 4,000 draws per model seed; and the analog CMRR versus digital notch comparisons, including the frequency-sensitivity and standalone-reference follow-ups, used 10,000 draws per seed and contrast. The initial single-assignment recorded-noise run used 2,000 draws. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
 
 The reported 95% intervals are pointwise. No adjustment was made for the number of cutoffs, sources, assignments, SNRs, seeds, or other contrasts examined. Accordingly, isolated intervals that exclude zero should be treated as exploratory, especially in the larger grids.
 
@@ -169,11 +172,32 @@ At the exact 50 and 60 Hz tones, all six seed-specific intervals fit within the 
 
 *Figure 8. Points show the nominal 50 or 60 Hz notch compared with 80 dB analog CMRR at the same tone. Bars are pointwise paired patient-bootstrap intervals; they are not adjusted for multiple comparisons. Shading shows the approximate ±1% AUROC margin. The 49/51 and 59/61 Hz tones are synthetic frequency offsets.*
 
+### 3.8. Standalone notch effects on recorded references
+
+This follow-up applied a causal 50 or 60 Hz notch to the same-quantized PTB-XL fold-10 references without adding a synthetic mains tone. It compared each filtered condition with the no-notch 8-bit reference on the same 2,158 records and 1,877 patient clusters. The table reports notch-minus-reference macro AUROC changes and pointwise 95% paired patient-cluster intervals. Macro-F1 changes are point estimates.
+
+| Notch | Seed 0: AUROC delta (95% CI, pp) | Seed 1: AUROC delta (95% CI, pp) | Seed 2: AUROC delta (95% CI, pp) | Macro-F1 delta range (pp) |
+|---:|---:|---:|---:|---:|
+| 50 Hz | +0.006 [-0.044, +0.056] | -0.001 [-0.058, +0.055] | +0.051 [-0.007, +0.107] | -0.144 to -0.067 |
+| 60 Hz | +0.001 [-0.039, +0.042] | -0.038 [-0.084, +0.008] | +0.058 [+0.007, +0.108] | -0.375 to +0.086 |
+
+All three 50 Hz AUROC intervals include zero. Two of the three 60 Hz intervals include zero; the remaining interval is a small positive estimate for seed 2. The six intervals are exploratory and unadjusted, and the three seeds share the same patients. The point estimates do not show a consistent AUROC benefit. The maximum absolute macro-F1 change was below 0.4 pp. No condition clipped.
+
+The mean per-record RMS waveform difference from the same-quantized control was 4.14 µV for the 50 Hz notch and 3.26 µV for the 60 Hz notch. The recorded references can contain unknown mains interference, so these changes cannot be interpreted as ECG-content loss alone or as evidence that the notch removed real-world mains noise.
+
+![Standalone 50 and 60 Hz notch effects on the PTB-XL reference signals.](../figures/cmrr_notch_reference_filter_effect.png)
+
+*Figure 9. Deltas are notch minus same-quantized no-notch reference. Bars show pointwise 95% patient-cluster intervals for AUROC; macro F1 is shown as point estimates only. The intervals are unadjusted, and PTB-XL recordings are not certified mains-free.*
+
+The run configuration, aggregate results, comparison table, and prediction hashes are recorded in [experiment PR #35](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/35).
+
 ## 4. Discussion
 
 The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
 
 At exact 50 and 60 Hz tones, the fixed post-ADC notch and 80 dB CMRR upgrade produced AUROC differences inside the project's 1% engineering margin. The 1 Hz offset follow-up found lower scores for the fixed notch at every tested detuned frequency and seed. This suggests sensitivity to frequency setting in this synthetic Q=30 case. It does not test frequency tracking, realistic mains drift, or effects on diagnostic waveform features. The comparison also lacks the hardware and processor costs needed to answer which choice is cheaper overall.
+
+Applying the notches to recorded references without a synthetic tone produced small, seed-variable classification changes. That result is hard to interpret because the recordings may already contain mains interference. The run does not separate removal of that interference from attenuation of ECG content and does not establish that a fixed notch preserves diagnostic features.
 
 The CMRR-by-mismatch-by-ADC follow-up separates overall analog loss from the ADC interaction. At 16 bits, the severe simulated condition had several percentage points lower AUROC than the reference condition, but the predeclared 8-bit versus 16-bit difference-in-differences stayed near zero and all three intervals included zero. This does not establish equivalence or mean that severe analog settings are harmless. It means this run did not detect a change in the 8-bit penalty under the severe condition. The positive 6-bit contrast is exploratory and could reflect a floor effect.
 
@@ -195,13 +219,13 @@ This study has several limits that affect how far the conclusions can be general
 4. Ningbo labels were constructed from public challenge mappings. The models were frozen from PTB-XL, and the retained cohort is an annotated subset rather than an unselected clinical population.
 5. The relative 1% AUROC margin is an engineering rule. It has not been tied to clinical outcomes or a user requirement. Most intervals are pointwise with no correction across the many exploratory contrasts.
 6. The denoiser, 7-bit ADC, and severe CMRR comparisons remain inconclusive or mixed. The primary 8-bit versus 16-bit CMRR interaction intervals include zero; the positive 6-bit interaction is secondary and unadjusted. The study should report these results as such rather than selecting only favorable point estimates.
-7. The analog CMRR versus digital notch comparison tests six synthetic single-tone frequencies, one common-mode amplitude, one mismatch, one lead, and one fold. It does not test realistic frequency drift, adaptive tracking, or diagnostic waveform effects near the notch band. The study does not measure component cost, board area, analog power, or digital compute energy.
+7. The analog CMRR versus digital notch comparison tests six synthetic single-tone frequencies, one common-mode amplitude, one mismatch, one lead, and one fold. It does not test realistic frequency drift or adaptive tracking. The standalone notch analysis uses recorded PTB-XL references that are not certified mains-free, so it cannot separate artifact removal from attenuation of ECG content. Neither analysis establishes diagnostic waveform effects near the notch band. The study does not measure component cost, board area, analog power, or digital compute energy.
 
 ## 6. Data, code, and declarations
 
 **Data availability:** PTB-XL v1.0.3, the ECG Arrhythmia/Ningbo dataset, and MIT-BIH NSTDB are available through PhysioNet under their dataset terms [2, 3, 5]. This study does not redistribute source recordings.
 
-**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #29–#30 and #32–#34 still need to be reviewed, merged, and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
+**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #29–#30 and #32–#35 still need to be reviewed, merged, and frozen before a submission release. A versioned archival release and permanent code DOI have not yet been created.
 
 **Ethics and consent:** The analysis used existing public datasets and did not recruit participants or collect new signals. The team should confirm any institutional determination and the target venue's required ethics wording before submission.
 
