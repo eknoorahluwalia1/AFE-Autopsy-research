@@ -130,12 +130,16 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    was tested at pooled SNRs of 6, 12, and 18 dB. All interaction and paired-
    change AUROC interval endpoints stayed inside the approximate ±0.853 pp
    relative 1% margin; six nonnominal paired-change intervals excluded zero
-   without multiplicity adjustment. ADC ranges, added analog noise, and
-   classifier families remain open. See the
+   without multiplicity adjustment. The ADC input-range sweep is complete:
+   ranges through ±10 mV had paired-change intervals inside the approximate
+   ±0.853 pp margin, while 43/45 intervals at each of ±20 and ±40 mV were not
+   contained in it. Added analog noise and classifier families remain open.
+   See the
    [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
    [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
    [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
    [SNR run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+   [ADC-range run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
    and their linked aggregate results and figures.
 
 ## Metrics
