@@ -577,6 +577,33 @@ and [figure](figures/recorded_noise_afe_lowpass_cutoff_interaction.png) ([PDF](f
 
 ![Paired recorded-noise AFE interaction across low-pass cutoffs](figures/recorded_noise_afe_lowpass_cutoff_interaction.png)
 
+## Recorded noise × AFE-chain SNR sensitivity
+
+This follow-up compares pooled SNRs of 6, 12, and 18 dB with the nominal
+0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ±5 mV ADC fixed. It uses the same
+PTB-XL fold-10 records, three NSTDB sources, five window assignments, and three
+clean-trained model seeds. The 12 dB point estimates and patient-bootstrap
+intervals reproduced the nominal chain run exactly, and the raw predictions
+matched the recorded-noise robustness run.
+
+| Pooled SNR (dB) | Mean AUROC interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 12 dB (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 6 | +0.092 | −0.183 to +0.250 | 3/45 | +0.036 | 3/45 |
+| 12 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 18 | +0.037 | −0.067 to +0.164 | 1/45 | −0.019 | 3/45 |
+
+All 135 AUROC interaction and 90 nonnominal paired-change interval endpoints
+stayed inside the approximate ±0.853 pp relative 1% margin. This is not a
+formal equivalence test. Six paired-change intervals excluded zero without
+multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
+maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
+run adds no analog noise; ADC range, added analog noise, cohorts, and classifier
+families remain open. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
+[figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
+
+![Recorded-noise AFE interaction across pooled SNRs](figures/recorded_noise_afe_snr_interaction.png)
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
