@@ -71,8 +71,13 @@ def plot(summary_path: Path, png_path: Path, pdf_path: Path) -> None:
         axis.spines[["top", "right"]].set_visible(False)
 
     axes[0].set_ylabel("AFE-chain interaction (AUROC pp)")
-    fig.suptitle("Recorded-noise interaction with the nominal AFE chain")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=3)
+    fig.suptitle("Recorded-noise interaction with the nominal AFE chain", y=0.98)
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.92),
+        ncol=3,
+    )
     fig.text(
         0.5,
         0.01,
@@ -81,7 +86,7 @@ def plot(summary_path: Path, png_path: Path, pdf_path: Path) -> None:
         ha="center",
         fontsize=8,
     )
-    fig.tight_layout(rect=(0, 0.07, 1, 0.82))
+    fig.tight_layout(rect=(0, 0.07, 1, 0.86))
     png_path.parent.mkdir(parents=True, exist_ok=True)
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(png_path, dpi=220, bbox_inches="tight")
