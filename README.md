@@ -556,6 +556,35 @@ the [run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
 [patient-interval figure](figures/recorded_noise_afe_adc_interaction.png) ([PDF](figures/recorded_noise_afe_adc_interaction.pdf)).
 
 ![Recorded-noise interaction with the nominal AFE filter and ADC chain](figures/recorded_noise_afe_adc_interaction.png)
+
+## Recorded noise × AFE high-pass cutoff sensitivity
+
+The follow-up compares high-pass cutoffs of 0.5, 0.67, and 1.0 Hz with the
+0.05 Hz nominal run as a paired reference. It keeps the same PTB-XL fold-10
+patients, three NSTDB sources, five window assignments, three clean-trained
+model seeds, 12 dB pooled SNR, 150 Hz low-pass, and 8-bit ±5 mV ADC. The
+nominal estimates and patient-bootstrap intervals reproduced the earlier
+filter/ADC run across all 45 conditions.
+
+| High-pass cutoff (Hz) | Mean interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 0.05 Hz (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 0.05 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 0.5 | −0.002 | −0.335 to +0.251 | 5/45 | −0.058 | 7/45 |
+| 0.67 | +0.113 | −0.260 to +0.442 | 9/45 | +0.057 | 2/45 |
+| 1.0 | −0.030 | −0.393 to +0.201 | 5/45 | −0.086 | 5/45 |
+
+All interaction and paired-change interval endpoints remained inside the
+approximate ±0.853 pp relative 1% margin. Fourteen of 135 paired-change
+intervals excluded zero without multiplicity adjustment, so this is not a
+formal equivalence result. The assignments reuse the same NSTDB recordings,
+and the findings do not cover other low-pass corners, SNRs, ADC ranges, or
+added analog noise. The largest pooled SNR deviation was 4.63 × 10⁻⁷ dB, and
+no samples clipped. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_filter_cutoff_interaction.json),
+and [figure](figures/recorded_noise_afe_filter_cutoff_interaction.png) ([PDF](figures/recorded_noise_afe_filter_cutoff_interaction.pdf)).
+
+![Paired recorded-noise AFE interaction across high-pass cutoffs](figures/recorded_noise_afe_filter_cutoff_interaction.png)
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at

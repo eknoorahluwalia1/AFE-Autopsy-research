@@ -163,12 +163,17 @@ a complete bill of materials and measured board-level power remain open.
 - Filter frequency responses match design (unit tests)
 - Simulated vs recorded noise: the waveform-level PSD comparison is complete on
   all three MIT-BIH NSTDB noise records. The matched-SNR robustness sweep and
-  12 dB noise-by-ADC analysis are complete. A filter-plus-ADC interaction was
-  also measured at one nominal 0.05/150 Hz setting. See the
+  12 dB noise-by-ADC analysis are complete. The filter-plus-ADC interaction
+  was measured at 0.05, 0.5, 0.67, and 1.0 Hz high-pass cutoffs with a fixed
+  150 Hz low-pass and 8-bit ±5 mV ADC. All interaction and paired-change
+  patient-interval endpoints stayed inside the ±0.853 pp relative 1% margin;
+  14 of 135 pointwise paired-change intervals excluded zero without
+  multiplicity adjustment. See the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
   calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
   the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
-  and the [filter-plus-ADC interaction note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md).
+  the [nominal filter-plus-ADC note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
+  and the [high-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md).
   The interaction was also evaluated on 16,787 mapped Ningbo patients with
   frozen PTB-XL models. Mean AUROC interactions
   ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
@@ -209,6 +214,7 @@ and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
 
 The assignment spread comes from five permutations of the same three NSTDB
 recordings. It does not measure session-to-session variation. The filter-plus-
-ADC interaction has now been measured for one nominal 0.05/150 Hz chain setting;
-other filter settings remain open. The component cost comparison remains a
-dated parts shortlist rather than measured power, area, or complete system cost.
+ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, with the
+low-pass fixed at 150 Hz. Other low-pass corners, SNRs, ADC ranges, and added
+analog noise remain open. The component cost comparison remains a dated parts
+shortlist rather than measured power, area, or complete system cost.
