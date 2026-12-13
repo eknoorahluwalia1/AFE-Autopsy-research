@@ -597,8 +597,8 @@ stayed inside the approximate ±0.853 pp relative 1% margin. This is not a
 formal equivalence test. Six paired-change intervals excluded zero without
 multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
 maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
-run adds no analog noise; ADC range, added analog noise, cohorts, and classifier
-families remain open. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+run adds no analog noise; ADC-range and added-input-noise follow-ups are
+described below. Classifier families remain open for now. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
 [aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
 [figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
 
@@ -635,6 +635,33 @@ measure recording-session or hardware variation. See the [run note](notes/runs/2
 [figure](figures/recorded_noise_afe_adc_range_interaction.png) ([PDF](figures/recorded_noise_afe_adc_range_interaction.pdf)).
 
 ![Recorded-noise AFE interaction across 8-bit ADC input ranges](figures/recorded_noise_afe_adc_range_interaction.png)
+
+## Recorded noise × added ADC-input noise stress test
+
+This follow-up adds zero-mean Gaussian noise immediately before ideal
+quantization at the nominal 8-bit ±5 mV ADC. The tested added-noise levels were
+0, 1, 4, 16, and 64 µV RMS. The 12 dB recorded-noise target is matched before
+this added noise, so total input noise increases at nonzero levels. All paired
+AUROC-change intervals stayed inside the approximate ±0.853 pp margin, though
+18 intervals excluded zero without multiplicity adjustment. This is not a
+formal equivalence test.
+
+| Added input-noise RMS (µV) | Mean AUROC interaction (pp) | Mean change vs 0 µV (pp) | Paired-change intervals excluding zero | Paired-change intervals outside ±0.853 pp |
+|---:|---:|---:|---:|---:|
+| 0 | +0.056 | +0.000 | 0/45 | 0/45 |
+| 1 | +0.052 | −0.004 | 2/45 | 0/45 |
+| 4 | +0.019 | −0.037 | 5/45 | 0/45 |
+| 16 | −0.016 | −0.072 | 3/45 | 0/45 |
+| 64 | +0.128 | +0.072 | 8/45 | 0/45 |
+
+The stress model uses one generated Gaussian-noise realization shared across
+conditions. It does not model component spectra, electrode impedance, current
+noise, thermal noise, amplifier gain, aliasing, or a measured AFE noise floor.
+See the [run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md),
+[aggregate JSON](analysis/recorded_noise_afe_analog_noise.json), and
+[figure](figures/recorded_noise_afe_analog_noise.png) ([PDF](figures/recorded_noise_afe_analog_noise.pdf)).
+
+![Recorded-noise AFE interaction under added ADC-input noise](figures/recorded_noise_afe_analog_noise.png)
 
 ## Ningbo recorded-noise and ADC replication
 

@@ -133,13 +133,17 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    without multiplicity adjustment. The ADC input-range sweep is complete:
    ranges through ±10 mV had paired-change intervals inside the approximate
    ±0.853 pp margin, while 43/45 intervals at each of ±20 and ±40 mV were not
-   contained in it. Added analog noise and classifier families remain open.
-   See the
+   contained in it. The added ADC-input-noise stress test is also complete:
+   all paired-change intervals stayed inside the margin, though 18 excluded
+   zero without multiplicity adjustment. It used one simulated Gaussian-noise
+   realization, not a physical component-noise model. Classifier families
+   remain open. See the
    [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
    [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
    [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
    [SNR run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
    [ADC-range run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
+   [added-noise run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md),
    and their linked aggregate results and figures.
 
 ## Metrics
@@ -168,8 +172,9 @@ a complete bill of materials and measured board-level power remain open.
   was measured at 0.05, 0.5, 0.67, and 1.0 Hz high-pass cutoffs with a fixed
   150 Hz low-pass, and at 40, 100, 150, and 200 Hz low-pass cutoffs with a fixed
   0.05 Hz high-pass. The SNR sweep compared 6, 12, and 18 dB on the nominal
-  chain. All AUROC interaction and paired-change patient-interval endpoints
-  stayed inside the approximate ±0.853 pp relative 1% margin. Fourteen of 135
+  chain. In those filter-cutoff and SNR sweeps, AUROC interaction and
+  paired-change patient-interval endpoints stayed inside the approximate
+  ±0.853 pp relative 1% margin. Fourteen of 135
   high-pass, nine of 135 nonnominal low-pass, and six of 90 nonnominal SNR
   paired-change intervals excluded zero without multiplicity adjustment. See
   the
@@ -180,6 +185,13 @@ a complete bill of materials and measured board-level power remain open.
   [high-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
   [low-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
   and [SNR note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md).
+  A separate ADC half-range sweep found that 43/45 paired-change intervals at
+  each of ±20 and ±40 mV were not contained in the margin. An added ADC-input-
+  noise stress test used 0 to 64 µV RMS of simulated Gaussian noise; all paired-
+  change intervals stayed within the margin, with 18 excluding zero without
+  adjustment. This does not model measured component noise. See the
+  [ADC-range note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md)
+  and [added-noise note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md).
   The interaction was also evaluated on 16,787 mapped Ningbo patients with
   frozen PTB-XL models. Mean AUROC interactions
   ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
@@ -222,6 +234,7 @@ The assignment spread comes from five permutations of the same three NSTDB
 recordings. It does not measure session-to-session variation. The filter-plus-
 ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, low-pass
 corners from 40 to 200 Hz, and pooled SNRs from 6 to 18 dB under the stated
-simulated conditions. ADC ranges and added analog noise remain open. The
-component cost comparison remains a dated parts shortlist rather than measured
+simulated conditions. ADC-range and added-input-noise sweeps are also complete.
+Classifier-family comparison remains open. The component cost comparison
+remains a dated parts shortlist rather than measured
 power, area, or complete system cost.
