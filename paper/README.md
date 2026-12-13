@@ -8,8 +8,8 @@ Before submission, the team still needs to:
 
 - Confirm author order, formal names, affiliations, funding, and contribution statements.
 - Choose a venue and apply its format and reporting requirements.
-- Review, merge, and freeze the open experiment PRs #30, #32–#39, and #41–#43, then reconcile the result tables, figures, and run commands against that release. Results from PRs #20, #24, #25, #26, #27, and #28 are already in main.
-- Review the new recorded-noise follow-up stack in order: ADC range (#41), added input noise (#42), then classifier families (#43). These draft PRs are based on the preceding experiment branch.
+- Review, merge, and freeze the open experiment PRs, then reconcile the result tables, figures, and run commands against that release. PR #29 is merged, along with PRs #20, #24, #25, #26, #27, and #28.
+- Merge the independent experiment branches (#30, #32, #33, and #36), then their stacked follow-ups in order: #33 → #34 → #35 and #36 → #37 → #38 → #39 → #41 → #42 → #43. PR #31 is the manuscript draft and should be synced after those results are integrated.
 - Keep the paper explicitly simulation-only unless the project adds a separate hardware study. The current work does not measure system power, area, complete BOM cost, or the simulated analog response on hardware.
 - Review the engineering margin, exploratory multiplicity, mapped Ningbo labels, and hardware-model assumptions with a technical mentor or statistician.
 - Create a versioned code/data artifact and permanent repository archive for the submission.
