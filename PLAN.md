@@ -175,14 +175,14 @@ a complete bill of materials and measured board-level power remain open.
   and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
-The planned experiments and simulator checks above, including the follow-up
-analyses in PRs #30, #32–#39, and #41–#43, have been run. Experiment PR #29 is
-merged. Results from PRs #20, #24, #25, #26, #27, #28, and #29 are on main. The
-open experiment PRs #30, #32–#39, and #41–#43 still need review, merge, and a
-frozen integration rerun before a submission release. Manuscript PR #31
-summarizes the completed studies and keeps the work simulation-only. The
-manuscript also needs author and venue details plus a versioned archive before
-submission.
+The planned experiments and simulator checks above, including follow-ups
+in PRs #30, #32–#39, and #41–#44, have been run. Results from PRs #20 and
+#24–#29 are on main. The open experiment PRs #30, #32–#39, and #41–#44 still
+need review and merge, followed by a frozen integration rerun. Merge CI workflow
+PR #45 before the stacked follow-ups so those branches receive checks. Manuscript
+PR #31 keeps the study simulation-only. Author names/order, affiliations,
+funding/contribution statements, venue, and a versioned archive are still needed
+before submission.
 
 ## Follow-up experiments
 
@@ -196,6 +196,8 @@ The following analyses were completed after the numbered experiments above:
 - Recorded-noise AFE-chain interaction and high-pass, low-pass, SNR, ADC-range,
   added ADC-input noise, and classifier-family follow-ups (PRs #36–#39 and
   #41–#43).
+- Age-at-recording and recorded-sex sensitivity of the CMRR/mismatch contrast
+  (PR #44).
 
 Results and study-specific limits are summarized in
 [the manuscript draft](paper/manuscript.md).
