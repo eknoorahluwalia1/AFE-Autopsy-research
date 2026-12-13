@@ -120,7 +120,19 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [aggregate results](analysis/recorded_noise_adc_interaction.json), and
    [figure](figures/recorded_noise_adc_interaction.png).
 
-10. CMRR, electrode mismatch, and ADC interaction (H1/H3 follow-up): three fresh
+10. Digital low-pass classifier sensitivity: completed a fixed-model 500 Hz
+   sweep using second-order Butterworth cutoffs of 40, 60, 80, 100, and 150 Hz.
+   The same 2,158 fold-10 records (1,877 patients) and three clean model seeds
+   were used, with 10,000 paired patient-cluster draws per cutoff and seed. All
+   15 pointwise intervals stayed within the relative 1% AUROC margin; only the
+   40 and 60 Hz intervals for seed 0 excluded zero. This tests classifier
+   sensitivity to filtering at 500 Hz. It does not test alias rejection during
+   downsampling or physical filter response. See the
+   [run note](notes/runs/2026-12-11-lowpass-classifier.md),
+   [bootstrap output](analysis/lowpass_classifier_patient_ci.json), and
+   [figure](figures/ptbxl_lowpass_classifier.png).
+
+11. CMRR, electrode mismatch, and ADC interaction (H1/H3 follow-up): three fresh
    500 Hz clean-baseline model seeds were evaluated on the 4 by 3 by 3 fold-10
    grid with 100 mV common-mode mains and a ±5 mV ADC range. The predeclared
    8-bit versus 16-bit difference-in-differences compares 60 dB CMRR/100 kΩ
