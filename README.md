@@ -598,7 +598,8 @@ formal equivalence test. Six paired-change intervals excluded zero without
 multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
 maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
 run adds no analog noise; ADC-range and added-input-noise follow-ups are
-described below. Classifier families remain open for now. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+described below. The classifier-family comparison is also summarized below.
+See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
 [aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
 [figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
 
@@ -662,6 +663,31 @@ See the [run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.
 [figure](figures/recorded_noise_afe_analog_noise.png) ([PDF](figures/recorded_noise_afe_analog_noise.pdf)).
 
 ![Recorded-noise AFE interaction under added ADC-input noise](figures/recorded_noise_afe_analog_noise.png)
+
+## Recorded-noise AFE interaction across classifier families
+
+This comparison uses the same PTB-XL fold-10 records, 12 dB NSTDB noise, and
+nominal AFE chain with the fixed three-seed ResNet family and the existing
+single DSP logistic-regression baseline. The average ResNet-minus-DSP
+interaction was −0.059 pp across 15 source-by-assignment conditions. All 15
+paired patient-bootstrap intervals included zero. One interval extended
+slightly beyond the approximate −0.853 pp margin (−0.869 pp). This does not
+establish equivalence between model families.
+
+| Noise source | Mean ResNet interaction (pp) | DSP interaction (pp) | ResNet minus DSP (pp) |
+|---|---:|---:|---:|
+| Baseline wander | +0.061 | +0.059 | +0.001 |
+| Electrode motion | +0.067 | +0.174 | −0.107 |
+| Muscle artifact | +0.039 | +0.111 | −0.072 |
+
+The ResNet family uses three fixed seeds; the DSP comparison is one frozen
+model. The five assignments reuse windows from the same three NSTDB recordings.
+Intervals are pointwise and unadjusted, and condition on these models and
+assignments. See the [run note](notes/runs/2026-12-13-recorded-noise-afe-classifier-families.md),
+[aggregate JSON](analysis/recorded_noise_afe_classifier_families.json), and
+[figure](figures/recorded_noise_afe_classifier_families.png) ([PDF](figures/recorded_noise_afe_classifier_families.pdf)).
+
+![Recorded-noise AFE interaction by classifier family](figures/recorded_noise_afe_classifier_families.png)
 
 ## Ningbo recorded-noise and ADC replication
 

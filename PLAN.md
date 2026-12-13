@@ -136,14 +136,17 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    contained in it. The added ADC-input-noise stress test is also complete:
    all paired-change intervals stayed inside the margin, though 18 excluded
    zero without multiplicity adjustment. It used one simulated Gaussian-noise
-   realization, not a physical component-noise model. Classifier families
-   remain open. See the
+   realization, not a physical component-noise model. The classifier-family
+   comparison is complete: all 15 paired ResNet-minus-DSP intervals included
+   zero, while one extended slightly past the approximate lower margin. This
+   compares one deterministic DSP model with three fixed ResNet seeds. See the
    [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
    [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
    [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
    [SNR run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
    [ADC-range run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
    [added-noise run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md),
+   [classifier-family run note](notes/runs/2026-12-13-recorded-noise-afe-classifier-families.md),
    and their linked aggregate results and figures.
 
 ## Metrics
@@ -234,7 +237,10 @@ The assignment spread comes from five permutations of the same three NSTDB
 recordings. It does not measure session-to-session variation. The filter-plus-
 ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, low-pass
 corners from 40 to 200 Hz, and pooled SNRs from 6 to 18 dB under the stated
-simulated conditions. ADC-range and added-input-noise sweeps are also complete.
-Classifier-family comparison remains open. The component cost comparison
-remains a dated parts shortlist rather than measured
-power, area, or complete system cost.
+simulated conditions. ADC-range, added-input-noise, and classifier-family
+sweeps are also complete. All 15 paired ResNet-minus-DSP intervals included
+zero, but one crossed the approximate lower margin; the DSP result uses a
+single frozen model and ResNet uses three fixed seeds. See the
+[classifier-family note](notes/runs/2026-12-13-recorded-noise-afe-classifier-families.md).
+The component cost comparison remains a dated parts shortlist rather than
+measured power, area, or complete system cost.
