@@ -126,17 +126,33 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [aggregate results](analysis/recorded_noise_adc_interaction.json), and
    [figure](figures/recorded_noise_adc_interaction.png).
 
-10. Follow-up analyses completed after the original plan:
-    - Anti-alias filtering before 500-to-100 Hz decimation with a synthetic
-      60 Hz residual tone (PR #30).
-    - CMRR × electrode-mismatch × ADC-resolution interaction (PR #32).
-    - Analog CMRR versus digital notch, notch-frequency sensitivity, and
-      standalone notches on recorded ECG references (PRs #33–#35).
-    - Recorded-noise AFE-chain interaction and high-pass, low-pass, SNR, ADC
-      range, added ADC-input noise, and classifier-family follow-ups
-      (PRs #36–#39 and #41–#43).
-    Results and study-specific limits are summarized in
-    [the manuscript draft](paper/manuscript.md).
+10. Digital low-pass classifier sensitivity: completed a fixed-model 500 Hz
+   sweep using second-order Butterworth cutoffs of 40, 60, 80, 100, and 150 Hz.
+   The same 2,158 fold-10 records (1,877 patients) and three clean model seeds
+   were used, with 10,000 paired patient-cluster draws per cutoff and seed. All
+   15 pointwise intervals stayed within the relative 1% AUROC margin; only the
+   40 and 60 Hz intervals for seed 0 excluded zero. This tests classifier
+   sensitivity to filtering at 500 Hz. It does not test alias rejection during
+   downsampling or physical filter response. See the
+   [run note](notes/runs/2026-12-11-lowpass-classifier.md),
+   [bootstrap output](analysis/lowpass_classifier_patient_ci.json), and
+   [figure](figures/ptbxl_lowpass_classifier.png).
+
+## Follow-up experiments
+
+The following analyses were completed after the numbered experiments above:
+
+- Anti-alias filtering before 500-to-100 Hz decimation with a synthetic 60 Hz
+  residual tone (PR #30).
+- CMRR × electrode-mismatch × ADC-resolution interaction (PR #32).
+- Analog CMRR versus digital notch, notch-frequency sensitivity, and standalone
+  notches on recorded ECG references (PRs #33–#35).
+- Recorded-noise AFE-chain interaction and high-pass, low-pass, SNR, ADC-range,
+  added ADC-input noise, and classifier-family follow-ups (PRs #36–#39 and
+  #41–#43).
+
+Results and study-specific limits are summarized in
+[the manuscript draft](paper/manuscript.md).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
