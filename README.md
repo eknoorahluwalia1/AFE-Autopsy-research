@@ -462,6 +462,40 @@ a clear difference. H1 is therefore not established across seeds. The earlier
 
 ![Seed-specific macro-AUROC drops under common-mode mains](figures/ptbxl_cmrr_mismatch_100mv.png)
 
+## Analog CMRR versus a digital 60 Hz notch
+
+This follow-up addresses the accuracy part of the secondary question about
+analog versus digital mains-noise handling. It holds a simulated 100 mV peak,
+60 Hz common-mode input, a 99 kΩ electrode mismatch, and an 8-bit, ±5 mV ADC
+fixed. It compares 60 dB CMRR plus a causal post-ADC notch against 80 dB analog
+CMRR, with a clean 8-bit control. The same fixed clean-trained lead-II models
+and fold-10 records are used for every condition.
+
+| Seed | Clean control | 60 dB analog | 80 dB analog | 60 dB + digital notch | Notch minus 80 dB (95% CI, pp) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.852094 | 0.802770 | 0.852375 | 0.852546 | +0.017 (-0.124, +0.156) |
+| 1 | 0.851598 | 0.732135 | 0.851135 | 0.852422 | +0.129 (-0.014, +0.277) |
+| 2 | 0.851595 | 0.791498 | 0.851286 | 0.852240 | +0.095 (-0.046, +0.234) |
+
+Each interval uses 10,000 paired patient-cluster bootstrap draws across 1,877
+fold-10 patients. All three intervals include zero and fit within the project's
+1% relative AUROC margin (about ±0.85 percentage points here). This means the
+run did not detect a difference within that margin for this simulated input;
+it is not a formal equivalence test. The 80 dB condition improved AUROC over
+60 dB in all three seeds. The digital notch removed most of the simulated
+60 Hz residual, and no condition clipped.
+
+This only compares classification for one simulated mains input. It does not
+measure a complete AFE's price, board area, analog power, or digital processing
+energy, so it cannot say which option is cheaper overall. The simplified
+electrode-divider model is not validated against measured electrodes. All
+seeds share the same patients. See the [run note](notes/runs/2026-12-11-cmrr-digital-notch-comparison.md),
+[aggregate results](results/cmrr_digital_notch_comparison/summary.json),
+[paired comparisons](results/cmrr_digital_notch_comparison/comparisons.csv), and
+[figure](figures/cmrr_digital_notch_comparison.pdf).
+
+![Paired patient-cluster AUROC comparisons for analog CMRR and digital notch](figures/cmrr_digital_notch_comparison.png)
+
 ## Recorded noise × ADC interaction
 
 The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit
