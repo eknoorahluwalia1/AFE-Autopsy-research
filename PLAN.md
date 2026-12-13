@@ -118,7 +118,19 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [aggregate results](analysis/recorded_noise_adc_interaction.json), and
    [figure](figures/recorded_noise_adc_interaction.png).
 
-10. Anti-alias low-pass filtering before 100 Hz sampling (H3): evaluated fixed
+10. Digital low-pass classifier sensitivity: completed a fixed-model 500 Hz
+   sweep using second-order Butterworth cutoffs of 40, 60, 80, 100, and 150 Hz.
+   The same 2,158 fold-10 records (1,877 patients) and three clean model seeds
+   were used, with 10,000 paired patient-cluster draws per cutoff and seed. All
+   15 pointwise intervals stayed within the relative 1% AUROC margin; only the
+   40 and 60 Hz intervals for seed 0 excluded zero. This tests classifier
+   sensitivity to filtering at 500 Hz. It does not test alias rejection during
+   downsampling or physical filter response. See the
+   [run note](notes/runs/2026-12-11-lowpass-classifier.md),
+   [bootstrap output](analysis/lowpass_classifier_patient_ci.json), and
+   [figure](figures/ptbxl_lowpass_classifier.png).
+
+11. Anti-alias low-pass filtering before 100 Hz sampling (H3): evaluated fixed
    clean-trained 100 Hz models on matched 500 Hz fold-10 records after raw
    decimation and five causal filters, with and without a synthetic 100 µV peak,
    60 Hz differential tone. All clean-condition paired 95% intervals stayed
@@ -156,6 +168,15 @@ a complete bill of materials and measured board-level power remain open.
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
   calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
   and the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md).
+  The interaction was also evaluated on 16,787 mapped Ningbo patients with
+  frozen PTB-XL models. Mean AUROC interactions
+  ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
+  zero, all in the negative direction, but all 45 stayed inside the 0.852 pp
+  margin. These intervals reuse the same three NSTDB recordings and do not
+  measure recording-session variation. See the
+  [waveform note](notes/runs/2026-12-09-recorded-noise.md),
+  [PTB-XL interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
+  and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 ## Roles

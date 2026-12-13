@@ -1,0 +1,18 @@
+Loading PTB-XL test data: /data/AFE-Autopsy-research/data/raw/ptbxl/ptb-xl-1.0.3
+Loaded 2158 labeled fold-10 records; device=cuda
+condition=1/5 seed=0 macro_auroc=0.8495458518112657 drop_pp=0.3050705279997623
+condition=1/5 seed=1 macro_auroc=0.8520344726621301 drop_pp=0.08488354630384887
+condition=1/5 seed=2 macro_auroc=0.8536264502993117 drop_pp=0.06687530609233994
+condition=2/5 seed=0 macro_auroc=0.8509594215699063 drop_pp=0.1637135521357025
+condition=2/5 seed=1 macro_auroc=0.8528092817457751 drop_pp=0.00740263793934659
+condition=2/5 seed=2 macro_auroc=0.855175072679243 drop_pp=-0.08798693190078533
+condition=3/5 seed=0 macro_auroc=0.8516535967494473 drop_pp=0.09429603418160681
+condition=3/5 seed=1 macro_auroc=0.853116642502926 drop_pp=-0.02333343777574104
+condition=3/5 seed=2 macro_auroc=0.8553956410331323 drop_pp=-0.11004376728971366
+condition=4/5 seed=0 macro_auroc=0.851967507349745 drop_pp=0.06290497415183394
+condition=4/5 seed=1 macro_auroc=0.8531032085161723 drop_pp=-0.02199003910037245
+condition=4/5 seed=2 macro_auroc=0.855287003850785 drop_pp=-0.09918004905499211
+condition=5/5 seed=0 macro_auroc=0.8523123528194957 drop_pp=0.028420427176767404
+condition=5/5 seed=1 macro_auroc=0.8529957145226535 drop_pp=-0.01124063974849987
+condition=5/5 seed=2 macro_auroc=0.8548768151265467 drop_pp=-0.058161176631155165
+Saved corruption-evaluation results under /data/AFE-Autopsy-research/outputs/lowpass_classifier
