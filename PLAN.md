@@ -126,11 +126,16 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    AUROC interaction and paired-change interval endpoints stayed within the
    relative 1% margin; the low-pass sweep had nine of 135 nonnominal paired-change
    intervals excluding zero without multiplicity adjustment. These simulated
-   results do not establish hardware or clinical performance. Other SNRs, ADC
-   ranges, added analog noise, and classifier families remain open. See the
+   results do not establish hardware or clinical performance. The nominal chain
+   was tested at pooled SNRs of 6, 12, and 18 dB. All interaction and paired-
+   change AUROC interval endpoints stayed inside the approximate ±0.853 pp
+   relative 1% margin; six nonnominal paired-change intervals excluded zero
+   without multiplicity adjustment. ADC ranges, added analog noise, and
+   classifier families remain open. See the
    [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
    [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
    [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+   [SNR run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
    and their linked aggregate results and figures.
 
 ## Metrics
@@ -158,17 +163,19 @@ a complete bill of materials and measured board-level power remain open.
   12 dB noise-by-ADC analysis are complete. The filter-plus-ADC interaction
   was measured at 0.05, 0.5, 0.67, and 1.0 Hz high-pass cutoffs with a fixed
   150 Hz low-pass, and at 40, 100, 150, and 200 Hz low-pass cutoffs with a fixed
-  0.05 Hz high-pass. Both sweeps used an 8-bit ±5 mV ADC. All AUROC interaction
-  and paired-change patient-interval endpoints stayed inside the ±0.853 pp
-  relative 1% margin. Fourteen of 135 high-pass and nine of 135 nonnominal
-  low-pass paired-change intervals excluded zero without multiplicity
-  adjustment. See the
+  0.05 Hz high-pass. The SNR sweep compared 6, 12, and 18 dB on the nominal
+  chain. All AUROC interaction and paired-change patient-interval endpoints
+  stayed inside the approximate ±0.853 pp relative 1% margin. Fourteen of 135
+  high-pass, nine of 135 nonnominal low-pass, and six of 90 nonnominal SNR
+  paired-change intervals excluded zero without multiplicity adjustment. See
+  the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
   calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
   the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
   the [nominal filter-plus-ADC note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
   [high-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
-  and [low-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md).
+  [low-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+  and [SNR note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md).
   The interaction was also evaluated on 16,787 mapped Ningbo patients with
   frozen PTB-XL models. Mean AUROC interactions
   ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
@@ -209,8 +216,8 @@ and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
 
 The assignment spread comes from five permutations of the same three NSTDB
 recordings. It does not measure session-to-session variation. The filter-plus-
-ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz and low-pass
-corners from 40 to 200 Hz under the stated simulated conditions. Other SNRs, ADC
-ranges, and added analog noise remain open. The component cost comparison
-remains a dated parts shortlist rather than measured power, area, or complete
-system cost.
+ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, low-pass
+corners from 40 to 200 Hz, and pooled SNRs from 6 to 18 dB under the stated
+simulated conditions. ADC ranges and added analog noise remain open. The
+component cost comparison remains a dated parts shortlist rather than measured
+power, area, or complete system cost.
