@@ -29,7 +29,7 @@ We answer these questions with public recordings, a configurable signal-chain si
 
 The primary dataset was PTB-XL v1.0.3 [1, 2]. The project loader retained 21,388 records with at least one usable diagnostic superclass label. The primary test analysis used the official fold 10: 2,158 records grouped into 1,877 patients. Inputs were 10-second lead-II signals. The 500 Hz analyses used the high-rate waveform files; the 100 Hz ADC analysis used the matched low-rate files and a separately trained model.
 
-PTB-XL records age at each ECG and provides a binary recorded-sex field, coded male=0 and female=1 [1]. Of the 2,158 fold-10 records, 1,110 were recorded as male and 1,048 as female; at patient level, the counts were 952 and 925. The dataset's age=300 privacy code appeared in 32 records for ages above 89. Among the other 2,126 records, age at recording had a median of 63 years (IQR 50–74). PTB-XL does not provide a gender-identity field. Age and recorded sex were descriptive only: neither was used as a model input or for tuning, and performance was not stratified by either variable. The aggregate is reproducible with [`analysis/summarize_ptbxl_fold10_demographics.py`](../analysis/summarize_ptbxl_fold10_demographics.py); results are saved in [`analysis/ptbxl_fold10_demographics.json`](../analysis/ptbxl_fold10_demographics.json).
+PTB-XL records age at each ECG and provides a binary recorded-sex field, coded male=0 and female=1 [1]. Of the 2,158 fold-10 records, 1,110 were recorded as male and 1,048 as female; at patient level, the counts were 952 and 925. The dataset's age=300 privacy code appeared in 32 records for ages above 89. Among the other 2,126 records, age at recording had a median of 63 years (IQR 50–74). PTB-XL does not provide a gender-identity field. Age and recorded sex were not model inputs and were not used for tuning. A post hoc subgroup analysis of one 16-bit CMRR/mismatch contrast is summarized in Section 3.16. The aggregate is reproducible with [`analysis/summarize_ptbxl_fold10_demographics.py`](../analysis/summarize_ptbxl_fold10_demographics.py); results are saved in [`analysis/ptbxl_fold10_demographics.json`](../analysis/ptbxl_fold10_demographics.json).
 
 The target was multilabel classification of five PTB-XL diagnostic superclasses: normal ECG (NORM), myocardial infarction (MI), ST/T change (STTC), conduction disturbance (CD), and hypertrophy (HYP). The official folds 1–8 were used for training, fold 9 for model selection, and fold 10 for final evaluation. No fold-10 examples were used for fitting or checkpoint selection.
 
@@ -318,6 +318,23 @@ The mean ResNet-minus-DSP difference across the 15 comparisons was −0.059 pp, 
 
 *Figure 15. Top row shows each family's AUROC interaction; bottom row shows the paired ResNet-minus-DSP interaction. Error bars are pointwise paired patient-bootstrap 95% intervals, conditional on fixed models and noise waveforms. The five assignments reuse the same three NSTDB recordings. Dotted lines mark ±0.853 pp. See experiment [PR #43](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/43).*
 
+### 3.16. Age and recorded-sex sensitivity of the CMRR/mismatch contrast
+
+This post hoc analysis compared the severe 16-bit condition (60 dB CMRR and 100 kΩ electrode mismatch) with the 16-bit reference (120 dB and 1 kΩ) within age-at-recording and recorded-sex groups. Both conditions used a 100 mV, 60 Hz common-mode input and a ±5 mV ADC range.
+
+Age groups were assigned per ECG record as under 50, 50–64, and 65 years or older. The PTB-XL age=300 privacy code was assigned to the 65+ band. The same patient-cluster resamples were paired across the two conditions and three fixed model seeds within each group; the seed-specific AUROC differences were averaged within each bootstrap draw.
+
+| Recorded sex | Age at recording | Records (patients) | Severe minus reference macro AUROC, pp (95% CI) |
+|---|---:|---:|---:|
+| Male | <50 | 275 (249) | −6.053 (−9.712, −2.716) |
+| Male | 50–64 | 396 (345) | −8.042 (−10.442, −5.696) |
+| Male | 65+ | 439 (364) | −8.464 (−10.666, −6.209) |
+| Female | <50 | 246 (226) | −4.637 (−9.289, +0.077) |
+| Female | 50–64 | 227 (199) | −6.741 (−10.693, −2.921) |
+| Female | 65+ | 575 (501) | −6.367 (−7.876, −4.954) |
+
+All six point estimates were negative, and five of the six pointwise 95% intervals were below zero. The female under-50 interval included zero. This analysis estimates the severe-versus-reference difference within each group; it does not formally test whether that difference changes with age or recorded sex. Intervals are unadjusted across groups. Patients can contribute records to multiple age bands. Full analysis details are available in the [run note and figure for draft PR #44](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/44).
+
 ## 4. Discussion
 
 The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
@@ -344,7 +361,7 @@ The project question originally included the cheapest complete AFE that stayed c
 
 This study has several limits that affect how far the conclusions can be generalized.
 
-1. The principal classifier experiments use one ECG lead, one official PTB-XL test fold, and three model seeds. The patient bootstrap estimates uncertainty over patients represented by that fold, conditional on its model, labels, and input conditions. It does not replace new acquisition sites or test splits. Performance was not stratified by age or recorded sex.
+1. The principal classifier experiments use one ECG lead, one official PTB-XL test fold, and three model seeds. The patient bootstrap estimates uncertainty over patients represented by that fold, conditional on its model, labels, and input conditions. It does not replace new acquisition sites or test splits. Most experiments were not stratified by age or recorded sex. The exploratory CMRR follow-up includes one severe-versus-reference contrast in six groups, with unadjusted pointwise intervals and no formal subgroup-by-condition test.
 2. The AFE is simulated. The electrode divider, CMRR response, filter behavior, and equivalent residual tone were not validated against built hardware. We did not measure power, area, price for a complete circuit, or performance on a wearable device.
 3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR. The filter/ADC interaction follow-ups covered high-pass cutoffs from 0.05 to 1.0 Hz and low-pass cutoffs from 40 to 200 Hz, with the other filter held at its nominal value. The SNR follow-up used pooled 6, 12, and 18 dB on the nominal chain. The endpoints for these filter-cutoff and SNR sweeps stayed inside the approximate 1% margin, but six of 90 nonnominal SNR-change and nine of 135 low-pass paired-change intervals excluded zero without adjustment. The ADC half-range comparison found 43/45 paired-change intervals outside the margin at each of ±20 and ±40 mV. The added-noise analysis stayed within the margin but used one Gaussian-noise realization, not a measured component-noise model. These intervals are not formal equivalence tests.
 4. Ningbo labels were constructed from public challenge mappings. The models were frozen from PTB-XL, and the retained cohort is an annotated subset rather than an unselected clinical population.
@@ -356,7 +373,7 @@ This study has several limits that affect how far the conclusions can be general
 
 **Data availability:** PTB-XL v1.0.3, the ECG Arrhythmia/Ningbo dataset, and MIT-BIH NSTDB are available through PhysioNet under their dataset terms [2, 3, 5]. This study does not redistribute source recordings.
 
-**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #30, #32–#39, and #41–#43 still need review, merge, and freeze before a submission release. A versioned archival release and permanent code DOI have not yet been created.
+**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #30, #32–#39, and #41–#44 still need review, merge, and freeze before a submission release. A versioned archival release and permanent code DOI have not yet been created.
 
 **Ethics and consent:** The analysis used existing public datasets and did not recruit participants or collect new signals. The team should confirm any institutional determination and the target venue's required ethics wording before submission.
 
