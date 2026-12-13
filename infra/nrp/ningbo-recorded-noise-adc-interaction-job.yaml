@@ -1,0 +1,72 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-ningbo-recorded-noise-adc-interaction
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [no-known-faulty-node]
+                  - key: topology.kubernetes.io/region
+                    operator: In
+                    values: [us-west, us-central, us-east, us-mountain]
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              cd /data/AFE-Autopsy-research
+              python -m pip install -q -r infra/nrp/requirements.txt
+              test -s analysis/evaluate_ningbo.py
+              test -s analysis/evaluate_recorded_noise.py
+              test -s analysis/patient_bootstrap.py
+              input_root=/tmp/ningbo/records
+              output_root=outputs/ningbo_recorded_noise_adc_interaction_20261210
+              python -u /experiment/download_ningbo.py "$input_root"
+              for model_seed in 0 1 2; do
+                test -s "outputs/baseline_clean/seed_${model_seed}/best.pt"
+              done
+              for source in bw em ma; do
+                test -s "/data/recorded-noise-classifier/nstdb/${source}.hea"
+                test -s "/data/recorded-noise-classifier/nstdb/${source}.dat"
+              done
+              python -u /experiment/evaluate_ningbo_recorded_noise_adc_interaction.py \
+                --ningbo "$input_root" \
+                --nstdb /data/recorded-noise-classifier/nstdb \
+                --baseline-dir outputs/baseline_clean \
+                --predictions-dir "$output_root/predictions" \
+                --output "$output_root/results.json" \
+                --assignment-seeds 20261209 20261210 20261211 20261212 20261213 \
+                --sources bw em ma --replicates 5000 --bootstrap-seed 20261217 \
+                --device cuda --batch-size 64
+          env:
+            - {name: PYTHONPATH, value: /data/AFE-Autopsy-research}
+            - {name: OMP_NUM_THREADS, value: "2"}
+            - {name: OPENBLAS_NUM_THREADS, value: "2"}
+            - {name: MKL_NUM_THREADS, value: "2"}
+          resources:
+            requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+            - {name: experiment, mountPath: /experiment, readOnly: true}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
+        - name: experiment
+          configMap:
+            name: afe-ningbo-recorded-noise-adc-interaction
+            items:
+              - {key: download_ningbo.py, path: download_ningbo.py}
+              - {key: evaluate_ningbo_recorded_noise_adc_interaction.py, path: evaluate_ningbo_recorded_noise_adc_interaction.py}
