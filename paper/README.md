@@ -12,6 +12,7 @@ Before submission, the team still needs to:
 - Merge the independent experiment branches (#30, #32, #33, and #36), then their stacked follow-ups in order: #33 → #34 → #35 and #36 → #37 → #38 → #39 → #41 → #42 → #43. PR #31 is the manuscript draft and should be synced after those results are integrated.
 - Keep the paper explicitly simulation-only unless the project adds a separate hardware study. The current work does not measure system power, area, complete BOM cost, or the simulated analog response on hardware.
 - Review the engineering margin, exploratory multiplicity, mapped Ningbo labels, and hardware-model assumptions with a technical mentor or statistician.
+- Confirm the venue's age/sex reporting requirements. The manuscript now reports aggregate PTB-XL age and recorded-sex fields, but it has no age- or sex-stratified performance analysis and PTB-XL does not provide gender identity.
 - Create a versioned code/data artifact and permanent repository archive for the submission.
 
 The draft does not claim clinical validation or identify a cheapest complete AFE. PR #31 remains an internal manuscript draft until the team supplies the author and venue details, the experiment branches are reviewed and frozen, and a versioned archive is prepared.
