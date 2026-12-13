@@ -604,6 +604,38 @@ families remain open. See the [run note](notes/runs/2026-12-12-recorded-noise-af
 
 ![Recorded-noise AFE interaction across pooled SNRs](figures/recorded_noise_afe_snr_interaction.png)
 
+## Recorded noise × ADC input-range sensitivity
+
+The nominal filter chain and pooled 12 dB recorded-noise SNR were held fixed
+while the 8-bit ADC half-range varied from ±0.625 to ±40 mV. The ±5 mV
+reference reproduced the preceding interaction exactly. At settings from
+±0.625 through ±10 mV, all paired AUROC-change intervals stayed within the
+approximate ±0.853 pp margin. The mean interaction increased to +0.782 pp at
+±20 mV and +1.021 pp at ±40 mV; 43 of 45 paired intervals at each range were
+not contained within the margin. Neither setting clipped, so the result does
+not appear to come from ADC saturation. Containment is not a formal equivalence
+test, and the intervals are pointwise without multiplicity adjustment.
+
+| ADC half-range (mV) | Mean AUROC interaction (pp) | Mean change vs ±5 mV (pp) | Paired-change intervals excluding zero | Paired-change intervals not contained in ±0.853 pp |
+|---:|---:|---:|---:|---:|
+| 0.625 | −0.002 | −0.058 | 5/45 | 0/45 |
+| 1 | +0.004 | −0.052 | 1/45 | 0/45 |
+| 1.25 | +0.007 | −0.049 | 1/45 | 0/45 |
+| 2 | +0.015 | −0.041 | 1/45 | 0/45 |
+| 2.5 | −0.010 | −0.065 | 1/45 | 0/45 |
+| 5 | +0.056 | +0.000 | 0/45 | 0/45 |
+| 10 | +0.138 | +0.082 | 0/45 | 0/45 |
+| 20 | +0.782 | +0.726 | 36/45 | 43/45 |
+| 40 | +1.021 | +0.966 | 39/45 | 43/45 |
+
+This simulation used PTB-XL fold 10, lead II, three fixed model seeds, and five
+window assignments drawn from the same three NSTDB recordings. It does not
+measure recording-session or hardware variation. See the [run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_adc_range_interaction.json), and
+[figure](figures/recorded_noise_afe_adc_range_interaction.png) ([PDF](figures/recorded_noise_afe_adc_range_interaction.pdf)).
+
+![Recorded-noise AFE interaction across 8-bit ADC input ranges](figures/recorded_noise_afe_adc_range_interaction.png)
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
