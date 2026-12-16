@@ -1,0 +1,70 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-noise-classifier-families-20261216
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    # These nodes previously ran this project's PVC-backed CPU jobs.
+                    values:
+                      - k8s-haosu-07.sdsc.optiputer.net
+                      - rci-nrp-cpu-03.sdsu.edu
+                      - ucm-fiona01.ucmerced.edu
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              set -o pipefail
+              if ! command -v git >/dev/null 2>&1; then
+                apt-get update -qq
+                apt-get install -y -qq git
+              fi
+              git --version
+              repo_root=/experiment/repo
+              git clone -q --depth 10 --single-branch --branch "$GIT_BRANCH" \
+                https://github.com/therealkingcob/AFE-Autopsy-research.git "$repo_root"
+              git -C "$repo_root" checkout --detach "$GIT_REF"
+              test "$(git -C "$repo_root" rev-parse HEAD)" = "$GIT_REF"
+              python -m pip install -q -r "$repo_root/infra/nrp/requirements.txt"
+              cd /data/AFE-Autopsy-research
+              reference_root=outputs/recorded_noise_afe_adc_input_analog_noise_20261213
+              test -s "$reference_root/per_noise/0uv/results.json"
+              test -s outputs/dsp_baseline/model.joblib
+              test -s outputs/dsp_baseline/test_predictions.csv
+              test -s outputs/ptbxl_cache/manifest.json
+              export PYTHONPATH="$repo_root/analysis:$repo_root:/data/AFE-Autopsy-research"
+              python -u "$repo_root/analysis/compare_recorded_noise_classifier_families.py" \
+                --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 --data-cache outputs/ptbxl_cache \
+                --nstdb /data/recorded-noise-classifier/nstdb \
+                --reference-results "$reference_root/per_noise/0uv/results.json" \
+                --reference-predictions "$reference_root/predictions/0uv" \
+                --dsp-model outputs/dsp_baseline/model.joblib \
+                --dsp-clean-csv outputs/dsp_baseline/test_predictions.csv \
+                --output-dir outputs/recorded_noise_classifier_families_20261216
+          env:
+            - {name: GIT_BRANCH, value: codex/recorded-noise-classifier-family-comparison}
+            - {name: GIT_REF, value: 8cfea3bdba53614dca0acf6a5d5003e4a9766728}
+            - {name: OMP_NUM_THREADS, value: "4"}
+            - {name: OPENBLAS_NUM_THREADS, value: "4"}
+            - {name: MKL_NUM_THREADS, value: "4"}
+          resources:
+            requests: {cpu: "4", memory: 12Gi, ephemeral-storage: 12Gi}
+            limits: {cpu: "4", memory: 12Gi, ephemeral-storage: 12Gi}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
