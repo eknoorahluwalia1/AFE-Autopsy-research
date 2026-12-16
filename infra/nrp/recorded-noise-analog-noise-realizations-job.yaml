@@ -16,8 +16,12 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: In
-                    # Previously completed this project's PVC-backed GPU job.
-                    values: [gpu-06.nrp.mghpcc.org]
+                    # These hosts have completed GPU jobs on this project's PVC.
+                    values:
+                      - gpu-06.nrp.mghpcc.org
+                      - rci-tide-gpu-01.sdsu.edu
+                      - rci-tide-gpu-04.sdsu.edu
+                      - ry-gpu-02.sdsc.optiputer.net
       containers:
         - name: evaluator
           image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
