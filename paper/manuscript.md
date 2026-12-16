@@ -1,7 +1,7 @@
 # Simulation-Based Robustness of an ECG Acquisition Front End for a Fixed Classifier
 
 **Authors and affiliations:** To be confirmed by the project team
-**Manuscript status:** Internal first draft. No journal or conference format has been selected.
+**Manuscript status:** Internal submission draft. No journal or conference format has been selected.
 
 ## Abstract
 
@@ -9,7 +9,7 @@
 
 **Approach:** Three ResNet seeds were evaluated on PTB-XL v1.0.3 lead-II fold-10 records (2,158 records; 1,877 patients) using paired patient-cluster bootstrap intervals and an approximate relative 1% AUROC margin. A mapped Ningbo subset reproduced the 8-vs-6-bit margin pattern.
 
-**Main results:** At ±5 mV, 8-bit conversion stayed within the margin at 100 and 500 Hz; 6-bit fell outside it, and 7-bit remained inconclusive. A simulated 60 Hz common-mode input at 60 dB CMRR and 99 kΩ mismatch reduced AUROC by 5.38–6.05 points, but was not consistently worse than 6-bit conversion. Unfiltered 500-to-100 Hz decimation of a synthetic 100 µV, 60 Hz residual reduced AUROC by 3.35–4.73 points; tested causal anti-alias filters improved scores. At 6 dB, electrode-motion noise exceeded the margin across all assignments and seeds; at 18 dB, intervals for all sources stayed within it. A fixed 60 Hz notch with 1 Hz tone detuning scored 2.25–5.01 points below 80 dB analog CMRR. At ±20 and ±40 mV, 43/45 intervals at each ADC range were not contained in the margin; neither range clipped. Added Gaussian input noise stayed within the margin. ResNet-minus-DSP interaction averaged −0.059 pp; all 15 intervals included zero, but one endpoint extended beyond the margin.
+**Main results:** At ±5 mV, 8-bit conversion stayed within the margin at 100 and 500 Hz; 6-bit fell outside it, and 7-bit remained inconclusive. A simulated 60 Hz common-mode input at 60 dB CMRR and 99 kΩ mismatch reduced AUROC by 5.38–6.05 points, but was not consistently worse than 6-bit conversion. Unfiltered 500-to-100 Hz decimation of a synthetic 100 µV, 60 Hz residual reduced AUROC by 3.35–4.73 points; tested causal anti-alias filters improved scores. At 6 dB, electrode-motion noise exceeded the margin across all assignments and seeds; at 18 dB, intervals for all sources stayed within it. A fixed 60 Hz notch with 1 Hz tone detuning scored 2.25–5.01 points below 80 dB analog CMRR. At ±20 and ±40 mV, 43/45 intervals at each ADC range were not contained in the margin; neither range clipped. Added Gaussian input noise stayed within the margin. Across 15 comparisons, DSP-minus-ResNet interaction averaged +0.059 pp (95% patient interval −0.316 to +0.415); all individual intervals included zero.
 
 **Significance:** These are conditional results from one simulated pipeline. Margin containment is not a formal equivalence test. No hardware performance, clinical validity, or cheapest complete AFE is established.
 
@@ -33,7 +33,7 @@ PTB-XL records age at each ECG and provides a binary recorded-sex field, coded m
 
 The target was multilabel classification of five PTB-XL diagnostic superclasses: normal ECG (NORM), myocardial infarction (MI), ST/T change (STTC), conduction disturbance (CD), and hypertrophy (HYP). The official folds 1–8 were used for training, fold 9 for model selection, and fold 10 for final evaluation. No fold-10 examples were used for fitting or checkpoint selection.
 
-For the external-cohort analysis, we used lead II from the Ningbo First Hospital subset of PhysioNet ECG Arrhythmia v1.0.0 [4, 5]. Challenge annotation mappings were used to construct approximate superclass labels. We retained 16,787 records from 16,787 patients with at least one mapped target; 18,118 records had no mapped target. One source record corresponded to each retained patient. The models remained frozen from PTB-XL: no Ningbo examples were used for training, calibration, or threshold selection.
+For the external-cohort analysis, we used lead II from the Ningbo First Hospital subset of PhysioNet ECG Arrhythmia v1.0.0 [4, 5]. Challenge annotation mappings [7] were used to construct approximate superclass labels. We retained 16,787 records from 16,787 patients with at least one mapped target; 18,118 records had no mapped target. One source record corresponded to each retained patient. The models remained frozen from PTB-XL: no Ningbo examples were used for training, calibration, or threshold selection.
 
 Recorded-artifact tests used the three noise sources in the MIT-BIH Noise Stress Test Database (NSTDB): baseline wander, electrode motion, and muscle artifact [3]. Its three source recordings were divided into 10-second windows, resampled from 360 to 500 Hz, and assigned to ECGs in five shuffled passes. The five passes reuse and permute the same source recordings; they are not five independent artifact sessions.
 
@@ -335,13 +335,30 @@ Age groups were assigned per ECG record as under 50, 50–64, and 65 years or ol
 
 All six point estimates were negative, and five of the six pointwise 95% intervals were below zero. The female under-50 interval included zero. This analysis estimates the severe-versus-reference difference within each group; it does not formally test whether that difference changes with age or recorded sex. Intervals are unadjusted across groups. Patients can contribute records to multiple age bands. Full analysis details are available in the [run note and figure for draft PR #44](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/44).
 
+### 3.17. Shared resampling across classifier families
+
+We repeated the classifier-family scoring with 5,000 patient-cluster draws shared across all models and all 15 source and assignment conditions. The primary difference is DSP minus the mean ResNet interaction, where the interaction is the chain effect on noisy signals minus the chain effect on clean signals. Each assignment and source had equal weight. The three ResNet scores were averaged within each draw; the DSP model was one fixed fit.
+
+| NSTDB source | DSP minus mean ResNet interaction, pp (95% CI) |
+|---|---:|
+| Baseline wander | −0.001 (−0.381, +0.371) |
+| Electrode motion | +0.107 (−0.299, +0.505) |
+| Muscle artifact | +0.072 (−0.345, +0.475) |
+| All sources | +0.059 (−0.316, +0.415) |
+
+All 15 individual AUROC and macro-F1 family difference intervals included zero. The all-source macro-F1 difference was +0.139 pp (−0.644, +0.887). Clean macro AUROC was 0.801 for DSP and 0.853 for mean ResNet. The shared draws quantify patient uncertainty for these fixed models and reused noise recordings; they do not establish equivalence or measure variability over model training runs. The 90 point estimates agreed with the earlier analysis to within 2.97 × 10⁻¹⁴ pp.
+
+![Shared patient-bootstrap classifier interactions by noise source.](../figures/recorded_noise_classifier_family_shared.png)
+
+*Figure 16. Bars show pointwise 95% patient-cluster intervals. The right panel uses paired DSP-minus-ResNet differences. See the [shared-bootstrap run](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/47).*
+
 ## 4. Discussion
 
 The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
 
 Adding the nominal 0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ADC chain produced mean AUROC interactions of +0.092, +0.056, and +0.037 pp at 6, 12, and 18 dB. The high-pass follow-up found small mean paired changes versus nominal (−0.058, +0.057, and −0.086 pp). The low-pass sweep found mean interactions from −0.004 to +0.083 pp across 40–200 Hz. All pointwise AUROC interaction and paired-change interval endpoints stayed inside the approximate 1% margin. These results do not establish equivalence; six of 90 paired SNR-change intervals and nine of 135 low-pass paired-change intervals excluded zero without multiplicity adjustment. They remain conditional on this model, cohort, 8-bit ±5 mV ADC, and the reused NSTDB recordings.
 
-The ADC range sweep found paired-change intervals within the approximate margin through ±10 mV. At ±20 and ±40 mV, 43 of 45 intervals at each range were not contained in the margin despite zero clipping. The added-noise stress test kept every interval within the margin, but its single Gaussian realization does not represent component noise; 18 paired intervals excluded zero without multiplicity adjustment. The ResNet and DSP family comparison averaged to −0.059 pp, and all 15 intervals included zero, though one extended slightly beyond the lower margin. These comparisons remain conditional on the selected signal models, fixed classifiers, and test fold.
+The ADC range sweep found paired-change intervals within the approximate margin through ±10 mV. At ±20 and ±40 mV, 43 of 45 intervals at each range were not contained in the margin despite zero clipping. The added-noise stress test kept every interval within the margin, but its single Gaussian realization does not represent component noise; 18 paired intervals excluded zero without multiplicity adjustment. The ResNet-minus-DSP comparison averaged −0.059 pp in the original analysis. The shared-draw reanalysis gave DSP-minus-ResNet +0.059 pp (−0.316 to +0.415); all 15 individual intervals included zero. These comparisons remain conditional on the selected signal models, fixed classifiers, and test fold.
 
 At exact 50 and 60 Hz tones, the fixed post-ADC notch and 80 dB CMRR upgrade produced AUROC differences inside the project's 1% engineering margin. The 1 Hz offset follow-up found lower scores for the fixed notch at every tested detuned frequency and seed. This suggests sensitivity to frequency setting in this synthetic Q=30 case. It does not test frequency tracking, realistic mains drift, or effects on diagnostic waveform features. The comparison also lacks the hardware and processor costs needed to answer which choice is cheaper overall.
 
@@ -373,7 +390,7 @@ This study has several limits that affect how far the conclusions can be general
 
 **Data availability:** PTB-XL v1.0.3, the ECG Arrhythmia/Ningbo dataset, and MIT-BIH NSTDB are available through PhysioNet under their dataset terms [2, 3, 5]. This study does not redistribute source recordings.
 
-**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). Results from merged experiment PRs #20, #24, #25, #26, #27, and #28 are in the current main branch. Open experiment PRs #30, #32–#39, and #41–#44 still need review, merge, and freeze before a submission release. A versioned archival release and permanent code DOI have not yet been created.
+**Code availability:** Analysis scripts, configurations, run notes, and result summaries are maintained in the [AFE-Autopsy-research repository](https://github.com/eknoorahluwalia1/AFE-Autopsy-research). This integration draft includes the experiment summaries and scripts listed in [the publication checklist](README.md). The underlying experiment PRs still need review and merge, followed by a frozen release. A versioned archival release and permanent code DOI have not yet been created.
 
 **Ethics and consent:** The analysis used existing public datasets and did not recruit participants or collect new signals. The team should confirm any institutional determination and the target venue's required ethics wording before submission.
 
@@ -381,13 +398,13 @@ This study has several limits that affect how far the conclusions can be general
 
 ## References
 
-1. Wagner P, Strodthoff N, Bousseljot RD, et al. PTB-XL, a large publicly available electrocardiography dataset. *Scientific Data*. 2020;7:154. [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6).
+1. Wagner P, Strodthoff N, Bousseljot RD, Kreiseler D, Lunze FI, Samek W, Schaeffter T. PTB-XL, a large publicly available electrocardiography dataset. *Scientific Data*. 2020;7:154. [doi:10.1038/s41597-020-0495-6](https://doi.org/10.1038/s41597-020-0495-6).
 2. Wagner P, Strodthoff N, Bousseljot RD, et al. PTB-XL, a large publicly available electrocardiography dataset, version 1.0.3. PhysioNet. [doi:10.13026/kfzx-aw45](https://doi.org/10.13026/kfzx-aw45).
 3. Moody GB, Muldrow WE, Mark RG. A noise stress test for arrhythmia detectors. *Computers in Cardiology*. 1984;11:381–384. See also the [MIT-BIH Noise Stress Test Database](https://physionet.org/content/nstdb/1.0.0/).
 4. Zheng J, Zhang J, Danioko S, Yao H, Guo H, Rakovski C. A 12-lead electrocardiogram database for arrhythmia research covering more than 10,000 patients. *Scientific Data*. 2020;7:48. [doi:10.1038/s41597-020-0386-x](https://doi.org/10.1038/s41597-020-0386-x).
 5. Zheng J, Guo H, Chu H. ECG Arrhythmia, version 1.0.0. PhysioNet. [doi:10.13026/wgex-er52](https://doi.org/10.13026/wgex-er52).
 6. Pan J, Tompkins WJ. A real-time QRS detection algorithm. *IEEE Transactions on Biomedical Engineering*. 1985;32(3):230–236. [doi:10.1109/TBME.1985.325532](https://doi.org/10.1109/TBME.1985.325532).
-7. Reyna MA, Kiarashi Y, Elola A, et al. Will Two Do? Varying Dimensions in Electrocardiography: The PhysioNet/Computing in Cardiology Challenge 2021. *Computing in Cardiology*. 2021;48. [doi:10.22489/CinC.2021.134](https://doi.org/10.22489/CinC.2021.134).
+7. Reyna MA, Sadr N, Perez Alday EA, et al. Will Two Do? Varying Dimensions in Electrocardiography: The PhysioNet/Computing in Cardiology Challenge 2021. *Computing in Cardiology*. 2021;48. [doi:10.22489/CinC.2021.134](https://doi.org/10.22489/CinC.2021.134).
 8. Freedman C, Hassan SZ, Alvarez M, et al. Sampling frequency has architecture-dependent effects on electrocardiogram deep learning classification: convolutional neural networks are robust, whereas transformers benefit modestly. *Heart Rhythm*. 2026. [doi:10.1016/j.hrthm.2026.07.045](https://doi.org/10.1016/j.hrthm.2026.07.045).
 9. Yanık H. Homeostasis-inspired, quality-adaptive preprocessing for multi-label ECG diagnosis: a pre-registered multi-objective evolutionary study with negative findings and falsifiable design principles. *Biomimetics*. 2026;11(10):744. [doi:10.3390/biomimetics11100744](https://doi.org/10.3390/biomimetics11100744).
 

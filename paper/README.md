@@ -1,19 +1,31 @@
-# Paper draft status
+# Publication draft status
 
-The first manuscript draft is in [manuscript.md](manuscript.md). It is written as a format-independent Markdown draft because the team has not selected a venue.
+The [manuscript](manuscript.md) is an internal, format-independent draft. The
+study models selected ECG acquisition effects. It does not report a built AFE,
+clinical validation, or a measured complete-system cost.
 
-The manuscript is scoped as a simulation study because the project has no physical AFE measurements. It does not claim hardware or clinical performance.
+## Review and release
 
-Before submission, the team still needs to:
+The integration branch collects scripts, aggregate results, figures, and run
+notes from the experiment PRs so the manuscript can be reviewed against one
+tree. The original PRs still need review. The integration PR is a draft and
+does not mean those PRs have been merged.
 
-- Confirm author order, formal names, affiliations, funding, and contribution statements.
-- Choose a venue and apply its format and reporting requirements.
-- Review, merge, and freeze the open experiment PRs, then reconcile the result tables, figures, and run commands against that release. PR #29 is merged, along with PRs #20, #24, #25, #26, #27, and #28.
-- Merge CI workflow PR #45 to enable checks on all base branches. Existing stacked PRs need a head update or reopen event after the workflow reaches main to get a run.
-- Merge independent experiment branches (#30, #32, #33, and #36), then review stacked follow-ups: #32 → #44, #33 → #34 → #35, and #36 → #37 → #38 → #39 → #41 → #42 → #43. PR #44 reanalyzes PR #32 predictions and should be reviewed with that branch. PR #31 is the manuscript draft and should be synced after those results are integrated.
-- Keep the paper explicitly simulation-only unless the project adds a separate hardware study. The current work does not measure system power, area, complete BOM cost, or the simulated analog response on hardware.
-- Review the engineering margin, exploratory multiplicity, mapped Ningbo labels, and hardware-model assumptions with a technical mentor or statistician.
-- Confirm the venue's age/sex reporting requirements. The manuscript reports aggregate PTB-XL demographics and an exploratory age/recorded-sex analysis of one 16-bit CMRR/mismatch contrast. This does not test demographic effect modification, and PTB-XL does not provide gender identity.
-- Create a versioned code/data artifact and permanent repository archive for the submission.
+- Review the independent experiment PRs #30, #32, #33, and #36. Review #44
+  with #32, #34 and #35 with #33, and #37–#39 and #41–#43 with #36.
+- Review the independent Gaussian-field analysis (#46) and the shared classifier
+  bootstrap (#47). The classifier draft includes the earlier experiment stack.
+- Review the CI workflow in #45. Once it is on the default branch, check the
+  actual CI runs for the final integration revision.
+- Freeze the merged code and aggregates, then verify the manuscript and figures
+  against that revision. See [reproduction notes](reproducibility.md).
+- Confirm author names and order, affiliations, funding, conflicts of interest,
+  contributions, and the institution's ethics determination. Select a venue and
+  apply its format and reporting requirements. Create a versioned archive and
+  record its permanent identifier.
+- Ask a technical mentor or statistician to review the engineering margin,
+  exploratory comparisons, label mapping, and signal-chain assumptions.
 
-The draft does not claim clinical validation or identify a cheapest complete AFE. PR #31 remains an internal manuscript draft until the team supplies the author and venue details, the experiment branches are reviewed and frozen, and a versioned archive is prepared.
+PTB-XL provides recorded sex and age at recording, but no gender-identity field.
+The subgroup analysis covers one contrast and does not test effect modification.
+No experiment measures hardware power, area, total cost, or clinical utility.

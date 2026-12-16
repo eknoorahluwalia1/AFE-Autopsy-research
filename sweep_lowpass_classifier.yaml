@@ -1,0 +1,7 @@
+# Fixed clean-trained 500 Hz checkpoints; second-order low-pass only.
+name: lowpass_classifier
+seeds: [0, 1, 2]
+base: baseline_clean
+sweep:
+  afe.lp_cutoff_hz: [40, 60, 80, 100, 150]
+  afe.lp_order: [2]

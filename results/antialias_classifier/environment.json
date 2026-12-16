@@ -1,0 +1,31 @@
+{
+  "phase": "antialias-classifier",
+  "started_at_utc": "2026-12-11T09:19:24.779148+00:00",
+  "namespace": "cms-ml",
+  "pod_name": "afe-antialias-classifier-cthz8",
+  "node_name": "k8s-haosu-03.sdsc.optiputer.net",
+  "gpu_product": "NVIDIA GeForce RTX 2080 Ti",
+  "image": "pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee",
+  "commit": "ecf5ac834abf8def9002fb5a3843e357e9771ea0",
+  "command": [
+    "python",
+    "-u",
+    "-m",
+    "analysis.run_antialias_classifier_sweep",
+    "sweep_antialias_classifier.yaml",
+    "--data-dir",
+    "data/raw/ptbxl/ptb-xl-1.0.3",
+    "--data-cache-500hz",
+    "outputs/ptbxl_cache",
+    "--data-cache-100hz",
+    "outputs/ptbxl_cache_100hz",
+    "--baseline-dir",
+    "outputs/baseline_clean_100hz",
+    "--output-dir",
+    "outputs/antialias_classifier",
+    "--device",
+    "cuda"
+  ],
+  "finished_at_utc": "2026-12-11T09:21:12.754058+00:00",
+  "exit_code": 0
+}
