@@ -15,6 +15,9 @@ spec:
             nodeSelectorTerms:
               - matchExpressions:
                   - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: [ry-gpu-08.sdsc.optiputer.net]
+                  - key: kubernetes.io/hostname
                     operator: In
                     # These hosts have run this project's PVC-backed CPU jobs.
                     values:
