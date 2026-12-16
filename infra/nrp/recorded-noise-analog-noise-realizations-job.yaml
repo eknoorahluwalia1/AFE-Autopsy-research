@@ -80,12 +80,12 @@ spec:
           env:
             - {name: GIT_BRANCH, value: codex/recorded-noise-analog-noise-realizations}
             - {name: GIT_REF, value: aa6ffcea5561ca9cf9e93eef24c7d85a81b4c698}
-            - {name: OMP_NUM_THREADS, value: "2"}
-            - {name: OPENBLAS_NUM_THREADS, value: "2"}
-            - {name: MKL_NUM_THREADS, value: "2"}
+            - {name: OMP_NUM_THREADS, value: "1"}
+            - {name: OPENBLAS_NUM_THREADS, value: "1"}
+            - {name: MKL_NUM_THREADS, value: "1"}
           resources:
-            requests: {cpu: "2", memory: 12Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
-            limits: {cpu: "2", memory: 12Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "1", memory: 8Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            limits: {cpu: "1", memory: 8Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
           volumeMounts:
             - {name: project, mountPath: /data}
       volumes:
