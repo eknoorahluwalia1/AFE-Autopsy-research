@@ -16,9 +16,13 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: In
-                    # These hosts have completed GPU jobs on this project's PVC.
+                    # These hosts have run GPU jobs with this project's PVC mounted.
                     values:
+                      - hcc-nrp-shor-c5825.unl.edu
+                      - hcc-nrp-shor-c5905.unl.edu
+                      - hcc-nrp-shor-c6029.unl.edu
                       - gpu-06.nrp.mghpcc.org
+                      - gpu-16.nrp.mghpcc.org
                       - rci-tide-gpu-01.sdsu.edu
                       - rci-tide-gpu-04.sdsu.edu
                       - ry-gpu-02.sdsc.optiputer.net
