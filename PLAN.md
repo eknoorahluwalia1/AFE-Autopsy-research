@@ -179,7 +179,8 @@ The planned experiments and simulator checks above, including follow-ups
 in PRs #30, #32–#39, and #41–#44, have been run. Results from PRs #20 and
 #24–#29 are on main. The open experiment PRs #30, #32–#39, and #41–#44 still
 need review and merge, followed by a frozen integration rerun. Merge CI workflow
-PR #45 before the stacked follow-ups so those branches receive checks. Manuscript
+PR #45 to enable checks on all base branches. Existing stacked PRs need a head
+update or a reopen event after #45 merges before they receive a run. Manuscript
 PR #31 keeps the study simulation-only. Author names/order, affiliations,
 funding/contribution statements, venue, and a versioned archive are still needed
 before submission.
