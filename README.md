@@ -598,7 +598,7 @@ formal equivalence test. Six paired-change intervals excluded zero without
 multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
 maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
 run adds no analog noise; ADC-range and added-input-noise follow-ups are
-described below. Classifier families remain open for now. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+described below. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
 [aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
 [figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
 
@@ -725,3 +725,13 @@ confidence intervals. The [aggregate patient-bootstrap results](analysis/recorde
 [run note](notes/runs/2026-12-10-recorded-noise-robustness.md), and
 [vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
 the method and limits.
+
+## Recorded noise across classifier families
+
+The DSP-minus-ResNet interaction averaged +0.059 pp, with a 95% patient
+interval of −0.316 to +0.415 pp. All 90 interaction point estimates matched
+the earlier comparison to numerical precision. The models and noise recordings
+were fixed, so this does not establish equivalence across families or sessions.
+See the [shared-bootstrap run note](notes/runs/2026-12-16-recorded-noise-classifier-family-results.md),
+[aggregate](analysis/recorded_noise_classifier_family_shared_bootstrap.json),
+and [figure](figures/recorded_noise_classifier_family_shared.pdf).

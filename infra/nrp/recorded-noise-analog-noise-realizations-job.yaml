@@ -1,0 +1,92 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: afe-noise-realizations-20261215
+  namespace: cms-ml
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    # These hosts have run this project's PVC-backed CPU jobs.
+                    values:
+                      - k8s-haosu-07.sdsc.optiputer.net
+                      - rci-nrp-cpu-03.sdsu.edu
+      containers:
+        - name: evaluator
+          image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              set -o pipefail
+              if ! command -v git >/dev/null 2>&1; then
+                apt-get update -qq
+                apt-get install -y -qq git
+              fi
+              git --version
+              repo_root=/experiment/repo
+              git clone -q --depth 10 --single-branch \
+                --branch "$GIT_BRANCH" \
+                https://github.com/therealkingcob/AFE-Autopsy-research.git \
+                "$repo_root"
+              git -C "$repo_root" checkout --detach "$GIT_REF"
+              actual_ref=$(git -C "$repo_root" rev-parse HEAD)
+              test "$actual_ref" = "$GIT_REF"
+              python -m pip install -q -r "$repo_root/infra/nrp/requirements.txt"
+
+              cd /data/AFE-Autopsy-research
+              reference_root=outputs/recorded_noise_afe_adc_input_analog_noise_20261213
+              output_root=outputs/recorded_noise_afe_adc_input_analog_noise_realizations_20261215
+              test ! -e "$output_root"
+              test -s "$reference_root/per_noise/0uv/results.json"
+              for seed in 0 1 2; do
+                test -s "outputs/baseline_clean/seed_${seed}/best.pt"
+                test -s "$reference_root/predictions/0uv/clean/seed_${seed}_raw.npz"
+                test -s "$reference_root/predictions/0uv/clean/seed_${seed}_chain.npz"
+              done
+              for assignment in 20261209 20261210 20261211 20261212 20261213; do
+                for source in bw em ma; do
+                  for seed in 0 1 2; do
+                    test -s "$reference_root/predictions/0uv/assignment_${assignment}/seed_${seed}_${source}_raw.npz"
+                    test -s "$reference_root/predictions/0uv/assignment_${assignment}/seed_${seed}_${source}_chain.npz"
+                  done
+                done
+              done
+              for source in bw em ma; do
+                test -s "/data/recorded-noise-classifier/nstdb/${source}.hea"
+                test -s "/data/recorded-noise-classifier/nstdb/${source}.dat"
+              done
+              export PYTHONPATH="$repo_root/analysis:$repo_root:/data/AFE-Autopsy-research"
+              python -u "$repo_root/analysis/compare_recorded_noise_afe_analog_noise_realizations.py" \
+                --ptbxl data/raw/ptbxl/ptb-xl-1.0.3 \
+                --nstdb /data/recorded-noise-classifier/nstdb \
+                --baseline-dir outputs/baseline_clean \
+                --reference-results "$reference_root/per_noise/0uv/results.json" \
+                --reference-predictions-dir "$reference_root/predictions" \
+                --predictions-dir "$output_root/predictions" \
+                --output "$output_root/results.json" \
+                --noise-seeds 20261215 20261216 20261217 20261218 20261219 \
+                --replicates 5000 --bootstrap-seed 20261220 \
+                --device cpu --batch-size 64
+          env:
+            - {name: GIT_BRANCH, value: codex/recorded-noise-analog-noise-realizations}
+            - {name: GIT_REF, value: aa6ffcea5561ca9cf9e93eef24c7d85a81b4c698}
+            - {name: OMP_NUM_THREADS, value: "4"}
+            - {name: OPENBLAS_NUM_THREADS, value: "4"}
+            - {name: MKL_NUM_THREADS, value: "4"}
+          resources:
+            requests: {cpu: "4", memory: 12Gi, ephemeral-storage: 12Gi}
+            limits: {cpu: "4", memory: 12Gi, ephemeral-storage: 12Gi}
+          volumeMounts:
+            - {name: project, mountPath: /data}
+      volumes:
+        - name: project
+          persistentVolumeClaim: {claimName: afe-autopsy-data}
