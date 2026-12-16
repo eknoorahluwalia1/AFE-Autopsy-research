@@ -16,16 +16,10 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: In
-                    # These hosts have run GPU jobs with this project's PVC mounted.
+                    # These hosts have run this project's PVC-backed CPU jobs.
                     values:
-                      - hcc-nrp-shor-c5825.unl.edu
-                      - hcc-nrp-shor-c5905.unl.edu
-                      - hcc-nrp-shor-c6029.unl.edu
-                      - gpu-06.nrp.mghpcc.org
-                      - gpu-16.nrp.mghpcc.org
-                      - rci-tide-gpu-01.sdsu.edu
-                      - rci-tide-gpu-04.sdsu.edu
-                      - ry-gpu-02.sdsc.optiputer.net
+                      - k8s-haosu-07.sdsc.optiputer.net
+                      - rci-nrp-cpu-03.sdsu.edu
       containers:
         - name: evaluator
           image: pytorch/pytorch@sha256:77f17f843507062875ce8be2a6f76aa6aa3df7f9ef1e31d9d7432f4b0f563dee
@@ -76,16 +70,16 @@ spec:
                 --output "$output_root/results.json" \
                 --noise-seeds 20261215 20261216 20261217 20261218 20261219 \
                 --replicates 5000 --bootstrap-seed 20261220 \
-                --device cuda --batch-size 64
+                --device cpu --batch-size 64
           env:
             - {name: GIT_BRANCH, value: codex/recorded-noise-analog-noise-realizations}
             - {name: GIT_REF, value: aa6ffcea5561ca9cf9e93eef24c7d85a81b4c698}
-            - {name: OMP_NUM_THREADS, value: "1"}
-            - {name: OPENBLAS_NUM_THREADS, value: "1"}
-            - {name: MKL_NUM_THREADS, value: "1"}
+            - {name: OMP_NUM_THREADS, value: "4"}
+            - {name: OPENBLAS_NUM_THREADS, value: "4"}
+            - {name: MKL_NUM_THREADS, value: "4"}
           resources:
-            requests: {cpu: "1", memory: 8Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
-            limits: {cpu: "1", memory: 8Gi, ephemeral-storage: 12Gi, nvidia.com/gpu: "1"}
+            requests: {cpu: "4", memory: 12Gi, ephemeral-storage: 12Gi}
+            limits: {cpu: "4", memory: 12Gi, ephemeral-storage: 12Gi}
           volumeMounts:
             - {name: project, mountPath: /data}
       volumes:
