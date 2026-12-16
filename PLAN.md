@@ -228,12 +228,12 @@ a complete bill of materials and measured board-level power remain open.
 
 The planned experiments and simulator checks above, including follow-ups
 in PRs #30, #32–#39, #41–#44, #46 and #47, have been run. Results from PRs #20 and
-#24–#29 are on main. The open experiment PRs #30, #32–#39, and #41–#44 still
-need review and merge, followed by a frozen integration rerun. Merge CI workflow
-PR #45 to enable checks on all base branches. Existing stacked PRs need a head
-update or a reopen event after #45 merges before they receive a run. Manuscript
-PR #31 keeps the study simulation-only. Author names/order, affiliations,
-funding/contribution statements, venue, and a versioned archive are still needed
+#24–#29 are on main. Draft integration PR #48 collects the open experiment
+PRs, including #46 and #47, and the CI workflow from #45. Review the integrated
+results and manuscript before merging. The integration's hosted CI passed
+lint, the unit suite, and the publication artifact audit. The manuscript
+remains simulation-only. Author names and affiliations, funding and
+contribution statements, venue, and a versioned archive are still needed
 before submission.
 
 ## Follow-up experiments
@@ -249,7 +249,9 @@ The following analyses were completed after the numbered experiments above:
   added ADC-input noise, and classifier-family follow-ups (PRs #36–#39 and
   #41–#43).
 - Age-at-recording and recorded-sex sensitivity of the CMRR/mismatch contrast
-  (PR #44). The shared classifier bootstrap and independent Gaussian field follow-ups are complete (PRs #47 and #46). See the [field results](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md).
+  (PR #44). The shared classifier bootstrap and independent Gaussian field
+  follow-ups are complete (PRs #47 and #46). See the
+  [field results](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md).
 
 Results and study-specific limits are summarized in
 [the manuscript draft](paper/manuscript.md).
