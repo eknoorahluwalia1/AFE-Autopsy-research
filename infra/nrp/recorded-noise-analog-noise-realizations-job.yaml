@@ -27,6 +27,11 @@ spec:
           args:
             - |
               set -o pipefail
+              if ! command -v git >/dev/null 2>&1; then
+                apt-get update -qq
+                apt-get install -y -qq git
+              fi
+              git --version
               repo_root=/experiment/repo
               git clone -q --depth 10 --single-branch \
                 --branch "$GIT_BRANCH" \
