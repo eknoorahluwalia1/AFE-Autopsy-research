@@ -491,6 +491,178 @@ filters, cohorts, or classifier families. See the [run note](notes/runs/2026-12-
 [aggregate JSON](analysis/recorded_noise_adc_interaction.json), and
 [patient-interval figure](figures/recorded_noise_adc_interaction.png).
 
+## Recorded noise × nominal AFE chain interaction
+
+The follow-up adds a nominal filter chain before the 8-bit ±5 mV ADC. It uses
+lead II at 500 Hz, PTB-XL fold 10 (2,158 records from 1,877 patients), three
+fixed clean-trained models, three NSTDB noise sources, five window assignments,
+and a pooled 12 dB SNR. The chain uses a 0.05 Hz first-order high-pass and a
+150 Hz second-order low-pass on a 1 kHz analog grid, then samples back to 500 Hz.
+The ADC step is 39.0625 µV, and no samples clipped.
+
+Across the 45 source × assignment × model-seed comparisons, the paired
+macro-AUROC interaction averaged +0.056 pp and ranged from −0.048 to +0.193 pp.
+One patient-cluster 95% interval excluded zero. All 45 intervals stayed inside
+the ±0.853 pp band, equal to 1% of mean clean AUROC. Two macro-F1 intervals
+excluded zero; the pointwise intervals have no multiplicity adjustment.
+
+| Noise source | Mean interaction (pp) | Point range (pp) | AUROC intervals excluding zero |
+|---|---:|---:|---:|
+| Baseline wander | +0.061 | −0.048 to +0.193 | 1/15 |
+| Electrode motion | +0.067 | −0.035 to +0.125 | 0/15 |
+| Muscle artifact | +0.039 | −0.030 to +0.178 | 0/15 |
+
+This result is conditional on one filter pair, ADC range, SNR, cohort, and lead.
+The five assignments reuse the same NSTDB recordings. It does not measure
+recording-session variation or hardware power, area, and full-system cost. See
+the [run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_adc_interaction.json), and
+[patient-interval figure](figures/recorded_noise_afe_adc_interaction.png) ([PDF](figures/recorded_noise_afe_adc_interaction.pdf)).
+
+![Recorded-noise interaction with the nominal AFE filter and ADC chain](figures/recorded_noise_afe_adc_interaction.png)
+
+## Recorded noise × AFE high-pass cutoff sensitivity
+
+The follow-up compares high-pass cutoffs of 0.5, 0.67, and 1.0 Hz with the
+0.05 Hz nominal run as a paired reference. It keeps the same PTB-XL fold-10
+patients, three NSTDB sources, five window assignments, three clean-trained
+model seeds, 12 dB pooled SNR, 150 Hz low-pass, and 8-bit ±5 mV ADC. The
+nominal estimates and patient-bootstrap intervals reproduced the earlier
+filter/ADC run across all 45 conditions.
+
+| High-pass cutoff (Hz) | Mean interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 0.05 Hz (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 0.05 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 0.5 | −0.002 | −0.335 to +0.251 | 5/45 | −0.058 | 7/45 |
+| 0.67 | +0.113 | −0.260 to +0.442 | 9/45 | +0.057 | 2/45 |
+| 1.0 | −0.030 | −0.393 to +0.201 | 5/45 | −0.086 | 5/45 |
+
+All interaction and paired-change interval endpoints remained inside the
+approximate ±0.853 pp relative 1% margin. Fourteen of 135 paired-change
+intervals excluded zero without multiplicity adjustment, so this is not a
+formal equivalence result. The assignments reuse the same NSTDB recordings,
+and the findings do not cover other low-pass corners, SNRs, ADC ranges, or
+added analog noise. The largest pooled SNR deviation was 4.63 × 10⁻⁷ dB, and
+no samples clipped. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_filter_cutoff_interaction.json),
+and [figure](figures/recorded_noise_afe_filter_cutoff_interaction.png) ([PDF](figures/recorded_noise_afe_filter_cutoff_interaction.pdf)).
+
+![Paired recorded-noise AFE interaction across high-pass cutoffs](figures/recorded_noise_afe_filter_cutoff_interaction.png)
+
+## Recorded noise × AFE low-pass cutoff sensitivity
+
+This follow-up compares 40, 100, and 200 Hz second-order low-pass cutoffs with
+the 150 Hz condition as a paired reference. It keeps the high-pass at 0.05 Hz,
+the 8-bit ±5 mV ADC, the pooled 12 dB SNR, and the same PTB-XL fold-10 patients,
+NSTDB sources, window assignments, and clean-trained model seeds. The nominal
+150 Hz AUROC and macro-F1 estimates and patient-bootstrap intervals matched the
+previous filter/ADC run across all 45 conditions.
+
+| Low-pass cutoff (Hz) | Mean interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 150 Hz (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 40 | −0.004 | −0.162 to +0.194 | 1/45 | −0.059 | 3/45 |
+| 100 | +0.083 | −0.058 to +0.241 | 4/45 | +0.028 | 4/45 |
+| 150 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 200 | +0.032 | −0.174 to +0.200 | 1/45 | −0.024 | 2/45 |
+
+All AUROC interaction and paired-change interval endpoints stayed within the
+±0.853 pp relative 1% margin. This is not a formal equivalence test. Seven of
+180 interaction intervals and nine of 135 nonnominal paired-change intervals
+excluded zero without multiplicity adjustment. The assignments reuse the same
+NSTDB recordings. The maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no
+samples clipped. This run added no analog noise. It does not cover other SNRs,
+ADC ranges, cohorts, or classifier families. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_lowpass_cutoff_interaction.json),
+and [figure](figures/recorded_noise_afe_lowpass_cutoff_interaction.png) ([PDF](figures/recorded_noise_afe_lowpass_cutoff_interaction.pdf)).
+
+![Paired recorded-noise AFE interaction across low-pass cutoffs](figures/recorded_noise_afe_lowpass_cutoff_interaction.png)
+
+## Recorded noise × AFE-chain SNR sensitivity
+
+This follow-up compares pooled SNRs of 6, 12, and 18 dB with the nominal
+0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ±5 mV ADC fixed. It uses the same
+PTB-XL fold-10 records, three NSTDB sources, five window assignments, and three
+clean-trained model seeds. The 12 dB point estimates and patient-bootstrap
+intervals reproduced the nominal chain run exactly, and the raw predictions
+matched the recorded-noise robustness run.
+
+| Pooled SNR (dB) | Mean AUROC interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 12 dB (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 6 | +0.092 | −0.183 to +0.250 | 3/45 | +0.036 | 3/45 |
+| 12 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 18 | +0.037 | −0.067 to +0.164 | 1/45 | −0.019 | 3/45 |
+
+All 135 AUROC interaction and 90 nonnominal paired-change interval endpoints
+stayed inside the approximate ±0.853 pp relative 1% margin. This is not a
+formal equivalence test. Six paired-change intervals excluded zero without
+multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
+maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
+run adds no analog noise; ADC-range and added-input-noise follow-ups are
+described below. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
+[figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
+
+![Recorded-noise AFE interaction across pooled SNRs](figures/recorded_noise_afe_snr_interaction.png)
+
+## Recorded noise × ADC input-range sensitivity
+
+The nominal filter chain and pooled 12 dB recorded-noise SNR were held fixed
+while the 8-bit ADC half-range varied from ±0.625 to ±40 mV. The ±5 mV
+reference reproduced the preceding interaction exactly. At settings from
+±0.625 through ±10 mV, all paired AUROC-change intervals stayed within the
+approximate ±0.853 pp margin. The mean interaction increased to +0.782 pp at
+±20 mV and +1.021 pp at ±40 mV; 43 of 45 paired intervals at each range were
+not contained within the margin. Neither setting clipped, so the result does
+not appear to come from ADC saturation. Containment is not a formal equivalence
+test, and the intervals are pointwise without multiplicity adjustment.
+
+| ADC half-range (mV) | Mean AUROC interaction (pp) | Mean change vs ±5 mV (pp) | Paired-change intervals excluding zero | Paired-change intervals not contained in ±0.853 pp |
+|---:|---:|---:|---:|---:|
+| 0.625 | −0.002 | −0.058 | 5/45 | 0/45 |
+| 1 | +0.004 | −0.052 | 1/45 | 0/45 |
+| 1.25 | +0.007 | −0.049 | 1/45 | 0/45 |
+| 2 | +0.015 | −0.041 | 1/45 | 0/45 |
+| 2.5 | −0.010 | −0.065 | 1/45 | 0/45 |
+| 5 | +0.056 | +0.000 | 0/45 | 0/45 |
+| 10 | +0.138 | +0.082 | 0/45 | 0/45 |
+| 20 | +0.782 | +0.726 | 36/45 | 43/45 |
+| 40 | +1.021 | +0.966 | 39/45 | 43/45 |
+
+This simulation used PTB-XL fold 10, lead II, three fixed model seeds, and five
+window assignments drawn from the same three NSTDB recordings. It does not
+measure recording-session or hardware variation. See the [run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_adc_range_interaction.json), and
+[figure](figures/recorded_noise_afe_adc_range_interaction.png) ([PDF](figures/recorded_noise_afe_adc_range_interaction.pdf)).
+
+![Recorded-noise AFE interaction across 8-bit ADC input ranges](figures/recorded_noise_afe_adc_range_interaction.png)
+
+## Recorded noise × added ADC-input noise stress test
+
+This follow-up adds zero-mean Gaussian noise immediately before ideal
+quantization at the nominal 8-bit ±5 mV ADC. The tested added-noise levels were
+0, 1, 4, 16, and 64 µV RMS. The 12 dB recorded-noise target is matched before
+this added noise, so total input noise increases at nonzero levels. All paired
+AUROC-change intervals stayed inside the approximate ±0.853 pp margin, though
+18 intervals excluded zero without multiplicity adjustment. This is not a
+formal equivalence test.
+
+| Added input-noise RMS (µV) | Mean AUROC interaction (pp) | Mean change vs 0 µV (pp) | Paired-change intervals excluding zero | Paired-change intervals outside ±0.853 pp |
+|---:|---:|---:|---:|---:|
+| 0 | +0.056 | +0.000 | 0/45 | 0/45 |
+| 1 | +0.052 | −0.004 | 2/45 | 0/45 |
+| 4 | +0.019 | −0.037 | 5/45 | 0/45 |
+| 16 | −0.016 | −0.072 | 3/45 | 0/45 |
+| 64 | +0.128 | +0.072 | 8/45 | 0/45 |
+
+The stress model uses one generated Gaussian-noise realization shared across
+conditions. It does not model component spectra, electrode impedance, current
+noise, thermal noise, amplifier gain, aliasing, or a measured AFE noise floor.
+See the [run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md),
+[aggregate JSON](analysis/recorded_noise_afe_analog_noise.json), and
+[figure](figures/recorded_noise_afe_analog_noise.png) ([PDF](figures/recorded_noise_afe_analog_noise.pdf)).
+
+![Recorded-noise AFE interaction under added ADC-input noise](figures/recorded_noise_afe_analog_noise.png)
+
 ## Low-pass classifier sensitivity
 
 I evaluated the signal chain's second-order Butterworth low-pass stage using the
@@ -526,6 +698,7 @@ response. Per-class AUROC and macro-F1 are in
 
 The runner, bootstrap output, GPU environment, and full command are in the
 [run note](notes/runs/2026-12-11-lowpass-classifier.md).
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
@@ -588,3 +761,21 @@ confidence intervals. The [aggregate patient-bootstrap results](analysis/recorde
 [run note](notes/runs/2026-12-10-recorded-noise-robustness.md), and
 [vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
 the method and limits.
+
+## Independent ADC-input noise fields
+
+At 64 µV RMS, the mean change was +0.0306 pp (95% field t interval −0.0029 to
++0.0641). Each field used the same 45 conditions. The interval describes variation
+over simulated fields. See the
+[run note](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md)
+and [aggregate](analysis/recorded_noise_afe_analog_noise_realizations.json).
+
+## Recorded noise across classifier families
+
+The DSP-minus-ResNet interaction averaged +0.059 pp, with a 95% patient
+interval of −0.316 to +0.415 pp. All 90 interaction point estimates matched
+the earlier comparison to numerical precision. The models and noise recordings
+were fixed, so this does not establish equivalence across families or sessions.
+See the [shared-bootstrap run note](notes/runs/2026-12-16-recorded-noise-classifier-family-results.md),
+[aggregate](analysis/recorded_noise_classifier_family_shared_bootstrap.json),
+and [figure](figures/recorded_noise_classifier_family_shared.pdf).

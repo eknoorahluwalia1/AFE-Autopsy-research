@@ -1,0 +1,33 @@
+{
+  "dataset": "PTB-XL v1.0.3",
+  "fold": 10,
+  "target_superclasses": [
+    "CD",
+    "HYP",
+    "MI",
+    "NORM",
+    "STTC"
+  ],
+  "record_count": 2158,
+  "patient_count": 1877,
+  "age_at_recording_years": {
+    "unshifted_record_count": 2126,
+    "missing_record_count": 0,
+    "privacy_code_300_count": 32,
+    "median_years": 63.0,
+    "q1_years": 50.0,
+    "q3_years": 73.75
+  },
+  "recorded_sex": {
+    "source_field": "sex (0=male, 1=female)",
+    "gender_identity_field_available": false,
+    "record_counts": {
+      "male": 1110,
+      "female": 1048
+    },
+    "patient_counts": {
+      "male": 952,
+      "female": 925
+    }
+  }
+}
