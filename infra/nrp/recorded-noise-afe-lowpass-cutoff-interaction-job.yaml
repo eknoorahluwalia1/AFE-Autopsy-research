@@ -72,4 +72,3 @@ spec:
             items:
               - {key: recorded_noise_afe_lowpass_cutoff_interaction.py, path: recorded_noise_afe_lowpass_cutoff_interaction.py}
               - {key: recorded_noise_afe_adc_interaction.py, path: recorded_noise_afe_adc_interaction.py}
-
