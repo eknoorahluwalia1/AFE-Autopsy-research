@@ -41,6 +41,17 @@ intervals. The reproduction commands in the notes require the saved model and
 prediction inputs from the preceding runs. NRP job manifests document the
 cluster environment and pinned code revisions used for the reported runs.
 
+To render the internal PDF with an installed Google Chrome:
+
+```powershell
+pip install -r paper/requirements-render.txt
+python -m analysis.render_manuscript
+```
+
+The renderer uses the Markdown source and local figures, preferring the vector PDF when available. Change `--ref` when
+rendering a different branch or release. The PDF is for internal review; apply
+the selected venue's template before submission.
+
 The publication audit checks local manuscript links and selected classifier
 numbers against the committed aggregates. It does not rerun inference or
 replace review of the scientific claims.

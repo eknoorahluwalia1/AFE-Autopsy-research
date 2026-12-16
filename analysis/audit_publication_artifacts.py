@@ -35,14 +35,17 @@ def main() -> None:
     if not all(f"{v:+.3f}".replace("-", "−") in text for v in (point, low, high)):
         raise ValueError("classifier summary differs from manuscript")
     reconciliation = json.loads(
-        (root / "analysis/recorded_noise_classifier_family_reconciliation.json").read_text(encoding="utf-8")
+        (root / "analysis/recorded_noise_classifier_family_reconciliation.json").read_text(
+            encoding="utf-8"
+        )
     )
     normalized = aggregate.read_text(encoding="utf-8").encode("utf-8")
     if hashlib.sha256(normalized).hexdigest() != reconciliation["current_sha256"]:
         raise ValueError("classifier aggregate hash differs from reconciliation")
     if reconciliation["comparison_count"] != 90 or reconciliation["max_absolute_error_pp"] > 1e-7:
         raise ValueError("classifier point reconciliation failed")
-    print(f"Manuscript links: {len(links)} checked; classifier grid and 90 reconciled estimates agree.")
+    print(f"Manuscript links: {len(links)} checked; "
+          "classifier grid and 90 reconciled estimates agree.")
 
 
 if __name__ == "__main__":

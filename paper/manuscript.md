@@ -1,6 +1,7 @@
 # Simulation-Based Robustness of an ECG Acquisition Front End for a Fixed Classifier
 
 **Authors and affiliations:** To be confirmed by the project team
+
 **Manuscript status:** Internal submission draft. No journal or conference format has been selected.
 
 ## Abstract
@@ -50,7 +51,7 @@ Most robustness sweeps evaluated the matching clean-trained checkpoint on corrup
 The configurable signal chain models selected acquisition effects in software. Unless specified otherwise, classifiers were fixed and received one lead. The following experiments are reported:
 
 - **High-pass filtering:** fixed-model evaluations used cutoffs of 0.05, 0.5, 0.67, and 1.0 Hz. The 1.0 Hz recovery and denoiser pilots used the project's first-order high-pass condition.
-- **CMRR and electrode mismatch:** a 100 mV, 60 Hz common-mode sinusoid was passed through a simplified electrode divider and amplifier model. The grid used CMRR values of 60, 80, 100, and 120 dB; one electrode impedance was fixed at 1 kΩ and the other at 1, 10, or 100 kΩ. The resulting maximum mismatch was 99 kΩ. The original classifier test used a 16-bit ADC. A follow-up trained three fresh clean 500 Hz baselines and evaluated 6-, 8-, and 16-bit ADCs across this same grid, with no additional amplifier noise or analog filtering. Its primary contrast compared the 8-bit versus 16-bit AUROC difference at 60 dB/100 kΩ with that at 120 dB/1 kΩ.
+- **CMRR and electrode mismatch:** a 100 mV, 60 Hz common-mode sinusoid was passed through a simplified electrode divider and amplifier model. The grid used CMRR values of 60, 80, 100, and 120 dB; one electrode impedance was fixed at 1 kΩ and the other at 1, 10, or 100 kΩ. The resulting maximum mismatch was 99 kΩ. The original classifier test used a 16-bit ADC. A follow-up trained three fresh clean 500 Hz baselines and evaluated 6-, 8-, and 16-bit ADCs across this same grid, with no additional amplifier noise or analog filtering. Its primary contrast compared the 8-bit versus 16-bit AUROC difference at 60 dB with Zb=100 kΩ and Za=1 kΩ with that at 120 dB with both electrodes at 1 kΩ.
 - **Analog versus digital mains-noise handling:** under simulated 100 mV common-mode tones at 49, 50, 51, 59, 60, or 61 Hz and 99 kΩ electrode mismatch, a fixed clean-trained classifier was evaluated with 60 dB CMRR and no notch, with a causal second-order post-ADC IIR notch (Q=30) centered at nominal 50 or 60 Hz, and with 80 dB analog CMRR. The ADC was fixed at 8 bits over ±5 mV. The notch started from zero state for each 10-second record. This tests exact-tone and synthetic 1 Hz offset conditions; it does not estimate implementation cost or energy.
 - **Standalone notch effects on recorded references:** the same 500 Hz fold-10 lead-II records were quantized to 8 bits over ±5 mV, then evaluated with no notch or a causal second-order 50 or 60 Hz IIR notch (Q=30). No synthetic mains tone was added. Because the source recordings are not certified mains-free, this estimates the combined response to any recorded interference and ECG content near the notch frequency.
 - **ADC resolution:** uniform quantizers used 6, 8, 10, 12, or 16 bits with an input-referred range of ±5 mV. Separate 100 and 500 Hz models were used. A follow-up tested 7 bits. ADC cost analysis used bit rate and a conversion-energy index; the index assumes conversion energy doubles per added bit and is not a measured power result.
@@ -80,7 +81,7 @@ The reported 95% intervals are pointwise. No adjustment was made for the number 
 
 At 500 Hz, the clean ResNet achieved mean fold-10 macro AUROC 0.8533 (seed SD 0.0007) and macro F1 0.6309 (SD 0.0051). At 100 Hz, the separately trained clean models achieved macro AUROC 0.8518 (SD 0.0010) and macro F1 0.6236 (SD 0.0024). These standard deviations describe variation across three training seeds on the same test fold.
 
-A deterministic Pan–Tompkins-style feature and logistic-regression baseline scored 0.8009 macro AUROC and 0.5802 macro F1 on the same 500 Hz fold. This is a benchmark comparison, not evidence that the ResNet is preferable for every device or task.
+A deterministic Pan–Tompkins-style [6] feature and logistic-regression baseline scored 0.8009 macro AUROC and 0.5802 macro F1 on the same 500 Hz fold. This is a benchmark comparison, not evidence that the ResNet is preferable for every device or task.
 
 ![Fold-10 macro AUROC, macro F1, and per-class AUROC for the clean ResNet baselines and DSP comparison.](../figures/ptbxl_fold10_baseline_comparison.png)
 
@@ -106,7 +107,7 @@ At 60 dB CMRR and 99 kΩ mismatch, the modeled 100 mV common-mode condition redu
 
 *Figure 4. Each panel shows one fixed model seed; points and intervals are conditional on the simulated 100 mV common-mode input and the patient bootstrap.*
 
-A follow-up evaluated 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch grid using three fresh clean 500 Hz baselines. Their fold-10 macro AUROC averaged 0.85336 (SD 0.00049) and macro F1 averaged 0.63061 (SD 0.00190) across model seeds. The primary difference-in-differences compared the 8-bit minus 16-bit AUROC gap at 60 dB CMRR/100 kΩ mismatch with the same gap at 120 dB/1 kΩ.
+A follow-up evaluated 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch grid using three fresh clean 500 Hz baselines. Their fold-10 macro AUROC averaged 0.85336 (SD 0.00049) and macro F1 averaged 0.63061 (SD 0.00190) across model seeds. The primary difference-in-differences compared the 8-bit minus 16-bit AUROC gap at 60 dB CMRR and Zb=100 kΩ with the same gap at 120 dB and Zb=1 kΩ; Za was 1 kΩ in both cases.
 
 | Model seed | Primary 8-vs-16 difference-in-differences, pp (95% CI) | Exploratory 6-vs-16 difference-in-differences, pp (95% CI) |
 |---:|---:|---:|
@@ -320,7 +321,7 @@ The mean ResNet-minus-DSP difference across the 15 comparisons was −0.059 pp, 
 
 ### 3.16. Age and recorded-sex sensitivity of the CMRR/mismatch contrast
 
-This post hoc analysis compared the severe 16-bit condition (60 dB CMRR and 100 kΩ electrode mismatch) with the 16-bit reference (120 dB and 1 kΩ) within age-at-recording and recorded-sex groups. Both conditions used a 100 mV, 60 Hz common-mode input and a ±5 mV ADC range.
+This post hoc analysis compared the severe 16-bit condition (60 dB CMRR, Zb=100 kΩ, Za=1 kΩ) with the 16-bit reference (120 dB, both electrodes 1 kΩ) within age-at-recording and recorded-sex groups. Both conditions used a 100 mV, 60 Hz common-mode input and a ±5 mV ADC range.
 
 Age groups were assigned per ECG record as under 50, 50–64, and 65 years or older. The PTB-XL age=300 privacy code was assigned to the 65+ band. The same patient-cluster resamples were paired across the two conditions and three fixed model seeds within each group; the seed-specific AUROC differences were averaged within each bootstrap draw.
 
