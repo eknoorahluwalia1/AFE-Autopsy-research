@@ -95,6 +95,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
 
+   A follow-up tested 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch
+   grid using three fresh clean 500 Hz baselines. The primary 8-vs-16-bit
+   difference-in-differences intervals included zero for all three seeds, so
+   this run did not detect an interaction. The positive 6-vs-16-bit result is
+   exploratory and unadjusted. The run note, results, and figure are in
+   [draft PR #32](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/32).
+
 8. High-pass cutoff sensitivity (H2): the fixed clean-trained models were
    evaluated at 0.05, 0.5, 0.67, and 1.0 Hz on official fold 10, then compared
    using 10,000 paired patient-cluster bootstrap resamples. Mean macro-AUROC
@@ -168,6 +175,34 @@ a complete bill of materials and measured board-level power remain open.
   and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
+The planned experiments and simulator checks above, including follow-ups
+in PRs #30, #32–#39, and #41–#44, have been run. Results from PRs #20 and
+#24–#29 are on main. The open experiment PRs #30, #32–#39, and #41–#44 still
+need review and merge, followed by a frozen integration rerun. Merge CI workflow
+PR #45 to enable checks on all base branches. Existing stacked PRs need a head
+update or a reopen event after #45 merges before they receive a run. Manuscript
+PR #31 keeps the study simulation-only. Author names/order, affiliations,
+funding/contribution statements, venue, and a versioned archive are still needed
+before submission.
+
+## Follow-up experiments
+
+The following analyses were completed after the numbered experiments above:
+
+- Anti-alias filtering before 500-to-100 Hz decimation with a synthetic 60 Hz
+  residual tone (PR #30).
+- CMRR × electrode-mismatch × ADC-resolution interaction (PR #32).
+- Analog CMRR versus digital notch, notch-frequency sensitivity, and standalone
+  notches on recorded ECG references (PRs #33–#35).
+- Recorded-noise AFE-chain interaction and high-pass, low-pass, SNR, ADC-range,
+  added ADC-input noise, and classifier-family follow-ups (PRs #36–#39 and
+  #41–#43).
+- Age-at-recording and recorded-sex sensitivity of the CMRR/mismatch contrast
+  (PR #44).
+
+Results and study-specific limits are summarized in
+[the manuscript draft](paper/manuscript.md).
+
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
@@ -196,7 +231,9 @@ table and limitations are in the
 and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
 
 The assignment spread comes from five permutations of the same three NSTDB
-recordings. It does not measure session-to-session variation. The experiment
-also adds noise before the AFE filters and ADC, so those interactions remain
-open. The component cost comparison remains a dated parts shortlist rather
-than measured power, area, or complete system cost.
+recordings. It does not measure session-to-session variation. Later follow-ups
+tested the recorded-noise AFE-chain interaction and its filter-cutoff and SNR
+sensitivity (PRs #36–#39), then ADC range and added ADC-input Gaussian noise
+(PRs #41–#42). These remain simulated stress studies, not measurements of
+component noise or hardware response. The component cost comparison remains a
+dated parts shortlist rather than measured power, area, or complete system cost.
