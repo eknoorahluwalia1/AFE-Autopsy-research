@@ -9,7 +9,7 @@ Before submission, the team still needs to:
 - Confirm author order, formal names, affiliations, funding, and contribution statements.
 - Choose a venue and apply its format and reporting requirements.
 - Review, merge, and freeze the open experiment PRs, then reconcile the result tables, figures, and run commands against that release. PR #29 is merged, along with PRs #20, #24, #25, #26, #27, and #28.
-- Merge CI workflow PR #45 so stacked follow-ups receive the existing lint and test checks.
+- Merge CI workflow PR #45 to enable checks on all base branches. Existing stacked PRs need a head update or reopen event after the workflow reaches main to get a run.
 - Merge independent experiment branches (#30, #32, #33, and #36), then review stacked follow-ups: #32 → #44, #33 → #34 → #35, and #36 → #37 → #38 → #39 → #41 → #42 → #43. PR #44 reanalyzes PR #32 predictions and should be reviewed with that branch. PR #31 is the manuscript draft and should be synced after those results are integrated.
 - Keep the paper explicitly simulation-only unless the project adds a separate hardware study. The current work does not measure system power, area, complete BOM cost, or the simulated analog response on hardware.
 - Review the engineering margin, exploratory multiplicity, mapped Ningbo labels, and hardware-model assumptions with a technical mentor or statistician.
