@@ -13,10 +13,10 @@ does not mean those PRs have been merged.
 
 - Review the independent experiment PRs #30, #32, #33, and #36. Review #44
   with #32, #34 and #35 with #33, and #37–#39 and #41–#43 with #36.
-- Review the independent Gaussian-field analysis (#46) and the shared classifier
+- Review the completed independent Gaussian-field analysis (#46) and the shared classifier
   bootstrap (#47). The classifier draft includes the earlier experiment stack.
-- Review the CI workflow in #45. Once it is on the default branch, check the
-  actual CI runs for the final integration revision.
+- The integration includes the stacked PR trigger from #45 and an artifact
+  audit. Check the hosted CI result for the final integration revision.
 - Freeze the merged code and aggregates, then verify the manuscript and figures
   against that revision. See [reproduction notes](reproducibility.md).
 - Confirm author names and order, affiliations, funding, conflicts of interest,

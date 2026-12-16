@@ -227,7 +227,7 @@ a complete bill of materials and measured board-level power remain open.
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
 
 The planned experiments and simulator checks above, including follow-ups
-in PRs #30, #32–#39, and #41–#44, have been run. Results from PRs #20 and
+in PRs #30, #32–#39, #41–#44, #46 and #47, have been run. Results from PRs #20 and
 #24–#29 are on main. The open experiment PRs #30, #32–#39, and #41–#44 still
 need review and merge, followed by a frozen integration rerun. Merge CI workflow
 PR #45 to enable checks on all base branches. Existing stacked PRs need a head
@@ -249,7 +249,7 @@ The following analyses were completed after the numbered experiments above:
   added ADC-input noise, and classifier-family follow-ups (PRs #36–#39 and
   #41–#43).
 - Age-at-recording and recorded-sex sensitivity of the CMRR/mismatch contrast
-  (PR #44).
+  (PR #44). The shared classifier bootstrap and independent Gaussian field follow-ups are complete (PRs #47 and #46). See the [field results](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md).
 
 Results and study-specific limits are summarized in
 [the manuscript draft](paper/manuscript.md).
@@ -286,6 +286,7 @@ recordings. It does not measure session-to-session variation. The filter-plus-
 ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, low-pass
 corners from 40 to 200 Hz, and pooled SNRs from 6 to 18 dB under the stated
 simulated conditions. ADC-range and added-input-noise sweeps are also complete.
-The classifier-family shared-bootstrap follow-up is complete. The component cost comparison
+The classifier-family shared bootstrap and independent-field follow-ups are
+complete. The component cost comparison
 remains a dated parts shortlist rather than measured
 power, area, or complete system cost.

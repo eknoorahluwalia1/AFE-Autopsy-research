@@ -1,4 +1,4 @@
-# Simulation-Based Robustness of an ECG Acquisition Front End for a Fixed Classifier
+# Simulation-Based Robustness of an ECG Acquisition Front End for Fixed Classifiers
 
 **Authors and affiliations:** To be confirmed by the project team
 
@@ -10,7 +10,7 @@
 
 **Approach:** Three ResNet seeds were evaluated on PTB-XL v1.0.3 lead-II fold-10 records (2,158 records; 1,877 patients) using paired patient-cluster bootstrap intervals and an approximate relative 1% AUROC margin. A mapped Ningbo subset reproduced the 8-vs-6-bit margin pattern.
 
-**Main results:** At ±5 mV, 8-bit conversion stayed within the margin at 100 and 500 Hz; 6-bit fell outside it, and 7-bit remained inconclusive. A simulated 60 Hz common-mode input at 60 dB CMRR and 99 kΩ mismatch reduced AUROC by 5.38–6.05 points, but was not consistently worse than 6-bit conversion. Unfiltered 500-to-100 Hz decimation of a synthetic 100 µV, 60 Hz residual reduced AUROC by 3.35–4.73 points; tested causal anti-alias filters improved scores. At 6 dB, electrode-motion noise exceeded the margin across all assignments and seeds; at 18 dB, intervals for all sources stayed within it. A fixed 60 Hz notch with 1 Hz tone detuning scored 2.25–5.01 points below 80 dB analog CMRR. At ±20 and ±40 mV, 43/45 intervals at each ADC range were not contained in the margin; neither range clipped. Added Gaussian input noise stayed within the margin. Across 15 comparisons, DSP-minus-ResNet interaction averaged +0.059 pp (95% patient interval −0.316 to +0.415); all individual intervals included zero.
+**Main results:** At ±5 mV, 8-bit conversion stayed within the margin at 100 and 500 Hz; 6-bit fell outside it, and 7-bit remained inconclusive. A simulated 60 Hz common-mode input at 60 dB CMRR and 99 kΩ mismatch reduced AUROC by 5.38–6.05 points, but was not consistently worse than 6-bit conversion. Unfiltered 500-to-100 Hz decimation of a synthetic 100 µV, 60 Hz residual reduced AUROC by 3.35–4.73 points; tested causal anti-alias filters improved scores. At 6 dB, electrode-motion noise exceeded the margin across all assignments and seeds; at 18 dB, intervals for all sources stayed within it. A fixed 50 or 60 Hz notch with 1 Hz tone detuning scored 2.25–5.01 points below 80 dB analog CMRR. At ±20 and ±40 mV, 43/45 intervals at each ADC range were not contained in the margin; neither range clipped. The original Gaussian input-noise sweep stayed within the margin. Across five independent 64 µV Gaussian fields, the mean interaction change was +0.0306 pp (95% field t interval −0.0029 to +0.0641). Across 15 comparisons, DSP-minus-ResNet interaction averaged +0.059 pp (95% patient interval −0.316 to +0.415); all individual intervals included zero.
 
 **Significance:** These are conditional results from one simulated pipeline. Margin containment is not a formal equivalence test. No hardware performance, clinical validity, or cheapest complete AFE is established.
 
@@ -63,6 +63,7 @@ The configurable signal chain models selected acquisition effects in software. U
 - **Recorded-noise SNR interaction with the nominal chain:** pooled SNRs of 6 and 18 dB were compared with the 12 dB reference using the same 0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ±5 mV ADC. The same PTB-XL records, NSTDB sources and window assignments, and three model seeds were used. There were 45 source × assignment × model-seed contrasts per SNR. Each used 5,000 patient-cluster bootstrap draws, shared across the three SNRs within a contrast. The 12 dB point estimates, intervals, and raw predictions were checked against the nominal-chain and recorded-noise robustness runs.
 - **Recorded-noise ADC half-range sensitivity:** with the nominal filter chain and pooled 12 dB recorded-noise SNR fixed, the 8-bit ADC half-range was set to ±0.625, ±1, ±1.25, ±2, ±2.5, ±5, ±10, ±20, or ±40 mV. The same five NSTDB window assignments and three model seeds were used. Each range interaction was compared with its ±5 mV reference using shared patient-cluster resamples across all ranges.
 - **Added ADC-input-noise stress test:** zero-mean Gaussian noise was added after filtering and 500 Hz resampling, immediately before the nominal 8-bit, ±5 mV quantizer. Tested RMS levels were 0, 1, 4, 16, and 64 µV. The recorded-noise target was matched before this added noise. A single standard-normal sample array per ECG was reused across levels and conditions. This is a simple stress model and not a model of measured component noise.
+- **Independent ADC-input noise fields:** five Gaussian fields at 64 µV RMS were each shared across the 45 source, assignment and model-seed conditions. The 64 µV versus zero-noise change in the recorded-noise-by-AFE interaction was paired within each condition.
 - **Recorded-noise interaction across classifier families:** the three fixed ResNet seeds were compared with the existing deterministic DSP logistic-regression model, selected on fold 9 and frozen for fold 10 (C=0.1, 139 features, threshold 0.5). For each NSTDB source and assignment, the mean ResNet interaction was compared with the DSP interaction using shared patient-cluster resamples.
 - **Downsampling and anti-alias filtering:** 500 Hz signals were reduced to 100 Hz by a factor of five. Raw decimation was compared with causal Butterworth filters at 35 Hz (order 4), 40 Hz (orders 2, 4, and 8), and 45 Hz (order 4). A synthetic 100 µV peak 60 Hz residual was used to test alias sensitivity. The tone is an equivalent input residual for a simulation, not a measured AFE output. Filters used zero initial state, so a record-start transient is part of the tested implementation.
 - **Digital low-pass sensitivity:** a separate sweep applied digital low-pass cutoffs of 40, 60, 80, 100, and 150 Hz while keeping the model input at 500 Hz. This tests classifier sensitivity to filtering; it does not test rejection of aliases during 100 Hz sampling.
@@ -70,6 +71,8 @@ The configurable signal chain models selected acquisition effects in software. U
 ### 2.4. Uncertainty and comparisons
 
 For paired comparisons, the bootstrap resampled patients with replacement and retained all records from each sampled patient. The same records and patient clusters were used for both sides of each contrast. Most follow-up intervals used 10,000 valid bootstrap draws; the PTB-XL recorded-noise × ADC interaction, the nominal filter/ADC interaction, and its SNR follow-up each used 5,000 draws per contrast; the CMRR × mismatch × ADC primary contrast used 4,000 draws per model seed; and the analog CMRR versus digital notch comparisons, including the frequency-sensitivity and standalone-reference follow-ups, used 10,000 draws per seed and contrast. The initial single-assignment recorded-noise run used 2,000 draws. Each high-pass, low-pass, and SNR contrast used 45 source × assignment × model-seed rows. The SNR follow-up reused the same patient resamples across its 6, 12, and 18 dB settings. High-pass cutoff differences from 0.05 Hz used identical patient-cluster draws across all four settings; low-pass comparisons used identical draws across all four settings. These intervals are conditional on each assignment and model seed; the five assignments reuse the same NSTDB recordings and do not provide independent session-level estimates. Seed-specific intervals are reported separately because the three model seeds use the same patients. The seeds are not independent test cohorts.
+
+The independent-field follow-up used 5,000 patient-cluster draws per condition. A separate two-sided Student-t interval with four degrees of freedom summarizes the five equally weighted field means. It describes variation over simulated fields and is separate from patient intervals.
 
 The ADC half-range, added-noise, and classifier-family follow-ups each used 5,000 valid patient-cluster bootstrap draws per contrast. Patient resamples were shared across ADC ranges, noise levels, and classifier conditions within each paired comparison.
 
@@ -353,13 +356,44 @@ All 15 individual AUROC and macro-F1 family difference intervals included zero. 
 
 *Figure 16. Bars show pointwise 95% patient-cluster intervals. The right panel uses paired DSP-minus-ResNet differences. See the [shared-bootstrap run](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/47).*
 
+### 3.18. Independent ADC-input noise realizations
+
+Five independent 64 µV RMS Gaussian fields were evaluated against the same
+zero-added-noise reference. Each field used the same three fixed ResNet seeds,
+three NSTDB sources and five assignments. The change in the recorded-noise-by-AFE
+interaction was computed for each of the 225 conditions. The table averages the
+45 AUROC changes within each field.
+
+| Gaussian seed | Mean AUROC change (pp) |
+|---:|---:|
+| 20261215 | +0.0433 |
+| 20261216 | −0.0022 |
+| 20261217 | +0.0223 |
+| 20261218 | +0.0694 |
+| 20261219 | +0.0202 |
+
+The mean across fields was +0.0306 pp (95% field t interval −0.0029 to +0.0641), with sample SD
+0.0270 pp. The interval has four degrees of
+freedom and measures variation over simulated fields. Separately, 32/225
+pointwise patient intervals excluded zero and 0/225 had endpoints outside
+the approximate ±0.853 pp margin. 26/225 secondary macro-F1 intervals
+excluded zero. These intervals are unadjusted and conditional on the fields,
+models and reused NSTDB recordings.
+
+![Independent Gaussian-field means and conditional patient intervals.](../figures/recorded_noise_analog_noise_realizations.png)
+
+*Figure 17. Panel A shows means of 45 contrasts per field and the across-field
+95% Student-t interval. Panel B shows the range of point estimates and the
+outer endpoints of the 45 conditional patient intervals per field. Dotted lines
+mark the approximate margin. See the [run note](../notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md).*
+
 ## 4. Discussion
 
 The main result is that the classifier did not respond to one generic notion of signal quality. It was relatively insensitive to tested clean-signal ADC quantization down to 8 bits, but it was sensitive to a severe modeled combination of low CMRR and electrode mismatch. It was also sensitive to electrode-motion noise at low SNR, and to a synthetic 60 Hz residual when the 500 Hz signal was decimated without filtering. These findings are conditional on the simulator and this classifier.
 
 Adding the nominal 0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ADC chain produced mean AUROC interactions of +0.092, +0.056, and +0.037 pp at 6, 12, and 18 dB. The high-pass follow-up found small mean paired changes versus nominal (−0.058, +0.057, and −0.086 pp). The low-pass sweep found mean interactions from −0.004 to +0.083 pp across 40–200 Hz. All pointwise AUROC interaction and paired-change interval endpoints stayed inside the approximate 1% margin. These results do not establish equivalence; six of 90 paired SNR-change intervals and nine of 135 low-pass paired-change intervals excluded zero without multiplicity adjustment. They remain conditional on this model, cohort, 8-bit ±5 mV ADC, and the reused NSTDB recordings.
 
-The ADC range sweep found paired-change intervals within the approximate margin through ±10 mV. At ±20 and ±40 mV, 43 of 45 intervals at each range were not contained in the margin despite zero clipping. The added-noise stress test kept every interval within the margin, but its single Gaussian realization does not represent component noise; 18 paired intervals excluded zero without multiplicity adjustment. The ResNet-minus-DSP comparison averaged −0.059 pp in the original analysis. The shared-draw reanalysis gave DSP-minus-ResNet +0.059 pp (−0.316 to +0.415); all 15 individual intervals included zero. These comparisons remain conditional on the selected signal models, fixed classifiers, and test fold.
+The ADC range sweep found paired-change intervals within the approximate margin through ±10 mV. At ±20 and ±40 mV, 43 of 45 intervals at each range were not contained in the margin despite zero clipping. The added-noise stress test kept every interval within the margin, but its single Gaussian realization does not represent component noise; 18 paired intervals excluded zero without multiplicity adjustment. The ResNet-minus-DSP comparison averaged −0.059 pp in the original analysis. The shared-draw reanalysis gave DSP-minus-ResNet +0.059 pp (−0.316 to +0.415); all 15 individual intervals included zero. The independent-field follow-up gave +0.0306 pp (95% field t interval −0.0029 to +0.0641). It used the same cohort and recorded artifacts. These comparisons remain conditional on the selected signal models, fixed classifiers, and test fold.
 
 At exact 50 and 60 Hz tones, the fixed post-ADC notch and 80 dB CMRR upgrade produced AUROC differences inside the project's 1% engineering margin. The 1 Hz offset follow-up found lower scores for the fixed notch at every tested detuned frequency and seed. This suggests sensitivity to frequency setting in this synthetic Q=30 case. It does not test frequency tracking, realistic mains drift, or effects on diagnostic waveform features. The comparison also lacks the hardware and processor costs needed to answer which choice is cheaper overall.
 
@@ -381,7 +415,7 @@ This study has several limits that affect how far the conclusions can be general
 
 1. The principal classifier experiments use one ECG lead, one official PTB-XL test fold, and three model seeds. The patient bootstrap estimates uncertainty over patients represented by that fold, conditional on its model, labels, and input conditions. It does not replace new acquisition sites or test splits. Most experiments were not stratified by age or recorded sex. The exploratory CMRR follow-up includes one severe-versus-reference contrast in six groups, with unadjusted pointwise intervals and no formal subgroup-by-condition test.
 2. The AFE is simulated. The electrode divider, CMRR response, filter behavior, and equivalent residual tone were not validated against built hardware. We did not measure power, area, price for a complete circuit, or performance on a wearable device.
-3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR. The filter/ADC interaction follow-ups covered high-pass cutoffs from 0.05 to 1.0 Hz and low-pass cutoffs from 40 to 200 Hz, with the other filter held at its nominal value. The SNR follow-up used pooled 6, 12, and 18 dB on the nominal chain. The endpoints for these filter-cutoff and SNR sweeps stayed inside the approximate 1% margin, but six of 90 nonnominal SNR-change and nine of 135 low-pass paired-change intervals excluded zero without adjustment. The ADC half-range comparison found 43/45 paired-change intervals outside the margin at each of ±20 and ±40 mV. The added-noise analysis stayed within the margin but used one Gaussian-noise realization, not a measured component-noise model. These intervals are not formal equivalence tests.
+3. The artifact bank contains three NSTDB recordings. Reassigning their windows does not create independent noise recordings. The pooled SNR does not fix every ECG's individual SNR. The filter/ADC interaction follow-ups covered high-pass cutoffs from 0.05 to 1.0 Hz and low-pass cutoffs from 40 to 200 Hz, with the other filter held at its nominal value. The SNR follow-up used pooled 6, 12, and 18 dB on the nominal chain. The endpoints for these filter-cutoff and SNR sweeps stayed inside the approximate 1% margin, but six of 90 nonnominal SNR-change and nine of 135 low-pass paired-change intervals excluded zero without adjustment. The ADC half-range comparison found 43/45 paired-change intervals outside the margin at each of ±20 and ±40 mV. The original added-noise sweep used one Gaussian realization. The follow-up used five independent fields at 64 µV, but these do not model measured component noise or supply independent NSTDB sessions. These intervals are not formal equivalence tests.
 4. Ningbo labels were constructed from public challenge mappings. The models were frozen from PTB-XL, and the retained cohort is an annotated subset rather than an unselected clinical population.
 5. The relative 1% AUROC margin is an engineering rule. It has not been tied to clinical outcomes or a user requirement. Most intervals are pointwise with no correction across the many exploratory contrasts.
 6. The denoiser, 7-bit ADC, and severe CMRR comparisons remain inconclusive or mixed. The primary 8-bit versus 16-bit CMRR interaction intervals include zero; the positive 6-bit interaction is secondary and unadjusted. The study should report these results as such rather than selecting only favorable point estimates.

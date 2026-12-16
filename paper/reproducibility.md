@@ -32,6 +32,7 @@ contain aggregates and hashes rather than patient-level predictions.
 | Recorded noise and ADC | [PTB-XL](../notes/runs/2026-12-10-recorded-noise-adc-interaction.md), [Ningbo](../notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md) |
 | Recorded noise and nominal chain | [Nominal](../notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md), [high-pass](../notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md), [low-pass](../notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md), [SNR](../notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md) |
 | ADC range and added noise | [Range](../notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md), [noise](../notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md) |
+| Independent ADC-input noise fields | [Protocol](../notes/runs/2026-12-15-recorded-noise-analog-noise-realizations-protocol.md), [results](../notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md) |
 | Classifier families | [Original](../notes/runs/2026-12-13-recorded-noise-afe-classifier-families.md), [shared draws](../notes/runs/2026-12-16-recorded-noise-classifier-family-results.md) |
 | Age and recorded sex | [Subgroup analysis](../notes/runs/2026-12-13-cmrr-demographic-robustness.md) |
 
@@ -52,6 +53,8 @@ The renderer uses the Markdown source and local figures, preferring the vector P
 rendering a different branch or release. The PDF is for internal review; apply
 the selected venue's template before submission.
 
-The publication audit checks local manuscript links and selected classifier
-numbers against the committed aggregates. It does not rerun inference or
-replace review of the scientific claims.
+The publication audit checks manuscript links, figure captions, selected study
+numbers, the classifier reconciliation, and the independent-field results against
+committed aggregates. Run `python -m analysis.audit_publication_artifacts` from
+the repository root. It does not rerun inference or replace review of the
+scientific claims.

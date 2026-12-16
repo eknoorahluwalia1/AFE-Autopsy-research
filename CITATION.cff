@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Simulation-Based Robustness of an ECG Acquisition Front End for a Fixed Classifier"
+title: "Simulation-Based Robustness of an ECG Acquisition Front End for Fixed Classifiers"
 type: software
 license: MIT
 authors:
