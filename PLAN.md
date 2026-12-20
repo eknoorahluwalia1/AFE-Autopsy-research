@@ -95,6 +95,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [bootstrap results](analysis/cmrr_mismatch_patient_bootstrap_100mv.json), and
    [figure](figures/ptbxl_cmrr_mismatch_100mv.png).
 
+   A follow-up tested 6-, 8-, and 16-bit ADCs across the same CMRR and mismatch
+   grid using three fresh clean 500 Hz baselines. The primary 8-vs-16-bit
+   difference-in-differences intervals included zero for all three seeds, so
+   this run did not detect an interaction. The positive 6-vs-16-bit result is
+   exploratory and unadjusted. The run note, results, and figure are in
+   [draft PR #32](https://github.com/eknoorahluwalia1/AFE-Autopsy-research/pull/32).
+
 8. High-pass cutoff sensitivity (H2): the fixed clean-trained models were
    evaluated at 0.05, 0.5, 0.67, and 1.0 Hz on official fold 10, then compared
    using 10,000 paired patient-cluster bootstrap resamples. Mean macro-AUROC
@@ -126,11 +133,28 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    AUROC interaction and paired-change interval endpoints stayed within the
    relative 1% margin; the low-pass sweep had nine of 135 nonnominal paired-change
    intervals excluding zero without multiplicity adjustment. These simulated
-   results do not establish hardware or clinical performance. Other SNRs, ADC
-   ranges, added analog noise, and classifier families remain open. See the
+   results do not establish hardware or clinical performance. The nominal chain
+   was tested at pooled SNRs of 6, 12, and 18 dB. All interaction and paired-
+   change AUROC interval endpoints stayed inside the approximate ±0.853 pp
+   relative 1% margin; six nonnominal paired-change intervals excluded zero
+   without multiplicity adjustment. The ADC input-range sweep is complete:
+   ranges through ±10 mV had paired-change intervals inside the approximate
+   ±0.853 pp margin, while 43/45 intervals at each of ±20 and ±40 mV were not
+   contained in it. The added ADC-input-noise stress test is also complete:
+   all paired-change intervals stayed inside the margin, though 18 excluded
+   zero without multiplicity adjustment. It used one simulated Gaussian-noise
+   realization, not a physical component-noise model. The classifier-family
+   comparison was repeated with shared patient draws: 90 interaction estimates
+   matched the earlier run within 2.97 × 10⁻¹⁴ pp. The mean DSP-minus-ResNet
+   interaction was +0.059 pp [−0.316, +0.415]. See the
+   [shared-bootstrap run note](notes/runs/2026-12-16-recorded-noise-classifier-family-results.md).
+   See also the
    [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
    [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
    [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+   [SNR run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+   [ADC-range run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
+   [added-noise run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md),
    and their linked aggregate results and figures.
 
 10. Digital low-pass classifier sensitivity: completed a fixed-model 500 Hz
@@ -144,6 +168,33 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [run note](notes/runs/2026-12-11-lowpass-classifier.md),
    [bootstrap output](analysis/lowpass_classifier_patient_ci.json), and
    [figure](figures/ptbxl_lowpass_classifier.png).
+
+11. Analog versus digital mains-noise handling (accuracy portion of the
+    secondary question): at fixed 100 mV, 60 Hz common-mode input, 99 kΩ
+    electrode mismatch, and 8-bit conversion, compare 60 dB CMRR plus a causal
+    post-ADC 60 Hz notch against 80 dB analog CMRR. The three paired fold-10
+    patient-bootstrap intervals include zero and stay inside the project's 1%
+    relative AUROC margin. This only compares classification on one simulated
+    input; complete circuit cost, board area, power, and digital compute energy
+    were not measured. See the [run note](notes/runs/2026-12-11-cmrr-digital-notch-comparison.md),
+    [aggregate results](results/cmrr_digital_notch_comparison/summary.json), and
+    [figure](figures/cmrr_digital_notch_comparison.pdf).
+    A frequency-sensitivity follow-up tested nominal 50 and 60 Hz notches at
+    the exact tone and at ±1 Hz. The exact-frequency contrasts again stayed
+    within the 1% relative AUROC margin, while all ±1 Hz contrasts fell outside
+    the margin on the negative side. This is a synthetic single-tone stress
+    test with exploratory, unadjusted intervals. It does not show how a real
+    adaptive or tracking filter performs. See the
+    [run note](notes/runs/2026-12-12-cmrr-notch-frequency-sensitivity.md),
+    [aggregate results](results/cmrr_notch_frequency_sensitivity_99k/summary.json),
+    and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
+    A standalone-filter follow-up applies each notch to the same-quantized
+    recorded references without adding a synthetic mains tone. Most
+    seed-specific AUROC intervals include zero, but the PTB-XL references are
+    not certified mains-free, so the run cannot distinguish artifact removal
+    from attenuation of ECG content. See the [run note](notes/runs/2026-12-12-cmrr-notch-reference-filter-effect.md),
+    [aggregate results](results/cmrr_notch_reference_filter_effect/summary.json),
+    and [figure](figures/cmrr_notch_reference_filter_effect.pdf).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
@@ -170,17 +221,27 @@ a complete bill of materials and measured board-level power remain open.
   12 dB noise-by-ADC analysis are complete. The filter-plus-ADC interaction
   was measured at 0.05, 0.5, 0.67, and 1.0 Hz high-pass cutoffs with a fixed
   150 Hz low-pass, and at 40, 100, 150, and 200 Hz low-pass cutoffs with a fixed
-  0.05 Hz high-pass. Both sweeps used an 8-bit ±5 mV ADC. All AUROC interaction
-  and paired-change patient-interval endpoints stayed inside the ±0.853 pp
-  relative 1% margin. Fourteen of 135 high-pass and nine of 135 nonnominal
-  low-pass paired-change intervals excluded zero without multiplicity
-  adjustment. See the
+  0.05 Hz high-pass. The SNR sweep compared 6, 12, and 18 dB on the nominal
+  chain. In those filter-cutoff and SNR sweeps, AUROC interaction and
+  paired-change patient-interval endpoints stayed inside the approximate
+  ±0.853 pp relative 1% margin. Fourteen of 135
+  high-pass, nine of 135 nonnominal low-pass, and six of 90 nonnominal SNR
+  paired-change intervals excluded zero without multiplicity adjustment. See
+  the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
   calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
   the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
   the [nominal filter-plus-ADC note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
   [high-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
-  and [low-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md).
+  [low-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+  and [SNR note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md).
+  A separate ADC half-range sweep found that 43/45 paired-change intervals at
+  each of ±20 and ±40 mV were not contained in the margin. An added ADC-input-
+  noise stress test used 0 to 64 µV RMS of simulated Gaussian noise; all paired-
+  change intervals stayed within the margin, with 18 excluding zero without
+  adjustment. This does not model measured component noise. See the
+  [ADC-range note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md)
+  and [added-noise note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md).
   The interaction was also evaluated on 16,787 mapped Ningbo patients with
   frozen PTB-XL models. Mean AUROC interactions
   ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
@@ -191,6 +252,36 @@ a complete bill of materials and measured board-level power remain open.
   [PTB-XL interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
   and the [Ningbo interaction note](notes/runs/2026-12-10-ningbo-recorded-noise-adc-interaction.md).
   The simulated CMRR and electrode-mismatch classifier stress test is complete.
+
+The planned experiments and simulator checks above, including follow-ups
+in PRs #30, #32–#39, #41–#44, #46 and #47, have been run. Results from PRs #20 and
+#24–#29 are on main. Draft integration PR #48 collects the open experiment
+PRs, including #46 and #47, and the CI workflow from #45. Review the integrated
+results and manuscript before merging. The integration's hosted CI passed
+lint, the unit suite, and the publication artifact audit. The manuscript
+remains simulation-only. Author names and affiliations, funding and
+contribution statements, venue, and a versioned archive are still needed
+before submission.
+
+## Follow-up experiments
+
+The following analyses were completed after the numbered experiments above:
+
+- Anti-alias filtering before 500-to-100 Hz decimation with a synthetic 60 Hz
+  residual tone (PR #30).
+- CMRR × electrode-mismatch × ADC-resolution interaction (PR #32).
+- Analog CMRR versus digital notch, notch-frequency sensitivity, and standalone
+  notches on recorded ECG references (PRs #33–#35).
+- Recorded-noise AFE-chain interaction and high-pass, low-pass, SNR, ADC-range,
+  added ADC-input noise, and classifier-family follow-ups (PRs #36–#39 and
+  #41–#43).
+- Age-at-recording and recorded-sex sensitivity of the CMRR/mismatch contrast
+  (PR #44). The shared classifier bootstrap and independent Gaussian field
+  follow-ups are complete (PRs #47 and #46). See the
+  [field results](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md).
+
+Results and study-specific limits are summarized in
+[the manuscript draft](paper/manuscript.md).
 
 ## Roles
 See [CONTRIBUTORS.md](CONTRIBUTORS.md).
@@ -221,8 +312,10 @@ and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
 
 The assignment spread comes from five permutations of the same three NSTDB
 recordings. It does not measure session-to-session variation. The filter-plus-
-ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz and low-pass
-corners from 40 to 200 Hz under the stated simulated conditions. Other SNRs, ADC
-ranges, and added analog noise remain open. The component cost comparison
-remains a dated parts shortlist rather than measured power, area, or complete
-system cost.
+ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, low-pass
+corners from 40 to 200 Hz, and pooled SNRs from 6 to 18 dB under the stated
+simulated conditions. ADC-range and added-input-noise sweeps are also complete.
+The classifier-family shared bootstrap and independent-field follow-ups are
+complete. The component cost comparison
+remains a dated parts shortlist rather than measured
+power, area, or complete system cost.
