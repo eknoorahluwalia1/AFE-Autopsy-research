@@ -569,6 +569,38 @@ include the details.
 
 The vector version is available as
 [PDF](figures/ptbxl_cmrr_adc_interaction_100mv.pdf).
+
+## CMRR and mismatch subgroup sensitivity
+
+I reanalyzed the saved fold-10 predictions from this sweep within age-at-
+recording and recorded-sex groups. This compares the severe 60 dB / 100 kΩ
+condition with the 120 dB / 1 kΩ reference while holding the ADC at 16 bits.
+The same 100 mV, 60 Hz common-mode input and ±5 mV ADC range were used in both
+conditions.
+
+| Recorded sex | Age at recording | Records | Patients | Severe minus reference macro AUROC, pp (95% CI) |
+|---|---:|---:|---:|---:|
+| Male | <50 | 275 | 249 | -6.053 (-9.712, -2.716) |
+| Male | 50–64 | 396 | 345 | -8.042 (-10.442, -5.696) |
+| Male | 65+ | 439 | 364 | -8.464 (-10.666, -6.209) |
+| Female | <50 | 246 | 226 | -4.637 (-9.289, +0.077) |
+| Female | 50–64 | 227 | 199 | -6.741 (-10.693, -2.921) |
+| Female | 65+ | 575 | 501 | -6.367 (-7.876, -4.954) |
+
+All six point estimates were negative. Five of six pointwise intervals were
+below zero; the female under-50 interval included zero. These are exploratory
+group estimates, not a test of differences between age or recorded-sex groups.
+The intervals have no multiplicity adjustment. Age groups are assigned per ECG
+record, so a patient can contribute to more than one band. The [run
+note](notes/runs/2026-12-13-cmrr-demographic-robustness.md) explains the
+patient-cluster bootstrap and limits; the [summary JSON](results/cmrr_demographic_robustness/summary.json)
+and [figure](figures/cmrr_demographic_robustness.png) contain the full results.
+
+![Patient-cluster intervals for the 16-bit CMRR and mismatch contrast by recorded sex and age group](figures/cmrr_demographic_robustness.png)
+
+The vector figure is available as
+[PDF](figures/cmrr_demographic_robustness.pdf).
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
