@@ -119,15 +119,19 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    [aggregate results](analysis/recorded_noise_adc_interaction.json), and
    [figure](figures/recorded_noise_adc_interaction.png).
 
-   The follow-up with filtering before the ADC is complete at one nominal
-   wideband setting: a 0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ±5 mV
-   quantizer, with 12 dB recorded noise. Across 45 source, assignment, and model
-   seed contrasts, mean AUROC interaction was +0.056 pp; one patient interval
-   excluded zero, and every interval stayed within the relative 1% margin. This
-   does not establish behavior at other filter corners, SNRs, cohorts, or
-   classifier families. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
-   [aggregate results](analysis/recorded_noise_afe_adc_interaction.json), and
-   [figure](figures/recorded_noise_afe_adc_interaction.png).
+   The nominal filter-plus-ADC run uses a 0.05 Hz high-pass, 150 Hz low-pass,
+   8-bit ±5 mV quantizer, and 12 dB recorded noise. The follow-up sweeps high-pass
+   cutoffs from 0.05 to 1.0 Hz, and another follow-up compares low-pass corners
+   of 40, 100, 150, and 200 Hz with the high-pass held at 0.05 Hz. All pointwise
+   AUROC interaction and paired-change interval endpoints stayed within the
+   relative 1% margin; the low-pass sweep had nine of 135 nonnominal paired-change
+   intervals excluding zero without multiplicity adjustment. These simulated
+   results do not establish hardware or clinical performance. Other SNRs, ADC
+   ranges, added analog noise, and classifier families remain open. See the
+   [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
+   [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
+   [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+   and their linked aggregate results and figures.
 
 10. Digital low-pass classifier sensitivity: completed a fixed-model 500 Hz
    sweep using second-order Butterworth cutoffs of 40, 60, 80, 100, and 150 Hz.
@@ -165,15 +169,18 @@ a complete bill of materials and measured board-level power remain open.
   all three MIT-BIH NSTDB noise records. The matched-SNR robustness sweep and
   12 dB noise-by-ADC analysis are complete. The filter-plus-ADC interaction
   was measured at 0.05, 0.5, 0.67, and 1.0 Hz high-pass cutoffs with a fixed
-  150 Hz low-pass and 8-bit ±5 mV ADC. All interaction and paired-change
-  patient-interval endpoints stayed inside the ±0.853 pp relative 1% margin;
-  14 of 135 pointwise paired-change intervals excluded zero without
-  multiplicity adjustment. See the
+  150 Hz low-pass, and at 40, 100, 150, and 200 Hz low-pass cutoffs with a fixed
+  0.05 Hz high-pass. Both sweeps used an 8-bit ±5 mV ADC. All AUROC interaction
+  and paired-change patient-interval endpoints stayed inside the ±0.853 pp
+  relative 1% margin. Fourteen of 135 high-pass and nine of 135 nonnominal
+  low-pass paired-change intervals excluded zero without multiplicity
+  adjustment. See the
   [recorded-noise run note](notes/runs/2026-12-09-recorded-noise.md) for SNR
   calibration limits, the [robustness note](notes/runs/2026-12-10-recorded-noise-robustness.md),
   the [ADC interaction note](notes/runs/2026-12-10-recorded-noise-adc-interaction.md),
   the [nominal filter-plus-ADC note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
-  and the [high-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md).
+  [high-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
+  and [low-pass cutoff note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md).
   The interaction was also evaluated on 16,787 mapped Ningbo patients with
   frozen PTB-XL models. Mean AUROC interactions
   ranged from −0.030 to −0.088 pp; 17 of 45 seed-by-assignment intervals excluded
@@ -214,7 +221,8 @@ and [figure](figures/recorded_noise_snr_assignment_robustness.pdf).
 
 The assignment spread comes from five permutations of the same three NSTDB
 recordings. It does not measure session-to-session variation. The filter-plus-
-ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, with the
-low-pass fixed at 150 Hz. Other low-pass corners, SNRs, ADC ranges, and added
-analog noise remain open. The component cost comparison remains a dated parts
-shortlist rather than measured power, area, or complete system cost.
+ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz and low-pass
+corners from 40 to 200 Hz under the stated simulated conditions. Other SNRs, ADC
+ranges, and added analog noise remain open. The component cost comparison
+remains a dated parts shortlist rather than measured power, area, or complete
+system cost.
