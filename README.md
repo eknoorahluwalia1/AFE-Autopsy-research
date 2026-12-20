@@ -462,6 +462,89 @@ a clear difference. H1 is therefore not established across seeds. The earlier
 
 ![Seed-specific macro-AUROC drops under common-mode mains](figures/ptbxl_cmrr_mismatch_100mv.png)
 
+## Analog CMRR versus a digital 60 Hz notch
+
+This follow-up addresses the accuracy part of the secondary question about
+analog versus digital mains-noise handling. It holds a simulated 100 mV peak,
+60 Hz common-mode input, a 99 kΩ electrode mismatch, and an 8-bit, ±5 mV ADC
+fixed. It compares 60 dB CMRR plus a causal post-ADC notch against 80 dB analog
+CMRR, with a clean 8-bit control. The same fixed clean-trained lead-II models
+and fold-10 records are used for every condition.
+
+| Seed | Clean control | 60 dB analog | 80 dB analog | 60 dB + digital notch | Notch minus 80 dB (95% CI, pp) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.852094 | 0.802770 | 0.852375 | 0.852546 | +0.017 (-0.124, +0.156) |
+| 1 | 0.851598 | 0.732135 | 0.851135 | 0.852422 | +0.129 (-0.014, +0.277) |
+| 2 | 0.851595 | 0.791498 | 0.851286 | 0.852240 | +0.095 (-0.046, +0.234) |
+
+Each interval uses 10,000 paired patient-cluster bootstrap draws across 1,877
+fold-10 patients. All three intervals include zero and fit within the project's
+1% relative AUROC margin (about ±0.85 percentage points here). This means the
+run did not detect a difference within that margin for this simulated input;
+it is not a formal equivalence test. The 80 dB condition improved AUROC over
+60 dB in all three seeds. The digital notch removed most of the simulated
+60 Hz residual, and no condition clipped.
+
+This only compares classification for one simulated mains input. It does not
+measure a complete AFE's price, board area, analog power, or digital processing
+energy, so it cannot say which option is cheaper overall. The simplified
+electrode-divider model is not validated against measured electrodes. All
+seeds share the same patients. See the [run note](notes/runs/2026-12-11-cmrr-digital-notch-comparison.md),
+[aggregate results](results/cmrr_digital_notch_comparison/summary.json),
+[paired comparisons](results/cmrr_digital_notch_comparison/comparisons.csv), and
+[figure](figures/cmrr_digital_notch_comparison.pdf).
+
+![Paired patient-cluster AUROC comparisons for analog CMRR and digital notch](figures/cmrr_digital_notch_comparison.png)
+
+## CMRR notch frequency sensitivity
+
+The prior comparison used a 60 Hz tone and a notch set to exactly 60 Hz. This
+follow-up tests both 50 and 60 Hz notches at their nominal tone and at ±1 Hz,
+with the same simulated 99 kΩ electrode mismatch, 100 mV peak common-mode
+input, 8-bit ±5 mV ADC, three fixed models, and fold-10 records. The exact-tone
+results reproduce the prior 60 Hz comparison exactly for all three model seeds.
+
+At the nominal 50 and 60 Hz tones, all three notch-minus-80 dB analog AUROC
+intervals fit within the approximate ±0.85 percentage-point project margin.
+With a 1 Hz offset, every interval was below zero and outside that margin. The
+drop across seeds ranged from 2.25 to 3.64 points at 49/51 Hz with a 50 Hz
+notch, and from 2.69 to 5.01 points at 59/61 Hz with a 60 Hz notch. So the
+classification result is sensitive to a small frequency mismatch in this
+simulation. This does not test frequency tracking or real recorded mains.
+
+The frequency-specific intervals are exploratory and unadjusted, and the three
+seeds share the same patients. They are not a formal equivalence test. The
+experiment still does not measure complete AFE cost, area, or power. See the
+[run note](notes/runs/2026-12-12-cmrr-notch-frequency-sensitivity.md),
+[aggregate results](results/cmrr_notch_frequency_sensitivity_99k/summary.json),
+[paired comparisons](results/cmrr_notch_frequency_sensitivity_99k/comparisons.csv),
+and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
+
+![Notch versus analog CMRR across line-frequency offsets](figures/cmrr_notch_frequency_sensitivity.png)
+
+## Standalone notch effects on recorded references
+
+This follow-up applies causal 50 and 60 Hz, Q=30 notches after 8-bit
+quantization to PTB-XL fold-10 references without adding a synthetic mains
+tone. The AUROC changes were small and varied by seed. All three 50 Hz
+pointwise patient-cluster 95% intervals included zero. Two of three 60 Hz
+intervals included zero; the remaining one was a small positive result for
+seed 2 (+0.058 pp, 95% CI +0.007 to +0.108 pp). Macro-F1 changes were also
+small and varied by seed. These intervals are exploratory and unadjusted, and
+the fixed model seeds share the same patients.
+
+The mean per-record RMS waveform difference from the same-quantized control
+was 4.14 µV with the 50 Hz notch and 3.26 µV with the 60 Hz notch. PTB-XL
+references are not certified mains-free, so this run cannot tell whether the
+notch removed recorded interference, attenuated ECG content, or both. The
+result does not establish diagnostic effects or hardware performance. See the
+[run note](notes/runs/2026-12-12-cmrr-notch-reference-filter-effect.md),
+[aggregate results](results/cmrr_notch_reference_filter_effect/summary.json),
+[paired comparisons](results/cmrr_notch_reference_filter_effect/comparisons.csv),
+and [figure](figures/cmrr_notch_reference_filter_effect.pdf).
+
+![Standalone notch effects on recorded PTB-XL references](figures/cmrr_notch_reference_filter_effect.png)
+
 ## Recorded noise × ADC interaction
 
 The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit
@@ -526,6 +609,215 @@ response. Per-class AUROC and macro-F1 are in
 
 The runner, bootstrap output, GPU environment, and full command are in the
 [run note](notes/runs/2026-12-11-lowpass-classifier.md).
+
+## Recorded noise × nominal AFE chain interaction
+
+The follow-up adds a nominal filter chain before the 8-bit ±5 mV ADC. It uses
+lead II at 500 Hz, PTB-XL fold 10 (2,158 records from 1,877 patients), three
+fixed clean-trained models, three NSTDB noise sources, five window assignments,
+and a pooled 12 dB SNR. The chain uses a 0.05 Hz first-order high-pass and a
+150 Hz second-order low-pass on a 1 kHz analog grid, then samples back to 500 Hz.
+The ADC step is 39.0625 µV, and no samples clipped.
+
+Across the 45 source × assignment × model-seed comparisons, the paired
+macro-AUROC interaction averaged +0.056 pp and ranged from −0.048 to +0.193 pp.
+One patient-cluster 95% interval excluded zero. All 45 intervals stayed inside
+the ±0.853 pp band, equal to 1% of mean clean AUROC. Two macro-F1 intervals
+excluded zero; the pointwise intervals have no multiplicity adjustment.
+
+| Noise source | Mean interaction (pp) | Point range (pp) | AUROC intervals excluding zero |
+|---|---:|---:|---:|
+| Baseline wander | +0.061 | −0.048 to +0.193 | 1/15 |
+| Electrode motion | +0.067 | −0.035 to +0.125 | 0/15 |
+| Muscle artifact | +0.039 | −0.030 to +0.178 | 0/15 |
+
+This result is conditional on one filter pair, ADC range, SNR, cohort, and lead.
+The five assignments reuse the same NSTDB recordings. It does not measure
+recording-session variation or hardware power, area, and full-system cost. See
+the [run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_adc_interaction.json), and
+[patient-interval figure](figures/recorded_noise_afe_adc_interaction.png) ([PDF](figures/recorded_noise_afe_adc_interaction.pdf)).
+
+![Recorded-noise interaction with the nominal AFE filter and ADC chain](figures/recorded_noise_afe_adc_interaction.png)
+
+## Recorded noise × AFE high-pass cutoff sensitivity
+
+The follow-up compares high-pass cutoffs of 0.5, 0.67, and 1.0 Hz with the
+0.05 Hz nominal run as a paired reference. It keeps the same PTB-XL fold-10
+patients, three NSTDB sources, five window assignments, three clean-trained
+model seeds, 12 dB pooled SNR, 150 Hz low-pass, and 8-bit ±5 mV ADC. The
+nominal estimates and patient-bootstrap intervals reproduced the earlier
+filter/ADC run across all 45 conditions.
+
+| High-pass cutoff (Hz) | Mean interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 0.05 Hz (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 0.05 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 0.5 | −0.002 | −0.335 to +0.251 | 5/45 | −0.058 | 7/45 |
+| 0.67 | +0.113 | −0.260 to +0.442 | 9/45 | +0.057 | 2/45 |
+| 1.0 | −0.030 | −0.393 to +0.201 | 5/45 | −0.086 | 5/45 |
+
+All interaction and paired-change interval endpoints remained inside the
+approximate ±0.853 pp relative 1% margin. Fourteen of 135 paired-change
+intervals excluded zero without multiplicity adjustment, so this is not a
+formal equivalence result. The assignments reuse the same NSTDB recordings,
+and the findings do not cover other low-pass corners, SNRs, ADC ranges, or
+added analog noise. The largest pooled SNR deviation was 4.63 × 10⁻⁷ dB, and
+no samples clipped. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_filter_cutoff_interaction.json),
+and [figure](figures/recorded_noise_afe_filter_cutoff_interaction.png) ([PDF](figures/recorded_noise_afe_filter_cutoff_interaction.pdf)).
+
+![Paired recorded-noise AFE interaction across high-pass cutoffs](figures/recorded_noise_afe_filter_cutoff_interaction.png)
+
+## Recorded noise × AFE low-pass cutoff sensitivity
+
+This follow-up compares 40, 100, and 200 Hz second-order low-pass cutoffs with
+the 150 Hz condition as a paired reference. It keeps the high-pass at 0.05 Hz,
+the 8-bit ±5 mV ADC, the pooled 12 dB SNR, and the same PTB-XL fold-10 patients,
+NSTDB sources, window assignments, and clean-trained model seeds. The nominal
+150 Hz AUROC and macro-F1 estimates and patient-bootstrap intervals matched the
+previous filter/ADC run across all 45 conditions.
+
+| Low-pass cutoff (Hz) | Mean interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 150 Hz (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 40 | −0.004 | −0.162 to +0.194 | 1/45 | −0.059 | 3/45 |
+| 100 | +0.083 | −0.058 to +0.241 | 4/45 | +0.028 | 4/45 |
+| 150 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 200 | +0.032 | −0.174 to +0.200 | 1/45 | −0.024 | 2/45 |
+
+All AUROC interaction and paired-change interval endpoints stayed within the
+±0.853 pp relative 1% margin. This is not a formal equivalence test. Seven of
+180 interaction intervals and nine of 135 nonnominal paired-change intervals
+excluded zero without multiplicity adjustment. The assignments reuse the same
+NSTDB recordings. The maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no
+samples clipped. This run added no analog noise. It does not cover other SNRs,
+ADC ranges, cohorts, or classifier families. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_lowpass_cutoff_interaction.json),
+and [figure](figures/recorded_noise_afe_lowpass_cutoff_interaction.png) ([PDF](figures/recorded_noise_afe_lowpass_cutoff_interaction.pdf)).
+
+![Paired recorded-noise AFE interaction across low-pass cutoffs](figures/recorded_noise_afe_lowpass_cutoff_interaction.png)
+
+## Recorded noise × AFE-chain SNR sensitivity
+
+This follow-up compares pooled SNRs of 6, 12, and 18 dB with the nominal
+0.05 Hz high-pass, 150 Hz low-pass, and 8-bit ±5 mV ADC fixed. It uses the same
+PTB-XL fold-10 records, three NSTDB sources, five window assignments, and three
+clean-trained model seeds. The 12 dB point estimates and patient-bootstrap
+intervals reproduced the nominal chain run exactly, and the raw predictions
+matched the recorded-noise robustness run.
+
+| Pooled SNR (dB) | Mean AUROC interaction (pp) | Range across 45 conditions (pp) | Interaction intervals excluding zero | Mean change vs 12 dB (pp) | Paired-change intervals excluding zero |
+|---:|---:|---:|---:|---:|---:|
+| 6 | +0.092 | −0.183 to +0.250 | 3/45 | +0.036 | 3/45 |
+| 12 | +0.056 | −0.048 to +0.193 | 1/45 | +0.000 | 0/45 |
+| 18 | +0.037 | −0.067 to +0.164 | 1/45 | −0.019 | 3/45 |
+
+All 135 AUROC interaction and 90 nonnominal paired-change interval endpoints
+stayed inside the approximate ±0.853 pp relative 1% margin. This is not a
+formal equivalence test. Six paired-change intervals excluded zero without
+multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
+maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
+run adds no analog noise; ADC-range and added-input-noise follow-ups are
+described below. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
+[figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
+
+![Recorded-noise AFE interaction across pooled SNRs](figures/recorded_noise_afe_snr_interaction.png)
+
+## Recorded noise × ADC input-range sensitivity
+
+The nominal filter chain and pooled 12 dB recorded-noise SNR were held fixed
+while the 8-bit ADC half-range varied from ±0.625 to ±40 mV. The ±5 mV
+reference reproduced the preceding interaction exactly. At settings from
+±0.625 through ±10 mV, all paired AUROC-change intervals stayed within the
+approximate ±0.853 pp margin. The mean interaction increased to +0.782 pp at
+±20 mV and +1.021 pp at ±40 mV; 43 of 45 paired intervals at each range were
+not contained within the margin. Neither setting clipped, so the result does
+not appear to come from ADC saturation. Containment is not a formal equivalence
+test, and the intervals are pointwise without multiplicity adjustment.
+
+| ADC half-range (mV) | Mean AUROC interaction (pp) | Mean change vs ±5 mV (pp) | Paired-change intervals excluding zero | Paired-change intervals not contained in ±0.853 pp |
+|---:|---:|---:|---:|---:|
+| 0.625 | −0.002 | −0.058 | 5/45 | 0/45 |
+| 1 | +0.004 | −0.052 | 1/45 | 0/45 |
+| 1.25 | +0.007 | −0.049 | 1/45 | 0/45 |
+| 2 | +0.015 | −0.041 | 1/45 | 0/45 |
+| 2.5 | −0.010 | −0.065 | 1/45 | 0/45 |
+| 5 | +0.056 | +0.000 | 0/45 | 0/45 |
+| 10 | +0.138 | +0.082 | 0/45 | 0/45 |
+| 20 | +0.782 | +0.726 | 36/45 | 43/45 |
+| 40 | +1.021 | +0.966 | 39/45 | 43/45 |
+
+This simulation used PTB-XL fold 10, lead II, three fixed model seeds, and five
+window assignments drawn from the same three NSTDB recordings. It does not
+measure recording-session or hardware variation. See the [run note](notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md),
+[aggregate JSON](analysis/recorded_noise_afe_adc_range_interaction.json), and
+[figure](figures/recorded_noise_afe_adc_range_interaction.png) ([PDF](figures/recorded_noise_afe_adc_range_interaction.pdf)).
+
+![Recorded-noise AFE interaction across 8-bit ADC input ranges](figures/recorded_noise_afe_adc_range_interaction.png)
+
+## Recorded noise × added ADC-input noise stress test
+
+This follow-up adds zero-mean Gaussian noise immediately before ideal
+quantization at the nominal 8-bit ±5 mV ADC. The tested added-noise levels were
+0, 1, 4, 16, and 64 µV RMS. The 12 dB recorded-noise target is matched before
+this added noise, so total input noise increases at nonzero levels. All paired
+AUROC-change intervals stayed inside the approximate ±0.853 pp margin, though
+18 intervals excluded zero without multiplicity adjustment. This is not a
+formal equivalence test.
+
+| Added input-noise RMS (µV) | Mean AUROC interaction (pp) | Mean change vs 0 µV (pp) | Paired-change intervals excluding zero | Paired-change intervals outside ±0.853 pp |
+|---:|---:|---:|---:|---:|
+| 0 | +0.056 | +0.000 | 0/45 | 0/45 |
+| 1 | +0.052 | −0.004 | 2/45 | 0/45 |
+| 4 | +0.019 | −0.037 | 5/45 | 0/45 |
+| 16 | −0.016 | −0.072 | 3/45 | 0/45 |
+| 64 | +0.128 | +0.072 | 8/45 | 0/45 |
+
+The stress model uses one generated Gaussian-noise realization shared across
+conditions. It does not model component spectra, electrode impedance, current
+noise, thermal noise, amplifier gain, aliasing, or a measured AFE noise floor.
+See the [run note](notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md),
+[aggregate JSON](analysis/recorded_noise_afe_analog_noise.json), and
+[figure](figures/recorded_noise_afe_analog_noise.png) ([PDF](figures/recorded_noise_afe_analog_noise.pdf)).
+
+![Recorded-noise AFE interaction under added ADC-input noise](figures/recorded_noise_afe_analog_noise.png)
+
+## Low-pass classifier sensitivity
+
+I evaluated the signal chain's second-order Butterworth low-pass stage using the
+fixed clean-trained 500 Hz classifiers. The cutoffs were 40, 60, 80, 100, and
+150 Hz. Each condition used the same 2,158 PTB-XL fold-10 records (1,877
+patients) and changed only the low-pass cutoff.
+
+The table shows paired macro-AUROC change from the clean prediction, in
+percentage points. Intervals are 95% patient-cluster bootstrap intervals with
+10,000 draws for each model seed and cutoff.
+
+| Cutoff | Seed 0 delta (95% CI), pp | Seed 1 delta (95% CI), pp | Seed 2 delta (95% CI), pp |
+|---:|---:|---:|---:|
+| 40 Hz | -0.305 (-0.493, -0.112) | -0.085 (-0.264, 0.083) | -0.067 (-0.299, 0.167) |
+| 60 Hz | -0.164 (-0.302, -0.028) | -0.007 (-0.129, 0.109) | 0.088 (-0.079, 0.253) |
+| 80 Hz | -0.094 (-0.203, 0.012) | 0.023 (-0.066, 0.112) | 0.110 (-0.015, 0.240) |
+| 100 Hz | -0.063 (-0.147, 0.023) | 0.022 (-0.051, 0.094) | 0.099 (-0.001, 0.199) |
+| 150 Hz | -0.028 (-0.081, 0.026) | 0.011 (-0.037, 0.058) | 0.058 (-0.003, 0.122) |
+
+All 15 pointwise intervals stayed inside each seed's 1% relative clean-AUROC
+margin (about 0.853 to 0.854 percentage points). Two intervals excluded zero:
+the 40 and 60 Hz settings for seed 0. These are separate intervals over the
+same patients, not independent seed replications, and no multiple-comparison
+adjustment was applied.
+
+This run applies a low-pass filter to 500 Hz signals and keeps the output at
+500 Hz. It measures classifier sensitivity to the tested filter settings. It
+does not measure alias rejection during downsampling or a physical filter's
+response. Per-class AUROC and macro-F1 are in
+[the saved run results](results/lowpass_classifier/results.csv).
+
+![PTB-XL fold-10 low-pass cutoff results with patient-cluster intervals](figures/ptbxl_lowpass_classifier.png)
+
+The runner, bootstrap output, GPU environment, and full command are in the
+[run note](notes/runs/2026-12-11-lowpass-classifier.md).
+
 ## Ningbo recorded-noise and ADC replication
 
 The fixed 500 Hz classifiers were evaluated on three MIT-BIH NSTDB sources at
@@ -589,22 +881,20 @@ confidence intervals. The [aggregate patient-bootstrap results](analysis/recorde
 [vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
 the method and limits.
 
-## Anti-alias filter comparison
+## Independent ADC-input noise fields
 
-This run used fixed clean-trained 100 Hz PTB-XL classifiers and the same 2,158 official fold-10 records (1,877 patient clusters) at 500 Hz and 100 Hz. Each 500 Hz record was either decimated by five directly or passed through a causal Butterworth filter before decimation. The 42 prediction files preserve record IDs, patient IDs, labels, and class probabilities; their SHA-256 hashes match between the PVC and the local copy.
+At 64 µV RMS, the mean change was +0.0306 pp (95% field t interval −0.0029 to
++0.0641). Each field used the same 45 conditions. The interval describes variation
+over simulated fields. See the
+[run note](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md)
+and [aggregate](analysis/recorded_noise_afe_analog_noise_realizations.json).
 
-The second scenario adds a synthetic 100 µV peak, 60 Hz differential tone to the 500 Hz signals. It is not measured AFE output. At 100 Hz, the 60 Hz tone aliases to 40 Hz. The native 100 Hz plus tone run is a matched classifier reference, not a claim about how PhysioNet generated its 100 Hz records.
+## Recorded noise across classifier families
 
-All 18 clean-condition comparisons with native 100 Hz had paired patient-cluster 95% intervals inside the relative 1% macro-AUROC margin. The 15 clean filtered-versus-raw comparisons also stayed inside that margin. With the synthetic tone, raw decimation reduced macro AUROC by 3.35 to 4.73 percentage points across seeds, and all three paired intervals excluded zero. Each of the five filters improved macro AUROC over tone-plus-raw-decimation by 2.93 to 4.80 points. All 15 filtered-versus-raw-tone intervals were positive. These are pointwise intervals without a multiple-comparison adjustment.
-
-| Filter before decimation | Gain at 60 Hz | Gain at 10 Hz |
-|---|---:|---:|
-| 35 Hz, order 4 | -19.91 dB | -0.0002 dB |
-| 40 Hz, order 2 | -8.23 dB | -0.0156 dB |
-| 40 Hz, order 4 | -15.18 dB | -0.0001 dB |
-| 40 Hz, order 8 | -30.10 dB | approximately 0 dB |
-| 45 Hz, order 4 | -11.10 dB | approximately 0 dB |
-
-These results do not select a single hardware filter or establish analog-filter performance. The project uses a causal digital filter from a zero initial state, so the record-start transient is part of the tested implementation. The full results, prediction hashes, and run details are in [the saved artifacts](results/antialias_classifier/) and [the run note](notes/runs/2026-12-11-antialias-classifier.md).
-
-![Paired anti-alias filter AUROC changes](figures/antialias_classifier.png)
+The DSP-minus-ResNet interaction averaged +0.059 pp, with a 95% patient
+interval of −0.316 to +0.415 pp. All 90 interaction point estimates matched
+the earlier comparison to numerical precision. The models and noise recordings
+were fixed, so this does not establish equivalence across families or sessions.
+See the [shared-bootstrap run note](notes/runs/2026-12-16-recorded-noise-classifier-family-results.md),
+[aggregate](analysis/recorded_noise_classifier_family_shared_bootstrap.json),
+and [figure](figures/recorded_noise_classifier_family_shared.pdf).

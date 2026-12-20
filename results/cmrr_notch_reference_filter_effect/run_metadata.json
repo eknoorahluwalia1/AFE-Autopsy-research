@@ -1,0 +1,25 @@
+{
+  "experiment": "cmrr_notch_reference_filter_effect",
+  "config_sha256": "fe36e1c9b9edc35c3628d662a020df1bde194bbc3ac21ab047b0ad2603ca9c29",
+  "runner_sha256": "09872146b3256016093d6a11388611ad9cbb989420dadc535589732766b5656e",
+  "git_commit_at_run": "f63316758345baa97b853e378b76d21f0bc799dc",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.4.2",
+  "scipy": "1.17.1",
+  "torch": "2.11.0+cpu",
+  "device": "cpu",
+  "cpu_threads": 2,
+  "batch_size": 64,
+  "checkpoint_sha256": {
+    "0": "fe8f134dc9109b856865e22b0b21320ab3e46292f12e76e3c8478f1e5d9e4207",
+    "1": "16147a68e9ccbefe00c12496e0e72a47813a147d9f1c36e28bef843b29c740d1",
+    "2": "1b21f72ce0093b842a494fc7d3a5bfc936597540b4bb91d1d3e6e8702fa00bf2"
+  },
+  "data_identity_sha256": "b1e8fa0b55d651966168319561a426611f621c2418a6ec2ba3a48afe7131a33f",
+  "test_fold": 10,
+  "records": 2158,
+  "patient_clusters": 1877,
+  "bootstrap_replicates_requested_per_seed": 10000,
+  "bootstrap_seed_start": 20261213
+}

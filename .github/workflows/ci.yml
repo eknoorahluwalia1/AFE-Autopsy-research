@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
@@ -20,3 +19,8 @@ jobs:
         run: ruff check .
       - name: AFE unit tests
         run: pytest tests/ -q
+      - name: Audit publication artifacts
+        run: |
+          if [ -f analysis/audit_publication_artifacts.py ] && [ -f paper/manuscript.md ]; then
+            python -m analysis.audit_publication_artifacts
+          fi
