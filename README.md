@@ -462,6 +462,89 @@ a clear difference. H1 is therefore not established across seeds. The earlier
 
 ![Seed-specific macro-AUROC drops under common-mode mains](figures/ptbxl_cmrr_mismatch_100mv.png)
 
+## Analog CMRR versus a digital 60 Hz notch
+
+This follow-up addresses the accuracy part of the secondary question about
+analog versus digital mains-noise handling. It holds a simulated 100 mV peak,
+60 Hz common-mode input, a 99 kΩ electrode mismatch, and an 8-bit, ±5 mV ADC
+fixed. It compares 60 dB CMRR plus a causal post-ADC notch against 80 dB analog
+CMRR, with a clean 8-bit control. The same fixed clean-trained lead-II models
+and fold-10 records are used for every condition.
+
+| Seed | Clean control | 60 dB analog | 80 dB analog | 60 dB + digital notch | Notch minus 80 dB (95% CI, pp) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.852094 | 0.802770 | 0.852375 | 0.852546 | +0.017 (-0.124, +0.156) |
+| 1 | 0.851598 | 0.732135 | 0.851135 | 0.852422 | +0.129 (-0.014, +0.277) |
+| 2 | 0.851595 | 0.791498 | 0.851286 | 0.852240 | +0.095 (-0.046, +0.234) |
+
+Each interval uses 10,000 paired patient-cluster bootstrap draws across 1,877
+fold-10 patients. All three intervals include zero and fit within the project's
+1% relative AUROC margin (about ±0.85 percentage points here). This means the
+run did not detect a difference within that margin for this simulated input;
+it is not a formal equivalence test. The 80 dB condition improved AUROC over
+60 dB in all three seeds. The digital notch removed most of the simulated
+60 Hz residual, and no condition clipped.
+
+This only compares classification for one simulated mains input. It does not
+measure a complete AFE's price, board area, analog power, or digital processing
+energy, so it cannot say which option is cheaper overall. The simplified
+electrode-divider model is not validated against measured electrodes. All
+seeds share the same patients. See the [run note](notes/runs/2026-12-11-cmrr-digital-notch-comparison.md),
+[aggregate results](results/cmrr_digital_notch_comparison/summary.json),
+[paired comparisons](results/cmrr_digital_notch_comparison/comparisons.csv), and
+[figure](figures/cmrr_digital_notch_comparison.pdf).
+
+![Paired patient-cluster AUROC comparisons for analog CMRR and digital notch](figures/cmrr_digital_notch_comparison.png)
+
+## CMRR notch frequency sensitivity
+
+The prior comparison used a 60 Hz tone and a notch set to exactly 60 Hz. This
+follow-up tests both 50 and 60 Hz notches at their nominal tone and at ±1 Hz,
+with the same simulated 99 kΩ electrode mismatch, 100 mV peak common-mode
+input, 8-bit ±5 mV ADC, three fixed models, and fold-10 records. The exact-tone
+results reproduce the prior 60 Hz comparison exactly for all three model seeds.
+
+At the nominal 50 and 60 Hz tones, all three notch-minus-80 dB analog AUROC
+intervals fit within the approximate ±0.85 percentage-point project margin.
+With a 1 Hz offset, every interval was below zero and outside that margin. The
+drop across seeds ranged from 2.25 to 3.64 points at 49/51 Hz with a 50 Hz
+notch, and from 2.69 to 5.01 points at 59/61 Hz with a 60 Hz notch. So the
+classification result is sensitive to a small frequency mismatch in this
+simulation. This does not test frequency tracking or real recorded mains.
+
+The frequency-specific intervals are exploratory and unadjusted, and the three
+seeds share the same patients. They are not a formal equivalence test. The
+experiment still does not measure complete AFE cost, area, or power. See the
+[run note](notes/runs/2026-12-12-cmrr-notch-frequency-sensitivity.md),
+[aggregate results](results/cmrr_notch_frequency_sensitivity_99k/summary.json),
+[paired comparisons](results/cmrr_notch_frequency_sensitivity_99k/comparisons.csv),
+and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
+
+![Notch versus analog CMRR across line-frequency offsets](figures/cmrr_notch_frequency_sensitivity.png)
+
+## Standalone notch effects on recorded references
+
+This follow-up applies causal 50 and 60 Hz, Q=30 notches after 8-bit
+quantization to PTB-XL fold-10 references without adding a synthetic mains
+tone. The AUROC changes were small and varied by seed. All three 50 Hz
+pointwise patient-cluster 95% intervals included zero. Two of three 60 Hz
+intervals included zero; the remaining one was a small positive result for
+seed 2 (+0.058 pp, 95% CI +0.007 to +0.108 pp). Macro-F1 changes were also
+small and varied by seed. These intervals are exploratory and unadjusted, and
+the fixed model seeds share the same patients.
+
+The mean per-record RMS waveform difference from the same-quantized control
+was 4.14 µV with the 50 Hz notch and 3.26 µV with the 60 Hz notch. PTB-XL
+references are not certified mains-free, so this run cannot tell whether the
+notch removed recorded interference, attenuated ECG content, or both. The
+result does not establish diagnostic effects or hardware performance. See the
+[run note](notes/runs/2026-12-12-cmrr-notch-reference-filter-effect.md),
+[aggregate results](results/cmrr_notch_reference_filter_effect/summary.json),
+[paired comparisons](results/cmrr_notch_reference_filter_effect/comparisons.csv),
+and [figure](figures/cmrr_notch_reference_filter_effect.pdf).
+
+![Standalone notch effects on recorded PTB-XL references](figures/cmrr_notch_reference_filter_effect.png)
+
 ## Recorded noise × ADC interaction
 
 The fixed 500 Hz classifiers were evaluated on PTB-XL fold 10 with 8-bit

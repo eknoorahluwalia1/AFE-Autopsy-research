@@ -1,0 +1,59 @@
+name: cmrr_digital_notch_comparison
+description: Compare improved analog CMRR with a digital 60 Hz notch under the same common-mode input.
+model_seeds: [0, 1, 2]
+baseline_dir: outputs/cmrr_adc_baseline
+output_dir: results/cmrr_digital_notch_comparison
+data:
+  root: data/raw/ptbxl/ptb-xl-1.0.3
+  cache_dir: outputs/ptbxl-cache-500hz
+  lead: II
+  sampling_rate: 500
+  duration_seconds: 10.0
+afe_defaults:
+  analog_fs: 500
+  gain: 1.0
+  cmrr_db: 120
+  noise_uvrms: 0.0
+  mains_amp_v: 0.1
+  mains_hz: 60
+  z_a_ohm: 1000
+  z_b_ohm: 100000
+  hp_cutoff_hz: null
+  hp_order: 1
+  lp_cutoff_hz: null
+  lp_order: 2
+  fs_out: 500
+  adc_bits: 8
+  full_scale_v: 0.005
+  seed: 0
+digital_notch:
+  frequency_hz: 60
+  quality_factor: 30
+  initialization: zero_state
+conditions:
+  - name: clean_8bit_control
+    afe:
+      mains_amp_v: 0.0
+      z_b_ohm: 1000
+  - name: analog_60db_99k_8bit
+    afe:
+      cmrr_db: 60
+  - name: analog_80db_99k_8bit
+    afe:
+      cmrr_db: 80
+  - name: digital_notch_60db_99k_8bit
+    afe:
+      cmrr_db: 60
+    digital_notch: true
+primary_comparison:
+  reference: analog_80db_99k_8bit
+  candidate: digital_notch_60db_99k_8bit
+comparisons:
+  - {name: analog_60db_vs_clean_control, reference: clean_8bit_control, candidate: analog_60db_99k_8bit}
+  - {name: analog_80db_vs_analog_60db, reference: analog_60db_99k_8bit, candidate: analog_80db_99k_8bit}
+  - {name: digital_notch_vs_analog_60db, reference: analog_60db_99k_8bit, candidate: digital_notch_60db_99k_8bit}
+  - {name: digital_notch_vs_analog_80db_primary, reference: analog_80db_99k_8bit, candidate: digital_notch_60db_99k_8bit}
+  - {name: analog_80db_vs_clean_control, reference: clean_8bit_control, candidate: analog_80db_99k_8bit}
+bootstrap:
+  replicates: 10000
+  seed: 20261211

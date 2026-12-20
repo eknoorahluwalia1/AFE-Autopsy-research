@@ -1,0 +1,69 @@
+name: cmrr_notch_reference_filter_effect
+description: Measure standalone 50/60 Hz notch effects on recorded ECG references without adding a synthetic mains tone.
+model_seeds: [0, 1, 2]
+baseline_dir: outputs/cmrr_adc_baseline
+output_dir: results/cmrr_notch_reference_filter_effect
+data:
+  root: data/raw/ptbxl/ptb-xl-1.0.3
+  cache_dir: outputs/ptbxl-cache-500hz
+  lead: II
+  sampling_rate: 500
+  duration_seconds: 10.0
+afe_defaults:
+  analog_fs: 500
+  gain: 1.0
+  cmrr_db: 120
+  noise_uvrms: 0.0
+  mains_amp_v: 0.0
+  mains_hz: 60
+  z_a_ohm: 1000
+  z_b_ohm: 1000
+  hp_cutoff_hz: null
+  hp_order: 1
+  lp_cutoff_hz: null
+  lp_order: 2
+  fs_out: 500
+  adc_bits: 8
+  full_scale_v: 0.005
+  seed: 0
+digital_notch:
+  frequency_hz: 60
+  quality_factor: 30
+  initialization: zero_state
+conditions:
+  - name: clean_8bit_control
+    afe:
+      mains_amp_v: 0.0
+  - name: notch_50hz_reference
+    afe:
+      mains_amp_v: 0.0
+    digital_notch: {frequency_hz: 50}
+  - name: notch_60hz_reference
+    afe:
+      mains_amp_v: 0.0
+    digital_notch: {frequency_hz: 60}
+primary_comparison: >-
+  Compare each notch-only condition with the same-quantized no-notch recorded
+  reference on the same fold-10 patient records.
+comparisons:
+  - name: notch_50hz_vs_clean
+    reference: clean_8bit_control
+    candidate: notch_50hz_reference
+  - name: notch_60hz_vs_clean
+    reference: clean_8bit_control
+    candidate: notch_60hz_reference
+bootstrap:
+  replicates: 10000
+  seed: 20261213
+confidence_interval: Paired patient-cluster percentile bootstrap, pointwise 95% intervals.
+multiple_comparison_adjustment: None; the two notch-versus-reference contrasts are exploratory and unadjusted.
+design: >-
+  Apply a causal 50 or 60 Hz Q=30 notch after 8-bit quantization to recorded
+  PTB-XL fold-10 signals without adding a synthetic common-mode tone. Compare
+  each filtered condition with the same-quantized no-notch reference.
+limitations:
+  - PTB-XL reference recordings are not verified free of mains interference, so a notch can remove artifact as well as ECG content.
+  - The analysis uses one lead, one test fold, and three fixed model seeds; the seeds share the same patients.
+  - Pointwise intervals are exploratory and unadjusted for the two notch contrasts.
+  - AUROC and waveform-difference summaries do not establish diagnostic effects, hardware performance, cost, or power.
+  - The notch starts from zero state for each isolated record, including the startup transient.
