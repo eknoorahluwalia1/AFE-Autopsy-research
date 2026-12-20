@@ -1,0 +1,117 @@
+name: cmrr_notch_frequency_sensitivity
+description: Test nominal 50/60 Hz notch settings under nominal and 1 Hz detuned common-mode tones.
+model_seeds: [0, 1, 2]
+baseline_dir: outputs/cmrr_adc_baseline
+output_dir: results/cmrr_notch_frequency_sensitivity_99k
+data:
+  root: data/raw/ptbxl/ptb-xl-1.0.3
+  cache_dir: outputs/ptbxl-cache-500hz
+  lead: II
+  sampling_rate: 500
+  duration_seconds: 10.0
+afe_defaults:
+  analog_fs: 500
+  gain: 1.0
+  cmrr_db: 120
+  noise_uvrms: 0.0
+  mains_amp_v: 0.1
+  mains_hz: 60
+  z_a_ohm: 1000
+  z_b_ohm: 100000
+  hp_cutoff_hz: null
+  hp_order: 1
+  lp_cutoff_hz: null
+  lp_order: 2
+  fs_out: 500
+  adc_bits: 8
+  full_scale_v: 0.005
+  seed: 0
+digital_notch:
+  frequency_hz: 60
+  quality_factor: 30
+  initialization: zero_state
+conditions:
+  - name: clean_8bit_control
+    afe:
+      mains_amp_v: 0.0
+      z_b_ohm: 1000
+  - name: analog_60db_49hz
+    afe: {mains_hz: 49, cmrr_db: 60, z_b_ohm: 100000}
+  - name: analog_80db_49hz
+    afe: {mains_hz: 49, cmrr_db: 80, z_b_ohm: 100000}
+  - name: digital_notch_50hz_at_49hz
+    afe: {mains_hz: 49, cmrr_db: 60, z_b_ohm: 100000}
+    digital_notch: {frequency_hz: 50}
+  - name: analog_60db_50hz
+    afe: {mains_hz: 50, cmrr_db: 60, z_b_ohm: 100000}
+  - name: analog_80db_50hz
+    afe: {mains_hz: 50, cmrr_db: 80, z_b_ohm: 100000}
+  - name: digital_notch_50hz_at_50hz
+    afe: {mains_hz: 50, cmrr_db: 60, z_b_ohm: 100000}
+    digital_notch: {frequency_hz: 50}
+  - name: analog_60db_51hz
+    afe: {mains_hz: 51, cmrr_db: 60, z_b_ohm: 100000}
+  - name: analog_80db_51hz
+    afe: {mains_hz: 51, cmrr_db: 80, z_b_ohm: 100000}
+  - name: digital_notch_50hz_at_51hz
+    afe: {mains_hz: 51, cmrr_db: 60, z_b_ohm: 100000}
+    digital_notch: {frequency_hz: 50}
+  - name: analog_60db_59hz
+    afe: {mains_hz: 59, cmrr_db: 60, z_b_ohm: 100000}
+  - name: analog_80db_59hz
+    afe: {mains_hz: 59, cmrr_db: 80, z_b_ohm: 100000}
+  - name: digital_notch_60hz_at_59hz
+    afe: {mains_hz: 59, cmrr_db: 60, z_b_ohm: 100000}
+    digital_notch: {frequency_hz: 60}
+  - name: analog_60db_60hz
+    afe: {mains_hz: 60, cmrr_db: 60, z_b_ohm: 100000}
+  - name: analog_80db_60hz
+    afe: {mains_hz: 60, cmrr_db: 80, z_b_ohm: 100000}
+  - name: digital_notch_60hz_at_60hz
+    afe: {mains_hz: 60, cmrr_db: 60, z_b_ohm: 100000}
+    digital_notch: {frequency_hz: 60}
+  - name: analog_60db_61hz
+    afe: {mains_hz: 61, cmrr_db: 60, z_b_ohm: 100000}
+  - name: analog_80db_61hz
+    afe: {mains_hz: 61, cmrr_db: 80, z_b_ohm: 100000}
+  - name: digital_notch_60hz_at_61hz
+    afe: {mains_hz: 61, cmrr_db: 60, z_b_ohm: 100000}
+    digital_notch: {frequency_hz: 60}
+primary_comparison: >-
+  At each actual tone frequency, compare a notch centered at nominal 50 or 60 Hz
+  with 80 dB analog CMRR. The per-frequency intervals are pointwise and exploratory.
+comparisons:
+  - {name: notch_vs_analog80_49hz, reference: analog_80db_49hz, candidate: digital_notch_50hz_at_49hz}
+  - {name: notch_vs_analog60_49hz, reference: analog_60db_49hz, candidate: digital_notch_50hz_at_49hz}
+  - {name: analog80_vs_analog60_49hz, reference: analog_60db_49hz, candidate: analog_80db_49hz}
+  - {name: notch_vs_analog80_50hz, reference: analog_80db_50hz, candidate: digital_notch_50hz_at_50hz}
+  - {name: notch_vs_analog60_50hz, reference: analog_60db_50hz, candidate: digital_notch_50hz_at_50hz}
+  - {name: analog80_vs_analog60_50hz, reference: analog_60db_50hz, candidate: analog_80db_50hz}
+  - {name: notch_vs_analog80_51hz, reference: analog_80db_51hz, candidate: digital_notch_50hz_at_51hz}
+  - {name: notch_vs_analog60_51hz, reference: analog_60db_51hz, candidate: digital_notch_50hz_at_51hz}
+  - {name: analog80_vs_analog60_51hz, reference: analog_60db_51hz, candidate: analog_80db_51hz}
+  - {name: notch_vs_analog80_59hz, reference: analog_80db_59hz, candidate: digital_notch_60hz_at_59hz}
+  - {name: notch_vs_analog60_59hz, reference: analog_60db_59hz, candidate: digital_notch_60hz_at_59hz}
+  - {name: analog80_vs_analog60_59hz, reference: analog_60db_59hz, candidate: analog_80db_59hz}
+  - {name: notch_vs_analog80_60hz, reference: analog_80db_60hz, candidate: digital_notch_60hz_at_60hz}
+  - {name: notch_vs_analog60_60hz, reference: analog_60db_60hz, candidate: digital_notch_60hz_at_60hz}
+  - {name: analog80_vs_analog60_60hz, reference: analog_60db_60hz, candidate: analog_80db_60hz}
+  - {name: notch_vs_analog80_61hz, reference: analog_80db_61hz, candidate: digital_notch_60hz_at_61hz}
+  - {name: notch_vs_analog60_61hz, reference: analog_60db_61hz, candidate: digital_notch_60hz_at_61hz}
+  - {name: analog80_vs_analog60_61hz, reference: analog_60db_61hz, candidate: analog_80db_61hz}
+bootstrap:
+  replicates: 10000
+  seed: 20261212
+confidence_interval: Paired patient-cluster percentile bootstrap, pointwise 95% intervals.
+multiple_comparison_adjustment: None; all per-frequency contrasts are exploratory and unadjusted.
+design: >-
+  Compare 60 dB CMRR plus a causal post-ADC notch centered at nominal 50 or 60 Hz
+  against 60 dB without a notch and 80 dB analog CMRR. The common-mode tone is
+  100 mV peak at 49, 50, 51, 59, 60, or 61 Hz, with 99 kΩ mismatch and an 8-bit
+  ±5 mV ADC.
+limitations:
+  - The tone frequencies and 1 Hz offsets are synthetic stress conditions, not recorded mains drift.
+  - This uses one official PTB-XL test fold, one lead, and three fixed model seeds.
+  - The AFE and notch are simulated; no hardware response, cost, power, or area is measured.
+  - All pointwise intervals are exploratory, are unadjusted for multiple comparisons, and use the same patients.
+  - The 50 Hz and 60 Hz notch centers are selected nominal settings; the work does not estimate a deployed tracking policy.
