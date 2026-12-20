@@ -1,0 +1,42 @@
+Loading 500 Hz PTB-XL data from data/raw/ptbxl/ptb-xl-1.0.3
+Loaded 2158 matched records; device=cuda
+reference seed=0 native_100hz_macro_auroc=0.852547
+reference seed=1 native_100hz_macro_auroc=0.850364
+reference seed=2 native_100hz_macro_auroc=0.852544
+condition=1/12 name=clean_raw_decimation seed=0 macro_auroc=0.852233
+condition=1/12 name=clean_raw_decimation seed=1 macro_auroc=0.848986
+condition=1/12 name=clean_raw_decimation seed=2 macro_auroc=0.851187
+condition=2/12 name=clean_35hz_order4 seed=0 macro_auroc=0.850054
+condition=2/12 name=clean_35hz_order4 seed=1 macro_auroc=0.849485
+condition=2/12 name=clean_35hz_order4 seed=2 macro_auroc=0.850156
+condition=3/12 name=clean_40hz_order2 seed=0 macro_auroc=0.851370
+condition=3/12 name=clean_40hz_order2 seed=1 macro_auroc=0.850269
+condition=3/12 name=clean_40hz_order2 seed=2 macro_auroc=0.854220
+condition=4/12 name=clean_40hz_order4 seed=0 macro_auroc=0.851150
+condition=4/12 name=clean_40hz_order4 seed=1 macro_auroc=0.850287
+condition=4/12 name=clean_40hz_order4 seed=2 macro_auroc=0.851863
+condition=5/12 name=clean_40hz_order8 seed=0 macro_auroc=0.851271
+condition=5/12 name=clean_40hz_order8 seed=1 macro_auroc=0.848780
+condition=5/12 name=clean_40hz_order8 seed=2 macro_auroc=0.851868
+condition=6/12 name=clean_45hz_order4 seed=0 macro_auroc=0.851599
+condition=6/12 name=clean_45hz_order4 seed=1 macro_auroc=0.850457
+condition=6/12 name=clean_45hz_order4 seed=2 macro_auroc=0.852990
+condition=7/12 name=tone60_raw_decimation seed=0 macro_auroc=0.818740
+condition=7/12 name=tone60_raw_decimation seed=1 macro_auroc=0.814878
+condition=7/12 name=tone60_raw_decimation seed=2 macro_auroc=0.803844
+condition=8/12 name=tone60_35hz_order4 seed=0 macro_auroc=0.849629
+condition=8/12 name=tone60_35hz_order4 seed=1 macro_auroc=0.849042
+condition=8/12 name=tone60_35hz_order4 seed=2 macro_auroc=0.849858
+condition=9/12 name=tone60_40hz_order2 seed=0 macro_auroc=0.848062
+condition=9/12 name=tone60_40hz_order2 seed=1 macro_auroc=0.846670
+condition=9/12 name=tone60_40hz_order2 seed=2 macro_auroc=0.847130
+condition=10/12 name=tone60_40hz_order4 seed=0 macro_auroc=0.850199
+condition=10/12 name=tone60_40hz_order4 seed=1 macro_auroc=0.849164
+condition=10/12 name=tone60_40hz_order4 seed=2 macro_auroc=0.850713
+condition=11/12 name=tone60_40hz_order8 seed=0 macro_auroc=0.851227
+condition=11/12 name=tone60_40hz_order8 seed=1 macro_auroc=0.848802
+condition=11/12 name=tone60_40hz_order8 seed=2 macro_auroc=0.851866
+condition=12/12 name=tone60_45hz_order4 seed=0 macro_auroc=0.849653
+condition=12/12 name=tone60_45hz_order4 seed=1 macro_auroc=0.848077
+condition=12/12 name=tone60_45hz_order4 seed=2 macro_auroc=0.850349
+Saved anti-alias classifier results under outputs/antialias_classifier
