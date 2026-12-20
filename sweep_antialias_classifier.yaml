@@ -1,0 +1,32 @@
+# Fixed 100 Hz PTB-XL models; evaluate filtered 500 Hz waveforms after factor-5 decimation.
+name: antialias_classifier_sweep
+baseline_dir: ../outputs/baseline_clean_100hz
+output_dir: ../results/antialias_classifier
+device: cuda
+batch_size: 32
+seeds: [0, 1, 2]
+data:
+  root: ../data/raw/ptbxl/ptb-xl-1.0.3
+  cache_500hz: ../outputs/ptbxl_cache
+  cache_100hz: ../outputs/ptbxl_cache_100hz
+  lead: II
+  source_sampling_rate: 500
+  model_sampling_rate: 100
+  duration_seconds: 10.0
+interference:
+  frequency_hz: 60
+  amplitude_peak_uv: 100
+  rationale: "Input-equivalent differential residual for a synthetic 100 mV peak common-mode tone at 60 dB CMRR; not a measured AFE output."
+conditions:
+  - {name: clean_raw_decimation, scenario: clean, cutoff_hz: null, order: 0}
+  - {name: clean_35hz_order4, scenario: clean, cutoff_hz: 35, order: 4}
+  - {name: clean_40hz_order2, scenario: clean, cutoff_hz: 40, order: 2}
+  - {name: clean_40hz_order4, scenario: clean, cutoff_hz: 40, order: 4}
+  - {name: clean_40hz_order8, scenario: clean, cutoff_hz: 40, order: 8}
+  - {name: clean_45hz_order4, scenario: clean, cutoff_hz: 45, order: 4}
+  - {name: tone60_raw_decimation, scenario: tone60, cutoff_hz: null, order: 0}
+  - {name: tone60_35hz_order4, scenario: tone60, cutoff_hz: 35, order: 4}
+  - {name: tone60_40hz_order2, scenario: tone60, cutoff_hz: 40, order: 2}
+  - {name: tone60_40hz_order4, scenario: tone60, cutoff_hz: 40, order: 4}
+  - {name: tone60_40hz_order8, scenario: tone60, cutoff_hz: 40, order: 8}
+  - {name: tone60_45hz_order4, scenario: tone60, cutoff_hz: 45, order: 4}

@@ -11,8 +11,8 @@ This follow-up summarizes the primary 16-bit CMRR/electrode-mismatch contrast
 within age-at-recording and recorded-sex groups. It does not test a new AFE
 configuration or claim that the effect differs between demographic groups.
 
-The reference condition used 120 dB CMRR, 1 kΩ electrode mismatch, and a
-16-bit ADC. The severe condition used 60 dB CMRR, 100 kΩ mismatch, and the
+The reference condition used 120 dB CMRR, a 1 kΩ electrode on each input, and a
+16-bit ADC. The severe condition used 60 dB CMRR, a 100 kΩ electrode on one input, and the
 same 16-bit ADC. Both used a 100 mV, 60 Hz common-mode input, a fixed 1 kΩ
 electrode, a 500 Hz sample rate, and a ±5 mV ADC range. This holds ADC
 resolution fixed while comparing the analog conditions.
