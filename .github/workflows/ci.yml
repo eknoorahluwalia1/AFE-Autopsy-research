@@ -24,3 +24,6 @@ jobs:
           if [ -f analysis/audit_publication_artifacts.py ] && [ -f paper/manuscript.md ]; then
             python -m analysis.audit_publication_artifacts
           fi
+          if [ -f analysis/audit_submission_draft.py ]; then
+            python -m analysis.audit_submission_draft
+          fi

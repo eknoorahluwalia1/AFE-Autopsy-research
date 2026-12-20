@@ -33,6 +33,8 @@ contain aggregates and hashes rather than patient-level predictions.
 | Recorded noise and nominal chain | [Nominal](../notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md), [high-pass](../notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md), [low-pass](../notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md), [SNR](../notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md) |
 | ADC range and added noise | [Range](../notes/runs/2026-12-13-recorded-noise-afe-adc-range-interaction.md), [noise](../notes/runs/2026-12-13-recorded-noise-afe-analog-noise-stress.md) |
 | Independent ADC-input noise fields | [Protocol](../notes/runs/2026-12-15-recorded-noise-analog-noise-realizations-protocol.md), [results](../notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md) |
+| Baseline-wander ADC range | [PTB-XL](../notes/runs/2026-12-10-adc-wander-range.md), [Ningbo](../notes/runs/2026-12-10-ningbo-wander-range.md) |
+| Amplifier-input noise | [Locked protocol](../notes/runs/2026-12-16-amplifier-input-noise-protocol.md), [results](../notes/runs/2026-12-16-amplifier-input-noise-results.md) |
 | Classifier families | [Original](../notes/runs/2026-12-13-recorded-noise-afe-classifier-families.md), [shared draws](../notes/runs/2026-12-16-recorded-noise-classifier-family-results.md) |
 | Age and recorded sex | [Subgroup analysis](../notes/runs/2026-12-13-cmrr-demographic-robustness.md) |
 
@@ -52,6 +54,8 @@ python -m analysis.render_manuscript
 The renderer uses the Markdown source and local figures, preferring the vector PDF when available. Change `--ref` when
 rendering a different branch or release. The PDF is for internal review; apply
 the selected venue's template before submission.
+
+Render the short draft with `python -m analysis.render_manuscript --manuscript paper/submission.md --output paper/submission.pdf`. Run `python -m analysis.audit_submission_draft` to check its links, figure count, length and amplifier results. See [submission preparation](submission-notes.md) for the provisional venue and outstanding declarations.
 
 The publication audit checks manuscript links, figure captions, selected study
 numbers, the classifier reconciliation, and the independent-field results against

@@ -8,6 +8,7 @@ import json
 import re
 from pathlib import Path
 
+from analysis.audit_amplifier_input_noise import audit as audit_amplifier
 from analysis.audit_recorded_noise_analog_noise_realizations import audit
 
 
@@ -82,7 +83,7 @@ def main() -> None:
     if missing:
         raise ValueError(f"missing manuscript links: {missing}")
     figures = [int(n) for n in re.findall(r"Figure ([0-9]+)[.]", text)]
-    if figures != list(range(1, 18)):
+    if figures != list(range(1, 19)):
         raise ValueError(f"unexpected figure captions: {figures}")
     check_studies(root, text)
 
@@ -119,6 +120,29 @@ def main() -> None:
     note = note_path.read_text(encoding="utf-8")
     if normalized_sha256(noise_file) not in note:
         raise ValueError("independent-field aggregate hash differs from run note")
+    amplifier_file = root / "analysis/recorded_noise_afe_amplifier_input_noise.json"
+    amplifier = json.loads(amplifier_file.read_text(encoding="utf-8"))
+    audit_amplifier(amplifier, reference)
+    amplifier_note = (root / "notes/runs/2026-12-16-amplifier-input-noise-results.md").read_text(
+        encoding="utf-8"
+    )
+    if normalized_sha256(amplifier_file) not in amplifier_note:
+        raise ValueError("amplifier aggregate hash differs from run note")
+    section = text.split("### 3.19. ", 1)[1].split("\n## ", 1)[0]
+    def signed(value: float) -> str:
+        return f"{value:+.3f}".replace("-", "−")
+
+    for row in amplifier["summaries_by_level"]:
+        lo, hi = row["range_auroc_change_vs_zero_noise_pp"]
+        expected = (
+            f'| {row["amplifier_input_noise_rms_uv"]:g} | '
+            f'{signed(row["mean_auroc_change_vs_zero_noise_pp"])} | '
+            f'{signed(lo)} to {signed(hi)} | '
+            f'{row["auroc_change_intervals_excluding_zero"]}/45 | '
+            f'{signed(row["mean_macro_f1_change_vs_zero_noise_pp"])} |'
+        )
+        if expected not in section:
+            raise ValueError("amplifier table differs from aggregate")
     print(f"Manuscript links: {len(links)} checked; classifier and noise audits passed.")
 
 
