@@ -1,0 +1,464 @@
+{
+  "experiment": "cmrr_demographic_robustness",
+  "description": "Exploratory age-at-recording and recorded-sex stratification of the primary 16-bit CMRR/electrode-mismatch contrast from the fixed-model sweep.",
+  "data": {
+    "dataset": "PTB-XL v1.0.3",
+    "fold": 10,
+    "lead": "II",
+    "sampling_rate_hz": 500,
+    "records": 2158,
+    "patients": 1877,
+    "classes": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ]
+  },
+  "conditions": {
+    "reference": {
+      "condition_index": 30,
+      "cmrr_db": 120.0,
+      "z_b_ohm": 1000.0,
+      "adc_bits": 16,
+      "mains_amplitude_v": 0.1,
+      "mains_frequency_hz": 60.0,
+      "z_a_ohm": 1000.0,
+      "adc_full_scale_v": 0.005
+    },
+    "severe": {
+      "condition_index": 9,
+      "cmrr_db": 60.0,
+      "z_b_ohm": 100000.0,
+      "adc_bits": 16,
+      "mains_amplitude_v": 0.1,
+      "mains_frequency_hz": 60.0,
+      "z_a_ohm": 1000.0,
+      "adc_full_scale_v": 0.005
+    },
+    "estimand": "Severe-condition macro AUROC minus reference-condition macro AUROC in percentage points"
+  },
+  "demographics": {
+    "recorded_sex_field": "PTB-XL sex code (0=male, 1=female)",
+    "age_field": "PTB-XL age at ECG recording; age=300 is placed in the 65+ group",
+    "age_groups_years": [
+      "<50",
+      "50-64",
+      "65+"
+    ],
+    "age_subgroups_are_record_level": true,
+    "a_patient_can_contribute_records_to_multiple_age_groups": true,
+    "gender_identity_field_available": false,
+    "missing_demographic_records_excluded": 0
+  },
+  "models": {
+    "family": "fixed clean-trained 1D ResNet",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "seed_interpretation": "three fixed models; not independent patient samples"
+  },
+  "bootstrap": {
+    "method": "paired patient-cluster percentile bootstrap",
+    "replicates_requested": 5000,
+    "seed": 20261213,
+    "unit": "patient IDs sampled with replacement within each subgroup",
+    "paired_conditions": true,
+    "fixed_model_seeds_averaged_within_each_draw": [
+      0,
+      1,
+      2
+    ],
+    "intervals": "pointwise 95% intervals; no multiplicity adjustment"
+  },
+  "groups": {
+    "male_under_50": {
+      "recorded_sex": "male",
+      "age_at_recording_group": "<50",
+      "patient_clusters": 249,
+      "records": 275,
+      "classes_in_macro_auroc": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "class_record_counts": {
+        "NORM": {
+          "positive_records": 206,
+          "negative_records": 69
+        },
+        "MI": {
+          "positive_records": 25,
+          "negative_records": 250
+        },
+        "STTC": {
+          "positive_records": 19,
+          "negative_records": 256
+        },
+        "CD": {
+          "positive_records": 39,
+          "negative_records": 236
+        },
+        "HYP": {
+          "positive_records": 18,
+          "negative_records": 257
+        }
+      },
+      "reference_macro_auroc_mean_across_fixed_seeds": 0.8572365946387194,
+      "severe_macro_auroc_mean_across_fixed_seeds": 0.7967044165355683,
+      "difference_pp_mean_across_fixed_seeds": -6.0532178103151,
+      "difference_pp_ci95_patient_bootstrap": [
+        -9.712074184003287,
+        -2.715855257949014
+      ],
+      "bootstrap_replicates_requested": 5000,
+      "bootstrap_replicates_valid": 5000,
+      "per_seed": {
+        "0": {
+          "reference_macro_auroc": 0.8626642992212495,
+          "severe_macro_auroc": 0.8089564845776307,
+          "difference_pp": -5.370781464361885
+        },
+        "1": {
+          "reference_macro_auroc": 0.8530596527831115,
+          "severe_macro_auroc": 0.7728909468154352,
+          "difference_pp": -8.016870596767623
+        },
+        "2": {
+          "reference_macro_auroc": 0.8559858319117971,
+          "severe_macro_auroc": 0.8082658182136392,
+          "difference_pp": -4.772001369815793
+        }
+      }
+    },
+    "male_50_64": {
+      "recorded_sex": "male",
+      "age_at_recording_group": "50-64",
+      "patient_clusters": 345,
+      "records": 396,
+      "classes_in_macro_auroc": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "class_record_counts": {
+        "NORM": {
+          "positive_records": 218,
+          "negative_records": 178
+        },
+        "MI": {
+          "positive_records": 92,
+          "negative_records": 304
+        },
+        "STTC": {
+          "positive_records": 73,
+          "negative_records": 323
+        },
+        "CD": {
+          "positive_records": 66,
+          "negative_records": 330
+        },
+        "HYP": {
+          "positive_records": 39,
+          "negative_records": 357
+        }
+      },
+      "reference_macro_auroc_mean_across_fixed_seeds": 0.8378628935446731,
+      "severe_macro_auroc_mean_across_fixed_seeds": 0.7574407008369329,
+      "difference_pp_mean_across_fixed_seeds": -8.04221927077402,
+      "difference_pp_ci95_patient_bootstrap": [
+        -10.442432672832416,
+        -5.695793010740468
+      ],
+      "bootstrap_replicates_requested": 5000,
+      "bootstrap_replicates_valid": 5000,
+      "per_seed": {
+        "0": {
+          "reference_macro_auroc": 0.8420824402507134,
+          "severe_macro_auroc": 0.7906137531830455,
+          "difference_pp": -5.146868706766794
+        },
+        "1": {
+          "reference_macro_auroc": 0.8365963738864689,
+          "severe_macro_auroc": 0.7126490947246534,
+          "difference_pp": -12.394727916181548
+        },
+        "2": {
+          "reference_macro_auroc": 0.834909866496837,
+          "severe_macro_auroc": 0.7690592546030998,
+          "difference_pp": -6.58506118937372
+        }
+      }
+    },
+    "male_65+": {
+      "recorded_sex": "male",
+      "age_at_recording_group": "65+",
+      "patient_clusters": 364,
+      "records": 439,
+      "classes_in_macro_auroc": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "class_record_counts": {
+        "NORM": {
+          "positive_records": 92,
+          "negative_records": 347
+        },
+        "MI": {
+          "positive_records": 180,
+          "negative_records": 259
+        },
+        "STTC": {
+          "positive_records": 137,
+          "negative_records": 302
+        },
+        "CD": {
+          "positive_records": 161,
+          "negative_records": 278
+        },
+        "HYP": {
+          "positive_records": 78,
+          "negative_records": 361
+        }
+      },
+      "reference_macro_auroc_mean_across_fixed_seeds": 0.8270802107905518,
+      "severe_macro_auroc_mean_across_fixed_seeds": 0.7424360862068088,
+      "difference_pp_mean_across_fixed_seeds": -8.464412458374307,
+      "difference_pp_ci95_patient_bootstrap": [
+        -10.665993805240559,
+        -6.209127642349313
+      ],
+      "bootstrap_replicates_requested": 5000,
+      "bootstrap_replicates_valid": 5000,
+      "per_seed": {
+        "0": {
+          "reference_macro_auroc": 0.8274300246867906,
+          "severe_macro_auroc": 0.7679706276121578,
+          "difference_pp": -5.9459397074632765
+        },
+        "1": {
+          "reference_macro_auroc": 0.8304886773926258,
+          "severe_macro_auroc": 0.7059304436269326,
+          "difference_pp": -12.45582337656932
+        },
+        "2": {
+          "reference_macro_auroc": 0.8233219302922393,
+          "severe_macro_auroc": 0.753407187381336,
+          "difference_pp": -6.991474291090327
+        }
+      }
+    },
+    "female_under_50": {
+      "recorded_sex": "female",
+      "age_at_recording_group": "<50",
+      "patient_clusters": 226,
+      "records": 246,
+      "classes_in_macro_auroc": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "class_record_counts": {
+        "NORM": {
+          "positive_records": 193,
+          "negative_records": 53
+        },
+        "MI": {
+          "positive_records": 13,
+          "negative_records": 233
+        },
+        "STTC": {
+          "positive_records": 24,
+          "negative_records": 222
+        },
+        "CD": {
+          "positive_records": 31,
+          "negative_records": 215
+        },
+        "HYP": {
+          "positive_records": 7,
+          "negative_records": 239
+        }
+      },
+      "reference_macro_auroc_mean_across_fixed_seeds": 0.7975200776608379,
+      "severe_macro_auroc_mean_across_fixed_seeds": 0.7511541306285983,
+      "difference_pp_mean_across_fixed_seeds": -4.636594703223955,
+      "difference_pp_ci95_patient_bootstrap": [
+        -9.289301413502496,
+        0.07706775134216676
+      ],
+      "bootstrap_replicates_requested": 5000,
+      "bootstrap_replicates_valid": 4993,
+      "per_seed": {
+        "0": {
+          "reference_macro_auroc": 0.7839997757598569,
+          "severe_macro_auroc": 0.7420451562610908,
+          "difference_pp": -4.195461949876611
+        },
+        "1": {
+          "reference_macro_auroc": 0.797263313156674,
+          "severe_macro_auroc": 0.7462376397553265,
+          "difference_pp": -5.102567340134745
+        },
+        "2": {
+          "reference_macro_auroc": 0.8112971440659826,
+          "severe_macro_auroc": 0.7651795958693776,
+          "difference_pp": -4.611754819660508
+        }
+      }
+    },
+    "female_50_64": {
+      "recorded_sex": "female",
+      "age_at_recording_group": "50-64",
+      "patient_clusters": 199,
+      "records": 227,
+      "classes_in_macro_auroc": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "class_record_counts": {
+        "NORM": {
+          "positive_records": 107,
+          "negative_records": 120
+        },
+        "MI": {
+          "positive_records": 41,
+          "negative_records": 186
+        },
+        "STTC": {
+          "positive_records": 55,
+          "negative_records": 172
+        },
+        "CD": {
+          "positive_records": 41,
+          "negative_records": 186
+        },
+        "HYP": {
+          "positive_records": 14,
+          "negative_records": 213
+        }
+      },
+      "reference_macro_auroc_mean_across_fixed_seeds": 0.8133659026595582,
+      "severe_macro_auroc_mean_across_fixed_seeds": 0.7459597962104386,
+      "difference_pp_mean_across_fixed_seeds": -6.740610644911968,
+      "difference_pp_ci95_patient_bootstrap": [
+        -10.69320024257211,
+        -2.921175683045482
+      ],
+      "bootstrap_replicates_requested": 5000,
+      "bootstrap_replicates_valid": 5000,
+      "per_seed": {
+        "0": {
+          "reference_macro_auroc": 0.8134880188907949,
+          "severe_macro_auroc": 0.7634407104636682,
+          "difference_pp": -5.004730842712668
+        },
+        "1": {
+          "reference_macro_auroc": 0.810018380612546,
+          "severe_macro_auroc": 0.7109296242525104,
+          "difference_pp": -9.908875636003566
+        },
+        "2": {
+          "reference_macro_auroc": 0.8165913084753337,
+          "severe_macro_auroc": 0.763509053915137,
+          "difference_pp": -5.308225456019667
+        }
+      }
+    },
+    "female_65+": {
+      "recorded_sex": "female",
+      "age_at_recording_group": "65+",
+      "patient_clusters": 501,
+      "records": 575,
+      "classes_in_macro_auroc": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "class_record_counts": {
+        "NORM": {
+          "positive_records": 147,
+          "negative_records": 428
+        },
+        "MI": {
+          "positive_records": 199,
+          "negative_records": 376
+        },
+        "STTC": {
+          "positive_records": 213,
+          "negative_records": 362
+        },
+        "CD": {
+          "positive_records": 158,
+          "negative_records": 417
+        },
+        "HYP": {
+          "positive_records": 106,
+          "negative_records": 469
+        }
+      },
+      "reference_macro_auroc_mean_across_fixed_seeds": 0.8308589377133323,
+      "severe_macro_auroc_mean_across_fixed_seeds": 0.7671877105176507,
+      "difference_pp_mean_across_fixed_seeds": -6.367122719568159,
+      "difference_pp_ci95_patient_bootstrap": [
+        -7.875707382911116,
+        -4.953911290663418
+      ],
+      "bootstrap_replicates_requested": 5000,
+      "bootstrap_replicates_valid": 5000,
+      "per_seed": {
+        "0": {
+          "reference_macro_auroc": 0.8325500619876557,
+          "severe_macro_auroc": 0.790761028572016,
+          "difference_pp": -4.1789033415639665
+        },
+        "1": {
+          "reference_macro_auroc": 0.8320651229119111,
+          "severe_macro_auroc": 0.7301058223741849,
+          "difference_pp": -10.195930053772628
+        },
+        "2": {
+          "reference_macro_auroc": 0.82796162824043,
+          "severe_macro_auroc": 0.7806962806067511,
+          "difference_pp": -4.7265347633678845
+        }
+      }
+    }
+  },
+  "input_sha256": {
+    "data\\raw\\ptbxl\\ptb-xl-1.0.3\\ptbxl_database.csv": "7600de9c1b27d181d850b3c6038a35d7c3ddb6bb33b702e3a20252a6859d216b",
+    "outputs\\cmrr_adc_interaction_100mv\\progress.json": "497de7c36ec11a1b9ccf1489704951e370e8705c48a3067671ab92ee01a67fcd",
+    "outputs\\cmrr_adc_interaction_100mv\\summary.json": "04e113841350f28ce8a0a9774a6fe823fe99f48a99af709ce44261d715866e71",
+    "outputs\\cmrr_adc_interaction_100mv\\predictions\\seed_0_condition_030.npz": "2bac71905c88fbfb8e512d71fd9c7a24910ace52627012ee948c0d66fc8fd768",
+    "outputs\\cmrr_adc_interaction_100mv\\predictions\\seed_0_condition_009.npz": "a4ff89bd5672883c0e093fa3a98271a7fc2322614a8d89d1aa03f94066ffad53",
+    "outputs\\cmrr_adc_interaction_100mv\\predictions\\seed_1_condition_030.npz": "8e93e9b3d7d5233a594aeff207c35ea9769bffa12949cd4ceea99af58b9cf014",
+    "outputs\\cmrr_adc_interaction_100mv\\predictions\\seed_1_condition_009.npz": "3be25af7e850d7618402616e6cab85a54147ccaf5240dc3cdfbc5397c60e247f",
+    "outputs\\cmrr_adc_interaction_100mv\\predictions\\seed_2_condition_030.npz": "93df8bc2d5d120e39f80da1f45ebd0354bfbf9ba6e398c362f71522ccc110227",
+    "outputs\\cmrr_adc_interaction_100mv\\predictions\\seed_2_condition_009.npz": "3b77bc7a8ad0db9b5bc73d03758c0ed3baecbd4f64a2d8e3c6cf27ad7d12522d"
+  },
+  "limitations": [
+    "Exploratory analysis of one official test fold and three fixed models.",
+    "Age and recorded-sex strata are descriptive, not randomized; they do not establish causal effects or fairness certification.",
+    "Age=300 identifies the oldest age band but not exact age.",
+    "Patients can have records in multiple age-at-recording groups; patient clusters are preserved within each group.",
+    "Pointwise intervals are not adjusted for the six subgroup comparisons.",
+    "This simulated AFE analysis does not establish performance on other sites or physical hardware."
+  ]
+}
