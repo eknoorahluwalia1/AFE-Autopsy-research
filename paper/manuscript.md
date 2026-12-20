@@ -391,7 +391,9 @@ mark the approximate margin. See the [run note](../notes/runs/2026-12-16-recorde
 
 ### 3.19. Amplifier-input noise before filtering
 
-The 1 kHz input-noise experiment used one shared Gaussian field (seed 20261221) and 45 paired contrasts per level. The table reports the change in the recorded-noise-by-AFE interaction relative to zero added noise, in percentage points.
+We added one shared Gaussian field (seed 20261221) on the 1 kHz input grid at 0, 1, 4, 16 and 20 µV RMS. The same field was scaled across levels and used for clean and recorded-noise signals, sources, assignments and models. Noise entered before the causal 0.05 Hz high-pass and 150 Hz low-pass filters. The output was sampled at 500 Hz and quantized to 8 bits over ±5 mV. The recorded noise was matched to 12 dB pooled SNR before adding amplifier noise.
+
+For each source, assignment and model, the interaction for each metric was (chain-noisy minus raw-noisy) minus (chain-clean minus raw-clean). We then subtracted the interaction at 0 µV. The table reports these paired changes in percentage points.
 
 | RMS input noise (µV) | Mean AUROC change (pp) | Range (pp) | AUROC intervals excluding zero | Mean macro-F1 change (pp) |
 |---:|---:|---:|---:|---:|
@@ -401,7 +403,7 @@ The 1 kHz input-noise experiment used one shared Gaussian field (seed 20261221) 
 | 16 | −0.007 | −0.118 to +0.125 | 0/45 | −0.114 |
 | 20 | −0.028 | −0.162 to +0.101 | 2/45 | −0.213 |
 
-Across the 180 nonzero-level contrasts, 12 pointwise AUROC intervals excluded zero and all were contained within the approximate ±0.853 pp margin. No samples clipped. The largest mean macro-F1 interaction change was −0.213 pp at 20 µV. The intervals condition on one simulated white Gaussian field and reused NSTDB recordings. This experiment addresses noise entering before filtering; it does not establish tolerance to measured amplifier spectra. See the [run note](../notes/runs/2026-12-16-amplifier-input-noise-results.md).
+Across the 180 nonzero-level contrasts, 12 pointwise AUROC intervals excluded zero and all were contained within the approximate ±0.853 pp margin. No samples clipped. The largest absolute mean macro-F1 change was −0.213 pp at 20 µV. The intervals used 5,000 paired patient-cluster draws and were not adjusted for multiple comparisons. They condition on one simulated white Gaussian field, the fixed models and reused NSTDB recordings. The RMS is defined before filtering, which changes the noise bandwidth and output RMS. These results do not establish tolerance to a measured amplifier spectrum. See the [run note](../notes/runs/2026-12-16-amplifier-input-noise-results.md).
 
 ![Amplifier-input noise interaction changes.](../figures/amplifier_input_noise.png)
 

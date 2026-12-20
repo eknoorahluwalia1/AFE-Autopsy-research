@@ -13,6 +13,8 @@ def synthetic_result() -> tuple[dict, dict]:
             "source": source,
             "model_seed": model,
             "assignment_sha256": "a" * 64,
+            "auroc_interaction_pp": 0,
+            "macro_f1_interaction_pp": 0,
         }
         for assignment, source, model in product(ASSIGNMENTS, SOURCES, MODELS)
     ]
@@ -31,6 +33,8 @@ def synthetic_result() -> tuple[dict, dict]:
             "assignment_sha256": "a" * 64,
             "achieved_pooled_snr_db": 12,
             "valid_bootstrap_replicates": 5000,
+            "auroc_interaction_pp": 0,
+            "macro_f1_interaction_pp": 0,
             "auroc_change_vs_zero_noise_pp": 0,
             "auroc_change_vs_zero_noise_ci95_pp": [0, 0],
             "macro_f1_change_vs_zero_noise_pp": 0,
@@ -91,4 +95,13 @@ def test_amplifier_audit_rejects_changed_assignment(synthetic_result: tuple[dict
     result, reference = synthetic_result
     result["condition_results"][1]["assignment_sha256"] = "e" * 64
     with pytest.raises(ValueError, match="assignment hash"):
+        audit(result, reference)
+
+
+def test_amplifier_audit_rejects_inconsistent_interaction(
+    synthetic_result: tuple[dict, dict],
+) -> None:
+    result, reference = synthetic_result
+    result["condition_results"][-1]["auroc_interaction_pp"] = 1
+    with pytest.raises(ValueError, match="summary differs"):
         audit(result, reference)

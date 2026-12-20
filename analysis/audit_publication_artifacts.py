@@ -128,11 +128,21 @@ def main() -> None:
     )
     if normalized_sha256(amplifier_file) not in amplifier_note:
         raise ValueError("amplifier aggregate hash differs from run note")
-    for row in amplifier["summaries_by_level"][1:]:
-        point = row["mean_auroc_change_vs_zero_noise_pp"]
-        value = f"{point:+.3f}".replace("-", "−")
-        if value not in text:
-            raise ValueError("amplifier result differs from manuscript")
+    section = text.split("### 3.19. ", 1)[1].split("\n## ", 1)[0]
+    def signed(value: float) -> str:
+        return f"{value:+.3f}".replace("-", "−")
+
+    for row in amplifier["summaries_by_level"]:
+        lo, hi = row["range_auroc_change_vs_zero_noise_pp"]
+        expected = (
+            f'| {row["amplifier_input_noise_rms_uv"]:g} | '
+            f'{signed(row["mean_auroc_change_vs_zero_noise_pp"])} | '
+            f'{signed(lo)} to {signed(hi)} | '
+            f'{row["auroc_change_intervals_excluding_zero"]}/45 | '
+            f'{signed(row["mean_macro_f1_change_vs_zero_noise_pp"])} |'
+        )
+        if expected not in section:
+            raise ValueError("amplifier table differs from aggregate")
     print(f"Manuscript links: {len(links)} checked; classifier and noise audits passed.")
 
 

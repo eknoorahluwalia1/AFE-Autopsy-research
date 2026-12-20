@@ -42,6 +42,10 @@ def audit(result: dict, reference: dict) -> None:
     require(result["max_raw_prediction_repeat_error"] <= 1e-5, "raw predictions differ")
     require(result["max_pooled_snr_error_db"] <= 1e-3, "SNR differs")
 
+    ref_rows = {
+        (r["assignment_seed"], r["source"], r["model_seed"]): r
+        for r in reference["assignment_results"]
+    }
     ref_hashes = {
         (r["assignment_seed"], r["source"], r["model_seed"]): r["assignment_sha256"]
         for r in reference["assignment_results"]
@@ -53,12 +57,24 @@ def audit(result: dict, reference: dict) -> None:
     ]
     require(len(keys) == len(set(keys)) == 225, "duplicate or missing rows")
     require(set(keys) == set(product(LEVELS, ASSIGNMENTS, SOURCES, MODELS)), "grid differs")
+    require(set(ref_hashes) == set(product(ASSIGNMENTS, SOURCES, MODELS)), "reference grid")
+    zero = {
+        (r["assignment_seed"], r["source"], r["model_seed"]): r
+        for r in rows if r["amplifier_input_noise_rms_uv"] == 0
+    }
     for row in rows:
         key = row["assignment_seed"], row["source"], row["model_seed"]
         require(row["assignment_sha256"] == ref_hashes[key], "assignment hash differs")
         require(row["valid_bootstrap_replicates"] == 5000, "invalid bootstrap count")
         require(abs(row["achieved_pooled_snr_db"] - 12) <= 1e-3, "SNR differs")
+        for field in ("adc_clipped_fraction_clean", "adc_clipped_fraction_noisy"):
+            require(0 <= row[field] <= 1, "invalid clipping fraction")
+        ref_row = ref_rows[key]
         for metric in ("auroc", "macro_f1"):
+            interaction = row[f"{metric}_interaction_pp"]
+            reference_interaction = zero[key][f"{metric}_interaction_pp"]
+            close(reference_interaction, ref_row[f"{metric}_interaction_pp"])
+            close(row[f"{metric}_change_vs_zero_noise_pp"], interaction - reference_interaction)
             point = row[f"{metric}_change_vs_zero_noise_pp"]
             low, high = row[f"{metric}_change_vs_zero_noise_ci95_pp"]
             require(
