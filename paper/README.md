@@ -1,6 +1,6 @@
 # Publication draft status
 
-The [manuscript](manuscript.md) is an internal, format-independent draft. The
+The [manuscript](manuscript.md) is the full internal report. The [short draft](submission.md) follows a provisional venue's length and figure limits. See [submission preparation](submission-notes.md). The
 study models selected ECG acquisition effects. It does not report a built AFE,
 clinical validation, or a measured complete-system cost.
 
