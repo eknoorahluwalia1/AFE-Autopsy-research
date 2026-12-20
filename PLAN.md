@@ -138,6 +138,13 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
     [run note](notes/runs/2026-12-12-cmrr-notch-frequency-sensitivity.md),
     [aggregate results](results/cmrr_notch_frequency_sensitivity_99k/summary.json),
     and [figure](figures/cmrr_notch_frequency_sensitivity.pdf).
+    A standalone-filter follow-up applies each notch to the same-quantized
+    recorded references without adding a synthetic mains tone. Most
+    seed-specific AUROC intervals include zero, but the PTB-XL references are
+    not certified mains-free, so the run cannot distinguish artifact removal
+    from attenuation of ECG content. See the [run note](notes/runs/2026-12-12-cmrr-notch-reference-filter-effect.md),
+    [aggregate results](results/cmrr_notch_reference_filter_effect/summary.json),
+    and [figure](figures/cmrr_notch_reference_filter_effect.pdf).
 
 ## Metrics
 Macro AUROC (primary), macro F1, per-class AUROC, drop vs clean (pp). The
