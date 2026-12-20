@@ -598,7 +598,8 @@ formal equivalence test. Six paired-change intervals excluded zero without
 multiplicity adjustment. The assignments reuse the same NSTDB recordings. The
 maximum pooled-SNR deviation was 4.63 × 10⁻⁷ dB, and no samples clipped. This
 run adds no analog noise; ADC-range and added-input-noise follow-ups are
-described below. Classifier families remain open for now. See the [run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
+described below. The classifier-family follow-up is complete. See the
+[run note](notes/runs/2026-12-12-recorded-noise-afe-snr-interaction.md),
 [aggregate JSON](analysis/recorded_noise_afe_snr_interaction.json), and
 [figure](figures/recorded_noise_afe_snr_interaction.png) ([PDF](figures/recorded_noise_afe_snr_interaction.pdf)).
 
@@ -725,3 +726,11 @@ confidence intervals. The [aggregate patient-bootstrap results](analysis/recorde
 [run note](notes/runs/2026-12-10-recorded-noise-robustness.md), and
 [vector figure](figures/recorded_noise_snr_assignment_robustness.pdf) include
 the method and limits.
+
+## Independent ADC-input noise fields
+
+At 64 µV RMS, the mean change was +0.0306 pp (95% field t interval −0.0029 to
++0.0641). Each field used the same 45 conditions. The interval describes variation
+over simulated fields. See the
+[run note](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md)
+and [aggregate](analysis/recorded_noise_afe_analog_noise_realizations.json).

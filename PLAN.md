@@ -136,8 +136,9 @@ One-at-a-time first, then a fractional factorial or random-search grid for inter
    contained in it. The added ADC-input-noise stress test is also complete:
    all paired-change intervals stayed inside the margin, though 18 excluded
    zero without multiplicity adjustment. It used one simulated Gaussian-noise
-   realization, not a physical component-noise model. Classifier families
-   remain open. See the
+   realization, not a physical component-noise model. The classifier-family and
+   independent Gaussian-field follow-ups are complete. See the
+   [field run note](notes/runs/2026-12-16-recorded-noise-analog-noise-realizations-results.md) and the
    [nominal run note](notes/runs/2026-12-12-recorded-noise-afe-adc-interaction.md),
    [high-pass run note](notes/runs/2026-12-12-recorded-noise-afe-filter-cutoff-interaction.md),
    [low-pass run note](notes/runs/2026-12-12-recorded-noise-afe-lowpass-cutoff-interaction.md),
@@ -235,6 +236,6 @@ recordings. It does not measure session-to-session variation. The filter-plus-
 ADC interaction now includes high-pass settings from 0.05 to 1.0 Hz, low-pass
 corners from 40 to 200 Hz, and pooled SNRs from 6 to 18 dB under the stated
 simulated conditions. ADC-range and added-input-noise sweeps are also complete.
-Classifier-family comparison remains open. The component cost comparison
-remains a dated parts shortlist rather than measured
-power, area, or complete system cost.
+The classifier-family and independent Gaussian-field comparisons are complete.
+The component cost comparison remains a dated parts shortlist rather than
+measured power, area, or complete system cost.
